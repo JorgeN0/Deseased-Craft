@@ -1,0 +1,64 @@
+	// KubeJS gives some Minecraft methods its own names (DamageSource.getEntity is getActual, Level.getGameTime
+	// is getTime, ...). These are all of KubeJS 2001.6's renames, by Minecraft's readable name.
+	let MC_ALT = {
+		getMsgId: ['getType'], getDirectEntity: ['getImmediate'], getEntity: ['getActual'],
+		getUUID: ['getUuid'], getStringUUID: ['getStringUuid'], getScoreboardName: ['getUsername'],
+		isCurrentlyGlowing: ['isGlowing'], setGlowingTag: ['setGlowing'],
+		getYRot: ['getYaw'], setYRot: ['setYaw'], getXRot: ['getPitch'], setXRot: ['setPitch'],
+		setDeltaMovement: ['setMotion'], moveTo: ['setPositionAndRotation'], isAlliedTo: ['isOnSameTeam'],
+		getDirection: ['getHorizontalFacing'], clearFire: ['extinguish'], hurt: ['attack'],
+		distanceToSqr: ['distanceToEntitySqr', 'getDistanceSq'], distanceTo: ['distanceToEntity'],
+		enchant: ['enchantStack'], getTag: ['getNbt'], setTag: ['setNbt'], hasTag: ['hasNBT'],
+		getGameTime: ['getTime'], dimension: ['getDimensionKey'], isDedicatedServer: ['isDedicated'],
+		closeContainer: ['closeMenu'], getStats: ['getStatsCounter']
+	};
+	// Where a KubeJS method took the readable name but does something else (entity.getType() is the
+	// entity's id as text in KubeJS), use KubeJS's name for the real Minecraft method first.
+	let MC_PREFER = { getType: ['getEntityType'] };
+	let MC_PICK = {};
+	let MC_SAID = {};
+	let MC_RESOLVE = /Can't find method|Cannot convert|cannot be converted|wrong number|ambiguous/i;
+	function MC(o, n) {
+		let a = Array.prototype.slice.call(arguments, 2);
+		let run = (m) => {
+			switch (a.length) {
+				case 0: return o[m]();
+				case 1: return o[m](a[0]);
+				case 2: return o[m](a[0], a[1]);
+				case 3: return o[m](a[0], a[1], a[2]);
+				case 4: return o[m](a[0], a[1], a[2], a[3]);
+				case 5: return o[m](a[0], a[1], a[2], a[3], a[4]);
+				default: return o[m].apply(o, a);
+			}
+		};
+		if (o == null) throw new TypeError('Cannot call ' + n + '() on ' + o);
+		// Usual case: the readable name works. Checked first so nothing else is looked up on the object.
+		if (!MC_PREFER[n] && typeof o[n] == 'function') {
+			try { return run(n); } catch (e) { if (!MC_RESOLVE.test(String(e))) throw e; }
+		}
+		let cls = '?';
+		try { cls = String(o.getClass().getName()); } catch (e) { }
+		let key = cls + '#' + n + '/' + a.length;
+		let known = MC_PICK[key];
+		let list = (known ? [known] : []).concat(MC_PREFER[n] || [], [n], MC_ALT[n] || [], MC_SRG[n] || []);
+		// Declared once, outside the loop: this script engine rejects re-running declarations in a loop.
+		let why = '', i, k, r;
+		for (i = 0; i < list.length; i++) {
+			k = list[i];
+			if (typeof o[k] != 'function') continue;
+			try {
+				r = run(k);
+			} catch (e) {
+				// Wrong version of the method for these arguments: try the next name. Anything else is a real error.
+				if (!MC_RESOLVE.test(String(e))) throw e;
+				why = ' (' + e + ')';
+				continue;
+			}
+			if (k != known) {
+				if (k != n && !MC_SAID[n + '>' + k]) { MC_SAID[n + '>' + k] = 1; console.info('injury_fusion: ' + n + '() via ' + k + ' (first seen on ' + cls + ')'); }
+				MC_PICK[key] = k;
+			}
+			return r;
+		}
+		throw new TypeError('injury_fusion: no method ' + n + '() on ' + cls + why);
+	}

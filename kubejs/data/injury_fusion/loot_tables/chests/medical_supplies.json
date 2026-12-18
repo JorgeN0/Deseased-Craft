@@ -1,0 +1,154 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 60
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:rags",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:bandage",
+          "weight": 10,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:cleanrags",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:pain_killers",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:alcohol",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:splint",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:syringe",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:antibiotics",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:suturekit",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:morphine",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:saw",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_damage",
+              "damage": {
+                "type": "minecraft:uniform",
+                "min": 0.3,
+                "max": 0.9
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "injury_fusion:iodine_pills",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:medicalkit",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:firstaidbook",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:scalpel",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "apocalypsenow:surgicalclamps",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "allow_babies": false,
+  "guns": [
+    {
+      "gunId": "tacz:glock_17",
+      "min_difficulty": 0,
+      "weight": 60
+    },
+    {
+      "gunId": "tacz:m1911",
+      "min_difficulty": 0,
+      "weight": 40
+    }
+  ],
+  "spawn_chance": 0.5
+}

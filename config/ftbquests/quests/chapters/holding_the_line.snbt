@@ -1,0 +1,139 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "holding_the_line"
+	group: "4DDD3BC5FBA9AF8E"
+	icon: "minecraft:iron_door"
+	id: "32A3727BFDDE2646"
+	order_index: 9
+	quest_links: [ ]
+	quests: [
+		{
+			description: [
+				"Four walls aren't enough. Zombies smash through weak spots, follow noise, and hordes come with numbers."
+				""
+				"Claim your base's chunks with &eOpen Parties and Claims&r, then light the place up and put a roof on it. Zombies won't spawn anywhere in your claim that's lit or under a roof."
+				""
+				"Dark, open ground inside the claim still spawns them, so light your yard."
+			]
+			icon: "minecraft:iron_door"
+			id: "2C2C8D722BD493F7"
+			rewards: [{
+				id: "114FB8440010635C"
+				type: "xp"
+				xp: 50
+			}]
+			shape: "gear"
+			subtitle: "A base that keeps the dead out"
+			tasks: [{
+				id: "5673924495D95A49"
+				type: "checkmark"
+			}]
+			title: "Holding the Line"
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			description: [
+				"A zombie that can't reach you smashes whatever's in its way. &cGlass&r goes in seconds. &6Wooden doors, trapdoors, fences and planks&r take a while, less with a crowd."
+				""
+				"&aStone, bricks, concrete and metal&r hold. Digging zombies can't tunnel through built walls either, only natural stone and dirt."
+				""
+				"Watch for cracks: that's a block about to give."
+			]
+			icon: "minecraft:stone_bricks"
+			id: "631DF2167B8FF640"
+			rewards: [{
+				id: "32AB41D2B0B57FE2"
+				type: "xp"
+				xp: 100
+			}]
+			subtitle: "What holds and what doesn't"
+			tasks: [{
+				id: "7787B15125DA1A81"
+				item: "minecraft:stone_bricks"
+				type: "item"
+			}]
+			title: "Weak Points"
+			x: 2.5d
+			y: -1.5d
+		}
+		{
+			dependencies: ["631DF2167B8FF640"]
+			description: [
+				"Right-click a cracked wooden block with &eplanks&r to patch it. Two planks fix it completely."
+				""
+				"Iron doors, iron bars and log walls are patched with an &eiron ingot&r."
+				""
+				"Damage also mends by itself after a minute with no zombies hitting it."
+			]
+			icon: "minecraft:oak_planks"
+			id: "3E4CED7A6C8BBC76"
+			rewards: [{
+				id: "30A16B7247A4EC72"
+				type: "xp"
+				xp: 100
+			}]
+			subtitle: "Repairs"
+			tasks: [{
+				id: "64D0552D25DE0098"
+				item: "minecraft:oak_planks"
+				type: "item"
+			}]
+			title: "Patch It Up"
+			x: 5.0d
+			y: -1.5d
+		}
+		{
+			description: [
+				"Zombies hunt by sound. &6Running machines&r (Create machines, diesel engines, the diesel generator) carry about 30 blocks, &cengines&r about 60."
+				""
+				"&cGunfire&r carries about 80 blocks. A &esuppressor&r cuts that to about 15."
+				""
+				"Smashed doors and windows are loud too, and they bring more zombies."
+			]
+			icon: "create:mechanical_press"
+			id: "0727639F415A2203"
+			rewards: [{
+				id: "0D2ED75CC0E92F9E"
+				type: "xp"
+				xp: 100
+			}]
+			subtitle: "Noise draws them in"
+			tasks: [{
+				id: "3AFE68591DAA4F0F"
+				type: "checkmark"
+			}]
+			title: "Keep It Down"
+			x: 2.5d
+			y: 1.5d
+		}
+		{
+			dependencies: ["631DF2167B8FF640"]
+			description: [
+				"Every 15 days a &4horde&r comes for you. If you're home, it surrounds your base."
+				""
+				"Horde zombies hit twice as hard and can even break &eiron doors, iron bars and log walls&r. Only stone, bricks, concrete and metal blocks really hold."
+				""
+				"Doors are the weak point. Have planks and iron ingots ready for repairs."
+			]
+			icon: "minecraft:iron_bars"
+			id: "4B4895CA01A7EBC1"
+			rewards: [{
+				id: "71F31660CA9383BC"
+				type: "xp"
+				xp: 250
+			}]
+			subtitle: "When they all come at once"
+			tasks: [{
+				id: "3F1AF2BB6490A96E"
+				item: "minecraft:iron_door"
+				type: "item"
+			}]
+			title: "Horde Night"
+			x: 5.0d
+			y: 1.5d
+		}
+	]
+	title: "Holding the Line"
+}

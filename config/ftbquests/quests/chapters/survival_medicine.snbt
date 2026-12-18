@@ -1,0 +1,432 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "survival_medicine"
+	group: "4DDD3BC5FBA9AF8E"
+	icon: "apocalypsenow:bandage"
+	id: "7FF09DE87A74E104"
+	order_index: 8
+	quest_links: [ ]
+	quests: [
+		{
+			description: [
+				"Getting hurt leaves marks now. Cuts keep bleeding until you treat them, long falls break bones, and zombie bites can infect you."
+				""
+				"This chapter covers every injury and how to fix it. Medical supplies turn up in city chests, and most can be crafted."
+			]
+			icon: "apocalypsenow:medicalkit"
+			id: "1A7C7C77A99A462A"
+			shape: "gear"
+			size: 1.5d
+			subtitle: "Injuries are real now"
+			tasks: [{
+				id: "1FD8708ABF41D9BB"
+				type: "checkmark"
+			}]
+			title: "Survival Medicine"
+			x: 0.0d
+			y: 1.0d
+		}
+		{
+			description: [
+				"&cBleeding&r comes from zombie hits, barbed wire, spikes and traps. It keeps going until you treat it."
+				""
+				"Right-click a &eBandage&r or &eRags&r to stop it. Dirty rags can be disinfected with &eAlcohol&r, and clean rags also treat scratches."
+			]
+			icon: "apocalypsenow:bandage"
+			id: "7C49D32A2985729E"
+			rewards: [{
+				id: "150E677A3AA69D85"
+				type: "xp"
+				xp: 100
+			}]
+			subtitle: "Bandages and rags"
+			tasks: [{
+				id: "49716119FDF71934"
+				item: "apocalypsenow:bandage"
+				type: "item"
+			}]
+			title: "Stop the Bleeding"
+			x: 2.5d
+			y: -2.0d
+		}
+		{
+			description: [
+				"&4Severe Bleeding&r is fast and deadly. A &eSuture Kit&r closes the wound properly."
+				""
+				"Deep cuts can cause it, and sawing off a limb always does. Carry a suture kit before you need one."
+			]
+			icon: "apocalypsenow:suturekit"
+			id: "2C1BB93F75CF80C8"
+			rewards: [{
+				id: "1C92058FA7BD8D19"
+				type: "xp"
+				xp: 150
+			}]
+			subtitle: "Severe bleeding"
+			tasks: [{
+				id: "27A8E9C6791FDAE0"
+				item: "apocalypsenow:suturekit"
+				type: "item"
+			}]
+			title: "Deep Wounds"
+			x: 4.5d
+			y: -2.0d
+		}
+		{
+			description: [
+				"Falling more than about 9 blocks can &cbreak your leg&r and slow you down badly."
+				""
+				"Right-click a &eSplint&r to set it. Your leg stays splinted while it heals."
+			]
+			icon: "apocalypsenow:splint"
+			id: "7405B6CCFD8BA552"
+			rewards: [{
+				id: "26C74426D5CEC00B"
+				type: "xp"
+				xp: 100
+			}]
+			subtitle: "Splints"
+			tasks: [{
+				id: "470E25F5E3B92653"
+				item: "apocalypsenow:splint"
+				type: "item"
+			}]
+			title: "Broken Bones"
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			description: [
+				"Big injuries cause &cPain&r. &ePainkillers&r and &eMorphine&r take the edge off."
+				""
+				"Take some &obefore&r doing anything drastic with a saw: you'll lose far less health and skip the pain."
+				""
+				"Careful with Legendary Survival Overhaul's morphine: it can make you &caddicted&r."
+			]
+			icon: "apocalypsenow:pain_killers"
+			id: "36566AA33C7FAEC3"
+			rewards: [{
+				id: "29CF549178041554"
+				type: "xp"
+				xp: 100
+			}]
+			subtitle: "Painkillers and morphine"
+			tasks: [{
+				id: "66FD5BF92A630680"
+				item: "apocalypsenow:pain_killers"
+				type: "item"
+			}]
+			title: "Pain Management"
+			x: 2.5d
+			y: 2.0d
+		}
+		{
+			description: [
+				"Zombie hits can &2infect&r you. When that happens, you're told where you were bitten."
+				""
+				"The infection has four stages, &aI&r to &4IV&r, about 6 minutes each. Every stage is worse: slowness and hunger, then coughing fits, then weakness. At the end of stage IV, it kills you."
+				""
+				"Zombies in a &chorde&r are more likely to infect you than ordinary ones."
+				""
+				"&eAntibiotics&r push it back one stage (one dose every 2 minutes), but they don't cure it. A &6Golden Apple&r does: see The First Cure."
+			]
+			icon: "apocalypsenow:antibiotics"
+			id: "243B11865CE8C816"
+			rewards: [{
+				id: "321F1EAD6D8AF17C"
+				type: "xp"
+				xp: 200
+			}]
+			subtitle: "The infection"
+			tasks: [{
+				id: "56B87E634AD923A2"
+				item: "apocalypsenow:antibiotics"
+				type: "item"
+			}]
+			title: "Bitten"
+			x: 2.5d
+			y: 4.0d
+		}
+		{
+			description: [
+				"If the bite is on an arm or a leg, you can stop the infection by &4sawing the limb off&r, but only at stage I or II."
+				""
+				"Hold the &eSaw&r and right-click to pick a limb, then sneak + right-click twice to cut. You can't cut off the arm holding the saw."
+				""
+				"Take painkillers first and have a suture kit ready: you will bleed badly."
+			]
+			icon: {
+				Count: 1
+				id: "apocalypsenow:saw"
+				tag: {
+					Damage: 0
+				}
+			}
+			id: "7D5B414EE49BFAC6"
+			rewards: [{
+				id: "4CB215C1C93ECB18"
+				type: "xp"
+				xp: 250
+			}]
+			subtitle: "Cutting out the infection"
+			tasks: [{
+				id: "199A9739563780BC"
+				item: {
+					Count: 1
+					id: "apocalypsenow:saw"
+					tag: {
+						Damage: 0
+					}
+				}
+				type: "item"
+			}]
+			title: "Desperate Measures"
+			x: 4.5d
+			y: 4.0d
+		}
+		{
+			dependencies: ["7D5B414EE49BFAC6"]
+			description: [
+				"Lost a limb? Fit a &eprosthesis&r in the matching slot on your inventory screen."
+				""
+				"Wooden and copper ones are made at a crafting table. Iron, gold, diamond and netherite ones are built in a Create &eMechanical Crafter&r."
+				""
+				"Leg prostheses also soften falls. Zombies sometimes wear them, too."
+			]
+			icon: {
+				Count: 1
+				id: "cripple_player:wooden_prosthesis_leg"
+				tag: {
+					Damage: 0
+				}
+			}
+			id: "7991DACBF373306F"
+			rewards: [{
+				id: "49A3DAE4CCEEC34E"
+				type: "xp"
+				xp: 200
+			}]
+			subtitle: "Prosthetics"
+			tasks: [{
+				id: "5DB8DB1C85FFB83C"
+				type: "checkmark"
+			}]
+			title: "Back on Your Feet"
+			x: 6.5d
+			y: 4.0d
+		}
+		{
+			dependencies: ["7991DACBF373306F"]
+			description: [
+				"A lost limb can grow back. Equip a &eBone Frame&r in the missing limb's slot, then drink an &dElixir of Regrowth&r."
+				""
+				"It's brewed in stages: add Chorus Fruit, then an Enchanted Golden Apple, then a Bottle of Blood. Check JEI for the full brewing chain."
+				""
+				"To fill a Bottle of Blood, sneak + right-click with an iron sword while holding a glass bottle in your off hand. Use &oyour own&r blood: the elixir only works for whoever's blood went into it."
+				""
+				"Keep eating while the limb grows back. If you starve, the regrowth tears you apart."
+			]
+			icon: "cripple_player:regeneration_serum"
+			id: "4187C11B5BAD5B9F"
+			rewards: [{
+				id: "1E02B8C54F659BB1"
+				type: "xp"
+				xp: 500
+			}]
+			subtitle: "Growing it back"
+			tasks: [{
+				id: "2389D3266313C419"
+				item: "cripple_player:regeneration_serum"
+				type: "item"
+			}]
+			title: "Regrowth"
+			x: 8.5d
+			y: 4.0d
+		}
+		{
+			description: [
+				"If you die while infected, you &4come back as a zombie&r, wearing your face and carrying everything you had."
+				""
+				"Find it and kill it to get your gear back. Die without the infection and your items stay in your corpse instead."
+				""
+				"In multiplayer, your zombie can infect your friends."
+			]
+			icon: "minecraft:zombie_head"
+			id: "38C64C7E620E64F4"
+			rewards: [{
+				id: "7467EEE03ADBE67E"
+				type: "xp"
+				xp: 100
+			}]
+			subtitle: "What happens if you don't make it"
+			tasks: [{
+				id: "12B5577E7D160169"
+				type: "checkmark"
+			}]
+			title: "Turning"
+			x: 4.5d
+			y: 6.0d
+		}
+		{
+			description: [
+				"A fresh wound that isn't cleaned within about 3 minutes can get &6infected&r."
+				""
+				"&eAlcohol&r, &eclean rags&r, &ebandages&r, &esuture kits&r and &emedical kits&r clean it. Plain &erags&r stop the bleeding but are dirty: pour alcohol on the wound afterwards."
+				""
+				"An infected wound gets worse in 3 stages, 5 minutes each: hunger, then fever, then blood poisoning, which kills. &eAntibiotics&r cure it. Blood poisoning needs two doses."
+			]
+			icon: "apocalypsenow:alcohol"
+			id: "1B3ED205BF3D669F"
+			rewards: [{
+				id: "5298EA844383AE8D"
+				type: "xp"
+				xp: 150
+			}]
+			subtitle: "Wound infection"
+			tasks: [{
+				id: "33FDE382B1CCB76D"
+				item: "apocalypsenow:alcohol"
+				type: "item"
+			}]
+			title: "Dirty Wounds"
+			x: 2.5d
+			y: -4.0d
+		}
+		{
+			description: [
+				"Bleeding drains your &cblood&r. You'll see it on your action bar. Lose too much and you slow down, weaken, black out, and finally bleed out."
+				""
+				"A &eblood bag&r puts 40% back and &esaline&r 15%. Your body also makes blood slowly when you're well fed."
+				""
+				"To fill a blood bag, right-click an &eempty blood bag&r. It takes 25% of your blood, so do it while you're healthy."
+			]
+			icon: "apocalypsenow:bloodbag"
+			id: "3E06EC63688CA765"
+			rewards: [{
+				id: "75AC98F3B3E06AD3"
+				type: "xp"
+				xp: 150
+			}]
+			subtitle: "Your blood meter"
+			tasks: [{
+				id: "198DCF82015B9345"
+				item: "apocalypsenow:bloodbag"
+				type: "item"
+			}]
+			title: "Blood Loss"
+			x: 6.5d
+			y: -2.0d
+		}
+		{
+			description: [
+				"Right-click another player with a &ebandage&r, &esuture kit&r, &esplint&r, &eantibiotics&r, &epainkillers&r, &emorphine&r, a &eblood bag&r or &ealcohol&r to treat them."
+				""
+				"Drawing their blood with an empty blood bag only works if they &ocrouch&r to agree. So does sawing off their limb: right-click them with the saw to pick the limb, then sneak + right-click twice."
+			]
+			icon: "apocalypsenow:medicalkit"
+			id: "6C479A7D2109A3F7"
+			rewards: [{
+				id: "1CC36672979137CC"
+				type: "xp"
+				xp: 100
+			}]
+			subtitle: "Treating other players"
+			tasks: [{
+				id: "61949CBB4F221F57"
+				type: "checkmark"
+			}]
+			title: "Field Medic"
+			x: -2.0d
+			y: 2.0d
+		}
+		{
+			description: [
+				"Combine &6Formula X&r, two syringes, a blood bag and antibiotics to make two &aInfection Vaccines&r: one for you and one for a friend."
+				""
+				"A shot makes you immune to the zombie infection for about an hour (3 in-game days). It won't cure an infection you already have, and a booster only works in the last half hour."
+			]
+			icon: "injury_fusion:vaccine"
+			id: "2B45E2E410BBE354"
+			rewards: [{
+				id: "18200939965C3FD4"
+				type: "xp"
+				xp: 500
+			}]
+			subtitle: "Late-game immunity"
+			tasks: [{
+				id: "72208C818FCB6085"
+				item: "injury_fusion:vaccine"
+				type: "item"
+			}]
+			title: "The Vaccine"
+			x: 2.5d
+			y: 6.0d
+		}
+		{
+			description: [
+				"The air in the &6wasteland&r is irradiated. You'll hear the Geiger counter clicking. Without a &egas mask&r or &ehazmat helmet&r you soak up radiation."
+				""
+				"Radiation sickness brings hunger and nausea, then weakness, and at its worst it kills. It fades slowly once you leave."
+				""
+				"&eIodine Pills&r (3 dried kelp + sugar) block most of it for 5 minutes. Gas mask filters wear out, so carry spares."
+			]
+			icon: "injury_fusion:iodine_pills"
+			id: "3D8EFD639E6B9D18"
+			rewards: [{
+				id: "2A7AA7CD7A5C926C"
+				type: "xp"
+				xp: 150
+			}]
+			subtitle: "The wasteland"
+			tasks: [{
+				id: "17759B15CECF5657"
+				item: "injury_fusion:iodine_pills"
+				type: "item"
+			}]
+			title: "Radiation"
+			x: -2.0d
+			y: 0.0d
+		}
+		{
+			description: [
+				"Get shot and the bullet may stay &cin you&r: your chest, an arm or a leg. You'll be told where. Until it's out, the wound keeps tearing open, the limb works badly, and after 10 minutes it gets &6infected&r."
+				""
+				"Hold a &eScalpel&r (2 iron nuggets) and right-click to see your bullets and pick one. &eSneak + right-click&r to dig it out. &eSurgical Clamps&r in your other hand make it far more likely to come out. A knife works too, badly."
+				""
+				"Take &epainkillers&r or &emorphine&r first, and pour &ealcohol&r on the wound so it stays clean. You can't cut into the arm holding the blade: switch hands, or have a friend do it (they right-click you with the scalpel while you crouch)."
+				""
+				"The hole keeps &cbleeding&r until you &apatch it&r with a bandage, suture kit or medical kit. A &ebulletproof vest&r or &eballistic helmet&r can stop the bullet in the first place."
+			]
+			icon: {
+				Count: 1
+				id: "apocalypsenow:scalpel"
+				tag: {
+					Damage: 0
+				}
+			}
+			id: "3D3E4DDAAAC4EB9E"
+			rewards: [{
+				id: "7FEAD76000B0B0CD"
+				type: "xp"
+				xp: 150
+			}]
+			subtitle: "Dig it out, patch it up"
+			tasks: [{
+				id: "1FC3247ECF743DDC"
+				item: {
+					Count: 1
+					id: "apocalypsenow:scalpel"
+					tag: {
+						Damage: 0
+					}
+				}
+				type: "item"
+			}]
+			title: "Gunshot Wounds"
+			x: 4.5d
+			y: -4.0d
+		}
+	]
+	title: "Survival Medicine"
+}

@@ -1,0 +1,7 @@
+{
+  "item.injury_fusion.vaccine": "Infection Vaccine",
+  "item.injury_fusion.iodine_pills": "Iodine Pills",
+  "death.attack.injury_fusion.blood_loss": "%1$s bled out",
+  "death.attack.injury_fusion.wound_infection": "%1$s died of an infected wound",
+  "death.attack.injury_fusion.radiation": "%1$s died of radiation sickness"
+}

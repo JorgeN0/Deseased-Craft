@@ -1,0 +1,36 @@
+{
+  "allow_babies": false,
+  "guns": [
+    {
+      "gunId": "tacz:glock_17",
+      "min_difficulty": 0,
+      "weight": 30
+    },
+    {
+      "gunId": "tacz:m1911",
+      "min_difficulty": 0,
+      "weight": 20
+    },
+    {
+      "gunId": "tacz:cz75",
+      "min_difficulty": 0,
+      "weight": 15
+    },
+    {
+      "gunId": "tacz:uzi",
+      "min_difficulty": 0,
+      "weight": 15
+    },
+    {
+      "gunId": "tacz:db_short",
+      "min_difficulty": 0,
+      "weight": 10
+    },
+    {
+      "gunId": "tacz:m870",
+      "min_difficulty": 1.5,
+      "weight": 10
+    }
+  ],
+  "spawn_chance": 0.6
+}
