@@ -1,0 +1,60 @@
+[22:31:55] [INIT] KubeJS 2001.6.5-build.16; MC 2001 forge
+[22:31:55] [INIT] Loaded plugins:
+[22:31:55] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgePlugin
+[22:31:55] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgeClientPlugin
+[22:31:55] [INIT] - com.jesz.createdieselgenerators.compat.kubejs.CDGKubeJSPlugin
+[22:31:55] [INIT] - io.github.mortuusars.exposure.integration.kubejs.ExposureJSPlugin
+[22:31:55] [INIT] - dev.ftb.mods.ftbxmodcompat.ftbquests.kubejs.KubeJSIntegration
+[22:31:55] [INIT] - dev.ftb.mods.ftbxmodcompat.ftbteams.kubejs.FTBTeamsKubeJSPlugin
+[22:31:55] [INIT] - net.liopyu.entityjs.EntityJSPlugin
+[22:31:55] [INIT] - dev.latvian.mods.kubejs.create.KubeJSCreatePlugin
+[22:31:55] [INIT] - com.tacz.guns.compat.kubejs.TimelessKubeJSPlugin
+[22:31:56] [INFO] Loaded script startup_scripts:armors/tier_1.js in 0.107 s
+[22:31:56] [INFO] Loaded script startup_scripts:armors/tier_2.js in 0.003 s
+[22:31:56] [INFO] Loaded script startup_scripts:armors/tier_3.js in 0.005 s
+[22:31:56] [INFO] Loaded script startup_scripts:armors/tier_4.js in 0.003 s
+[22:31:56] [INFO] Loaded script startup_scripts:entity/attribute.js in 0.004 s
+[22:31:56] [INFO] example.js#5: Hello, World! (Loaded startup scripts)
+[22:31:56] [INFO] Loaded script startup_scripts:example.js in 0.002 s
+[22:31:56] [INFO] Loaded script startup_scripts:food/food_value.js in 0.006 s
+[22:31:56] [INFO] Loaded script startup_scripts:injury_fusion_gore_items.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:injury_fusion_items.js in 0.002 s
+[22:31:56] [INFO] Loaded script startup_scripts:injury_fusion_noise.js in 0.01 s
+[22:31:56] [INFO] injury_fusion_shotsfired_fix.js#11: Loaded Java class 'net.minecraftforge.common.MinecraftForge'
+[22:31:56] [INFO] injury_fusion_shotsfired_fix.js#12: Loaded Java class 'net.minecraftforge.eventbus.api.EventPriority'
+[22:31:56] [INFO] injury_fusion_shotsfired_fix.js#13: Loaded Java class 'com.tacz.guns.api.event.common.GunFireEvent'
+[22:31:56] [INFO] injury_fusion_shotsfired_fix.js#55: [injury_fusion] Shots Fired fix active: mobs firing guns no longer drop casings
+[22:31:56] [INFO] Loaded script startup_scripts:injury_fusion_shotsfired_fix.js in 0.013 s
+[22:31:56] [INFO] injury_fusion_zombie_targets.js#117: Loaded Java class 'net.minecraftforge.event.entity.living.LivingChangeTargetEvent'
+[22:31:56] [INFO] injury_fusion_zombie_targets.js#118: Loaded Java class 'net.minecraftforge.event.entity.living.LivingAttackEvent'
+[22:31:56] [INFO] injury_fusion_zombie_targets.js#120: Loaded Java class 'net.minecraft.world.entity.MobType'
+[22:31:56] [INFO] injury_fusion_zombie_targets.js#157: [injury_fusion] zombies ignore each other
+[22:31:56] [INFO] Loaded script startup_scripts:injury_fusion_zombie_targets.js in 0.008 s
+[22:31:56] [INFO] Loaded script startup_scripts:items/badges.js in 0.001 s
+[22:31:56] [INFO] Loaded script startup_scripts:items/bullet_casings.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:items/flyer.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:items/incomplete.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:items/materials.js in 0.001 s
+[22:31:56] [INFO] Loaded script startup_scripts:items/misc.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:items/molds.js in 0.002 s
+[22:31:56] [INFO] Loaded script startup_scripts:items/skill_books.js in 0.0 s
+[22:31:56] [INFO] logics/abyss_portal.js#1: Loaded Java class 'net.kyrptonaught.customportalapi.api.CustomPortalBuilder'
+[22:31:56] [INFO] Loaded script startup_scripts:logics/abyss_portal.js in 0.003 s
+[22:31:56] [INFO] Loaded script startup_scripts:logics/ore_removal.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:removals.js in 0.002 s
+[22:31:56] [INFO] weapons/axes.js#1: Loaded Java class 'java.util.UUID'
+[22:31:56] [INFO] weapons/axes.js#3: Loaded Java class 'java.lang.String'
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/axes.js in 0.002 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/bats.js in 0.001 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/fists.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/hammers.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/hoes.js in 0.002 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/knives.js in 0.001 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/maces.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/machetes.js in 0.002 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/misc.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/shield.js in 0.0 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/shovels.js in 0.001 s
+[22:31:56] [INFO] Loaded script startup_scripts:weapons/swords.js in 0.0 s
+[22:31:56] [INFO] Loaded 35/35 KubeJS startup scripts in 0.78 s with 0 errors and 0 warnings
+[22:33:25] [INFO] injury_fusion_zombie_targets.js#106: injury_fusion: getEntity() via getActual (first seen on net.minecraft.world.damagesource.DamageSource)

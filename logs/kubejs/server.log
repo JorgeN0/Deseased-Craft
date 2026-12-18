@@ -1,0 +1,180 @@
+[22:50:52] [INIT] KubeJS 2001.6.5-build.16; MC 2001 forge
+[22:50:52] [INIT] Loaded plugins:
+[22:50:52] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgePlugin
+[22:50:52] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgeClientPlugin
+[22:50:52] [INIT] - com.jesz.createdieselgenerators.compat.kubejs.CDGKubeJSPlugin
+[22:50:52] [INIT] - io.github.mortuusars.exposure.integration.kubejs.ExposureJSPlugin
+[22:50:52] [INIT] - dev.ftb.mods.ftbxmodcompat.ftbquests.kubejs.KubeJSIntegration
+[22:50:52] [INIT] - dev.ftb.mods.ftbxmodcompat.ftbteams.kubejs.FTBTeamsKubeJSPlugin
+[22:50:52] [INIT] - net.liopyu.entityjs.EntityJSPlugin
+[22:50:52] [INIT] - dev.latvian.mods.kubejs.create.KubeJSCreatePlugin
+[22:50:52] [INIT] - com.tacz.guns.compat.kubejs.TimelessKubeJSPlugin
+[22:50:52] [INFO] example.js#5: Hello, World! (Loaded server scripts)
+[22:50:52] [INFO] Loaded script server_scripts:example.js in 0.0 s
+[22:50:52] [INFO] functions/flyer_usage.js#2: Loaded flyer_usage.js
+[22:50:52] [INFO] Loaded script server_scripts:functions/flyer_usage.js in 0.0 s
+[22:50:52] [INFO] functions/gasmask_logics.js#2: Loaded gasmask_logics.js
+[22:50:52] [INFO] Loaded script server_scripts:functions/gasmask_logics.js in 0.0 s
+[22:50:52] [INFO] functions/horde_beacon.js#2: Loaded horde_beacon.js
+[22:50:52] [INFO] Loaded script server_scripts:functions/horde_beacon.js in 0.0 s
+[22:50:52] [INFO] functions/horde_calendar.js#2: Loaded horde_calendar.js
+[22:50:52] [INFO] Loaded script server_scripts:functions/horde_calendar.js in 0.0 s
+[22:50:52] [INFO] functions/mining_mobs.js#2: Loaded mining mobs.js
+[22:50:52] [INFO] Loaded script server_scripts:functions/mining_mobs.js in 0.0 s
+[22:50:52] [INFO] functions/skill_guide_books.js#2: Loaded skill_guide_book.js
+[22:50:52] [INFO] Loaded script server_scripts:functions/skill_guide_books.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:functions/spawn_car_commands.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:functions/spawn_commands.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:functions/spawn_gun_commands.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:functions/spawn_npc_commands.js in 0.0 s
+[22:50:52] [INFO] functions/survivor_radar.js#2: Loaded survivor radar.js
+[22:50:52] [INFO] Loaded script server_scripts:functions/survivor_radar.js in 0.0 s
+[22:50:52] [INFO] injury_fusion/base.js#179: Loaded Java class 'xaero.pac.common.server.api.OpenPACServerAPI'
+[22:50:52] [INFO] injury_fusion/base.js#179: Loaded Java class 'com.corosus.zombieawareness.ZAUtil'
+[22:50:52] [INFO] injury_fusion/base.js#179: Loaded Java class 'com.corosus.zombieawareness.EnumSenseType'
+[22:50:52] [INFO] injury_fusion/base.js#179: Loaded Java class 'org.joml.Vector3d'
+[22:50:52] [INFO] injury_fusion/base.js#179: Loaded Java class 'net.minecraft.world.phys.AABB'
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/base.js in 0.004 s
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/blaze_recipes.js in 0.0 s
+[22:50:52] [INFO] injury_fusion/bullets.js#238: Loaded Java class 'net.blay09.mods.hardcorerevival.api.HardcoreRevivalAPI'
+[22:50:52] [INFO] injury_fusion/bullets.js#245: Loaded Java class 'net.minecraft.world.entity.EquipmentSlot'
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/bullets.js in 0.002 s
+[22:50:52] [INFO] injury_fusion/gore.js#124: Loaded Java class 'net.minecraft.resources.ResourceLocation'
+[22:50:52] [INFO] injury_fusion/gore.js#125: Loaded Java class 'net.minecraftforge.registries.ForgeRegistries'
+[22:50:52] [INFO] injury_fusion/gore.js#126: Loaded Java class 'net.minecraft.world.effect.MobEffectInstance'
+[22:50:52] [INFO] injury_fusion/gore.js#127: Loaded Java class 'net.minecraft.world.effect.MobEffects'
+[22:50:52] [INFO] injury_fusion/gore.js#128: Loaded Java class 'net.minecraft.world.item.SwordItem'
+[22:50:52] [INFO] injury_fusion/gore.js#129: Loaded Java class 'net.minecraft.world.item.AxeItem'
+[22:50:52] [INFO] injury_fusion/gore.js#131: Loaded Java class 'com.tacz.guns.api.TimelessAPI'
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/gore.js in 0.003 s
+[22:50:52] [INFO] injury_fusion/hud.js#118: Loaded Java class 'sfiomn.legendarysurvivaloverhaul.api.bodydamage.BodyDamageUtil'
+[22:50:52] [INFO] injury_fusion/hud.js#119: Loaded Java class 'sfiomn.legendarysurvivaloverhaul.api.bodydamage.BodyPartEnum'
+[22:50:52] [INFO] injury_fusion/hud.js#121: Loaded Java class 'top.theillusivec4.curios.api.CuriosApi'
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/hud.js in 0.002 s
+[22:50:52] [INFO] injury_fusion/hunt.js#121: Loaded Java class 'net.minecraft.world.entity.Mob'
+[22:50:52] [INFO] injury_fusion/hunt.js#122: Loaded Java class 'net.minecraft.world.entity.npc.AbstractVillager'
+[22:50:52] [INFO] injury_fusion/hunt.js#124: Loaded Java class 'net.minecraft.world.item.ItemStack'
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/hunt.js in 0.005 s
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/limbs.js in 0.002 s
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/loot.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/medical.js in 0.001 s
+[22:50:52] [INFO] injury_fusion/mob_body.js#116: Loaded Java class 'net.minecraft.world.entity.ai.attributes.Attributes'
+[22:50:52] [INFO] injury_fusion/mob_body.js#117: Loaded Java class 'net.minecraft.world.entity.ai.attributes.AttributeModifier'
+[22:50:52] [INFO] injury_fusion/mob_body.js#118: Loaded Java class 'net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation'
+[22:50:52] [INFO] injury_fusion/mob_body.js#123: Loaded Java class 'java.util.UUID'
+[22:50:52] [INFO] injury_fusion/mob_body.js#133: Loaded Java class 'net.minecraft.world.entity.monster.Zombie'
+[22:50:52] [INFO] injury_fusion/mob_body.js#133: Loaded Java class 'net.minecraft.world.entity.monster.AbstractSkeleton'
+[22:50:52] [INFO] injury_fusion/mob_body.js#133: Loaded Java class 'net.minecraft.world.entity.monster.AbstractIllager'
+[22:50:52] [INFO] injury_fusion/mob_body.js#133: Loaded Java class 'net.minecraft.world.entity.monster.piglin.AbstractPiglin'
+[22:50:52] [INFO] injury_fusion/mob_body.js#133: Loaded Java class 'net.minecraft.world.entity.monster.Witch'
+[22:50:52] [INFO] injury_fusion/mob_body.js#133: Loaded Java class 'net.minecraft.world.entity.monster.Creeper'
+[22:50:52] [INFO] injury_fusion/mob_body.js#133: Loaded Java class 'net.minecraft.world.entity.monster.EnderMan'
+[22:50:52] [INFO] injury_fusion/mob_body.js#133: Loaded Java class 'net.minecraft.world.entity.monster.Giant'
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/mob_body.js in 0.009 s
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/recipes.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:injury_fusion/tags.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/apocalypsenow/food.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/apocalypsenow/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/ammoboxes.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/arc_furnace_processing.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/armor.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/armor_parts.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/bullets.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/cures.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/extreme_reactor.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/gun_parts.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/item.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/material.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/ore_processing.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/repair.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_axes.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_baton.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_bats.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_fists.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_hammer.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_hoe.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_katana.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_knives.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_mace.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_machetes.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_misc.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_shield.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_shovel.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/deceasedcraft/weapon_sword.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/immersive_aircraft/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/legendarysurvivaloverhaul/medical.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/pipez/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/refinedstorage/items.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/refueled/bodies.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/refueled/cars.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/refueled/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/securitycraft/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/simpleplanes/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/sophisticated_backpack/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:recipes/wormhole/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:removal/items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:removal/mods.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/armor.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/bullets.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/bullet_casings.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/bullet_molds.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/car_parts.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/cities.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/diet.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/drivable_blocks.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/duplicate_items.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/fluids.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/food_largexp.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/food_lowxp.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/food_mediumxp.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/lostcities.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/melee_weapons.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/misc.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/mre.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/non_movable.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/repairable_armors.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/repairable_weapons.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/rubber_cables.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/scrappable.js in 0.0 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/securitycraft.js in 0.001 s
+[22:50:52] [INFO] Loaded script server_scripts:tags/tag_fixes.js in 0.0 s
+[22:50:52] [INFO] Loaded 89/89 KubeJS server scripts in 0.095 s with 0 errors and 0 warnings
+[22:50:52] [INFO] Scripts loaded
+[22:50:52] [INFO] Initializing recipe event...
+[22:50:53] [INFO] [minecraft:fluid] Found 61 tags, added 4 objects, removed 0 objects
+[22:50:53] [INFO] [minecraft:worldgen/biome] Found 311 tags, added 42 objects, removed 0 objects
+[22:50:53] [INFO] [minecraft:block] Found 859 tags, added 1236 objects, removed 0 objects
+[22:50:54] [INFO] [minecraft:item] Found 1714 tags, added 1124 objects, removed 15 objects
+[22:50:54] [INFO] Processing recipes...
+[22:50:54] [WARN] Failed to parse recipe 'rebel:ammo/37aphe[tacz:gun_smith_table_crafting]'! Falling back to vanilla: Non [a-z0-9_.-] character in namespace of location: #forge:storage_blocks/lead
+[22:50:54] [WARN] Failed to parse recipe 'create_sa:andesite_exoskeleton_recipe[create:mechanical_crafting]'! Falling back to vanilla: ItemStack 'result' can't be empty!
+[22:50:54] [WARN] Failed to parse recipe 'tacz:ammo/40mm_10[tacz:gun_smith_table_crafting]'! Falling back to vanilla: Non [a-z0-9_.-] character in namespace of location: #forge:gunpowder
+[22:50:54] [WARN] Failed to parse recipe 'apocalypsenow:rockeyhelmetrecipe[minecraft:crafting_shaped]'! Falling back to vanilla: ItemStack 'result' can't be empty!
+[22:50:54] [WARN] Failed to parse recipe 'tacz:ammo/40mm[tacz:gun_smith_table_crafting]'! Falling back to vanilla: Non [a-z0-9_.-] character in namespace of location: #forge:gunpowder
+[22:50:54] [INFO] Found 18818 recipes in 95.98 ms
+[22:50:55] [INFO] Posted recipe events in 823.8 ms
+[22:50:55] [INFO] Added 1055 recipes, removed 1551 recipes, modified 73 recipes, with 0 failed recipes in 82.02 ms
+[22:50:56] [INFO] Server resource reload complete!
+[22:51:03] [INFO] injury_fusion/limbs.js#122: injury_fusion: getGameTime() via getTime (first seen on net.minecraft.server.level.ServerLevel)
+[22:51:03] [INFO] injury_fusion/base.js#131: injury_fusion: getGameTime() via getTime (first seen on net.minecraft.server.level.ServerLevel)
+[22:51:03] [INFO] injury_fusion/medical.js#128: injury_fusion: getGameTime() via getTime (first seen on net.minecraft.server.level.ServerLevel)
+[22:51:03] [INFO] injury_fusion/hud.js#105: injury_fusion: getGameTime() via getTime (first seen on net.minecraft.server.level.ServerLevel)
+[22:51:03] [INFO] injury_fusion/bullets.js#142: injury_fusion: getGameTime() via getTime (first seen on net.minecraft.server.level.ServerLevel)
+[22:51:09] [INFO] injury_fusion/base.js#131: injury_fusion: getType() via getEntityType (first seen on net.mcreator.apocalypsenow.entity.Looter1Entity)
+[22:51:14] [INFO] injury_fusion/gore.js#115: injury_fusion: getDirectEntity() via getImmediate (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:14] [INFO] injury_fusion/gore.js#115: injury_fusion: getEntity() via getActual (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:14] [INFO] injury_fusion/mob_body.js#107: injury_fusion: getMsgId() via getType (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:14] [INFO] injury_fusion/mob_body.js#107: injury_fusion: getDirectEntity() via getImmediate (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:14] [INFO] injury_fusion/mob_body.js#107: injury_fusion: getEntity() via getActual (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:14] [INFO] injury_fusion/mob_body.js#107: injury_fusion: getYRot() via getYaw (first seen on net.minecraft.server.level.ServerPlayer)
+[22:51:14] [INFO] injury_fusion/mob_body.js#107: injury_fusion: getXRot() via getPitch (first seen on net.minecraft.server.level.ServerPlayer)
+[22:51:15] [INFO] injury_fusion/bullets.js#142: injury_fusion: getDirectEntity() via getImmediate (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/bullets.js#142: injury_fusion: getEntity() via getActual (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/bullets.js#142: injury_fusion: getMsgId() via getType (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/hud.js#105: injury_fusion: getMsgId() via getType (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/hud.js#105: injury_fusion: getDirectEntity() via getImmediate (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/hud.js#105: injury_fusion: getEntity() via getActual (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/limbs.js#122: injury_fusion: getEntity() via getActual (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/limbs.js#122: injury_fusion: getDirectEntity() via getImmediate (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/medical.js#128: injury_fusion: getEntity() via getActual (first seen on net.minecraft.world.damagesource.DamageSource)
+[22:51:15] [INFO] injury_fusion/medical.js#128: injury_fusion: getDirectEntity() via getImmediate (first seen on net.minecraft.world.damagesource.DamageSource)

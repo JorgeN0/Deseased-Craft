@@ -2,7 +2,7 @@
 
 Custom survival scripts for the **DeceasedCraft - Urban Zombie Apocalypse** modpack (Minecraft 1.20.1, Forge 47.4.0, pack 5.10.17): per-limb injuries, amputation and prosthetics, infection, blood loss, gunshot wounds, gore, smarter zombies and a base system.
 
-This is an add-on, not the modpack. Install DeceasedCraft from CurseForge first. The mod jars are not included; these five were added by hand on top of the pack:
+This is an add-on, not the modpack. Install DeceasedCraft from CurseForge first. The mod jars are not on `main`; the `full-backup` branch has a snapshot of the whole instance, with restore steps in its `RESTORE.md`. These five mods were added by hand on top of the pack:
 
 - `cripple_player-1.20.1-forge-21.9.jar`
 - `hardcorerevival-forge-1.20.1-12.0.14.jar`

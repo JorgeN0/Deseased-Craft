@@ -1,0 +1,1 @@
+{"jarName":"apoc_patches-1.0.4-all.jar","modId":"apoc_patches","version":"1.0.4","mixinConfigs":["apoc_patches.lootr.mixins.json","apoc_patches.quark.mixins.json","apoc_patches.mixins.json"],"jarJarMods":[],"curseForgeHash":1061806700,"modrinthHash":"d2fde92c6f165469813a15d19356f012aaf41860"}

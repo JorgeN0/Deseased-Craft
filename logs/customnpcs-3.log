@@ -1,0 +1,8 @@
+[14:02:06][FINE/customnpcs][noppes.npcs.controllers.ScriptController:57] Sun Dec 13 14:02:06 EST 2026
+[14:02:06][FINE/customnpcs][noppes.npcs.CustomNpcs:202] Script Engines Available:
+[14:02:06][FINE/customnpcs][noppes.npcs.CustomNpcs:202] lua: .lua
+[14:02:06][FINE/customnpcs][noppes.npcs.CustomNpcs:202] ECMAScript: .js
+[14:04:41][FINE/customnpcs][noppes.npcs.controllers.LinkedNpcController:28] Loading Linked Npcs
+[14:04:41][FINE/customnpcs][noppes.npcs.controllers.LinkedNpcController:28] Done loading Linked Npcs
+[14:04:48][FINE/customnpcs][noppes.npcs.CustomNpcs:251] Loading Dialogs
+[14:04:48][FINE/customnpcs][noppes.npcs.CustomNpcs:251] Done loading Dialogs

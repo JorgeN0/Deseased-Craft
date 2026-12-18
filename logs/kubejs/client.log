@@ -1,0 +1,14 @@
+[22:31:56] [INIT] KubeJS 2001.6.5-build.16; MC 2001 forge
+[22:31:56] [INIT] Loaded plugins:
+[22:31:56] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgePlugin
+[22:31:56] [INIT] - dev.latvian.mods.kubejs.forge.BuiltinKubeJSForgeClientPlugin
+[22:31:56] [INIT] - com.jesz.createdieselgenerators.compat.kubejs.CDGKubeJSPlugin
+[22:31:56] [INIT] - io.github.mortuusars.exposure.integration.kubejs.ExposureJSPlugin
+[22:31:56] [INIT] - dev.ftb.mods.ftbxmodcompat.ftbquests.kubejs.KubeJSIntegration
+[22:31:56] [INIT] - dev.ftb.mods.ftbxmodcompat.ftbteams.kubejs.FTBTeamsKubeJSPlugin
+[22:31:56] [INIT] - net.liopyu.entityjs.EntityJSPlugin
+[22:31:56] [INIT] - dev.latvian.mods.kubejs.create.KubeJSCreatePlugin
+[22:31:56] [INIT] - com.tacz.guns.compat.kubejs.TimelessKubeJSPlugin
+[22:31:56] [INFO] Loaded script client_scripts:jei.js in 0.0 s
+[22:31:56] [INFO] Loaded 1/1 KubeJS client scripts in 0.012 s with 0 errors and 0 warnings
+[22:32:09] [INFO] Client resource reload complete!

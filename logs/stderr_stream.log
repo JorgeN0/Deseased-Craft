@@ -1,0 +1,21 @@
+-----------------------------------------------------------------------------------
+DateTime: 13.12.2026 22:31:30:420 -05:00; PID: 33312
+This file contains the stderr stream of the Minecraft process logged to a file.
+It does not include stdout or log (log4j) messages to avoid performance impact.
+-----------------------------------------------------------------------------------
+[22:31:43:046] [STDERR]: Exception in thread "Thread-30" [22:32:11][FINE/customnpcs][noppes.npcs.shared.common.util.LogWriter:62] Sun Dec 13 22:32:11 EST 2026
+[22:32:11:331] [STDERR]: [22:32:11][FINE/customnpcs][noppes.npcs.controllers.ScriptController:57] Script Engines Available:
+[22:32:11:365] [STDERR]: [22:32:11][FINE/customnpcs][noppes.npcs.controllers.ScriptController:119] lua: .lua
+[22:32:11:377] [STDERR]: [22:32:11][FINE/customnpcs][noppes.npcs.controllers.ScriptController:119] ECMAScript: .js
+[22:32:51:987] [STDERR]: [22:32:51][FINE/customnpcs][noppes.npcs.controllers.LinkedNpcController:42] Loading Linked Npcs
+[22:32:51:988] [STDERR]: [22:32:51][FINE/customnpcs][noppes.npcs.controllers.LinkedNpcController:62] Done loading Linked Npcs
+[22:32:53:463] [STDERR]: [22:32:53][FINE/customnpcs][noppes.npcs.controllers.DialogController:41] Loading Dialogs
+[22:32:53:534] [STDERR]: [22:32:53][FINE/customnpcs][noppes.npcs.controllers.DialogController:43] Done loading Dialogs
+[22:35:33:442] [STDERR]: [22:35:33][FINE/customnpcs][noppes.npcs.controllers.LinkedNpcController:42] Loading Linked Npcs
+[22:35:33:442] [STDERR]: [22:35:33][FINE/customnpcs][noppes.npcs.controllers.LinkedNpcController:62] Done loading Linked Npcs
+[22:35:44:482] [STDERR]: [22:35:44][FINE/customnpcs][noppes.npcs.controllers.DialogController:41] Loading Dialogs
+[22:35:44:517] [STDERR]: [22:35:44][FINE/customnpcs][noppes.npcs.controllers.DialogController:43] Done loading Dialogs
+[22:50:56:209] [STDERR]: [22:50:56][FINE/customnpcs][noppes.npcs.controllers.LinkedNpcController:42] Loading Linked Npcs
+[22:50:56:209] [STDERR]: [22:50:56][FINE/customnpcs][noppes.npcs.controllers.LinkedNpcController:62] Done loading Linked Npcs
+[22:50:56:702] [STDERR]: [22:50:56][FINE/customnpcs][noppes.npcs.controllers.DialogController:41] Loading Dialogs
+[22:50:56:755] [STDERR]: [22:50:56][FINE/customnpcs][noppes.npcs.controllers.DialogController:43] Done loading Dialogs
