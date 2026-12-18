@@ -1,0 +1,17 @@
+{
+	id: "7a9b51f9-3d43-4576-8413-8611bcad4882"
+	type: "player"
+	player_name: "Near445"
+	ranks: {
+		7a9b51f9-3d43-4576-8413-8611bcad4882: "owner"
+	}
+	properties: {
+		"ftbteams:display_name": "Near445"
+		"ftbteams:description": ""
+		"ftbteams:color": "#FF8E59"
+		"ftbteams:free_to_join": 0b
+		"ftbteams:max_msg_history_size": 1000
+	}
+	message_history: [ ]
+	extra: { }
+}

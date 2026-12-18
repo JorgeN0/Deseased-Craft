@@ -1,0 +1,37 @@
+# This repo lives inside the CurseForge instance folder, so everything is ignored
+# unless it is listed here. Add a line for any other pack file we change.
+*
+!*/
+/mods/
+/saves/
+/logs/
+/crash-reports/
+/kubejs-backup-*/
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/CLAUDE.md
+!/notes/**
+!/dev/**
+# ours
+!/kubejs/server_scripts/injury_fusion/**
+!/kubejs/startup_scripts/injury_fusion*.js
+!/kubejs/assets/injury_fusion/**
+!/kubejs/data/injury_fusion/**
+!/kubejs/data/*/mob_tacz/**
+!/kubejs/data/mobstacz/**
+!/kubejs/data/minecraft/tags/damage_type/**
+!/config/ftbquests/quests/chapters/survival_medicine.snbt
+!/config/ftbquests/quests/chapters/holding_the_line.snbt
+# pack files we edited
+!/kubejs/startup_scripts/removals.js
+!/kubejs/server_scripts/functions/gasmask_logics.js
+!/config/Apocalypse Now Config.toml
+!/config/cripple_player_server.json
+!/config/hardcorerevival-common.toml
+!/config/hordes-common.toml
+!/config/mcg-common.toml
+!/config/shotsfired.json
+!/config/incontrol/spawn.json
+!/config/incontrol/spawner.json
+!/defaultconfigs/lostsouls-server.toml

@@ -1,0 +1,31 @@
+{
+  "allow_babies": false,
+  "guns": [
+    {
+      "gunId": "tacz:m4a1",
+      "min_difficulty": 0,
+      "weight": 30
+    },
+    {
+      "gunId": "tacz:hk_mp5a5",
+      "min_difficulty": 0,
+      "weight": 25
+    },
+    {
+      "gunId": "tacz:m870",
+      "min_difficulty": 0,
+      "weight": 15
+    },
+    {
+      "gunId": "tacz:hk416d",
+      "min_difficulty": 1.5,
+      "weight": 15
+    },
+    {
+      "gunId": "tacz:scar_l",
+      "min_difficulty": 1.5,
+      "weight": 15
+    }
+  ],
+  "spawn_chance": 0.9
+}

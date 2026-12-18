@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Runs every offline test of the injury_fusion scripts. Needs only Node; the game is not involved.
+cd "$(dirname "$0")/.." || exit 1
+F=kubejs/server_scripts/injury_fusion; U=kubejs/startup_scripts; fail=0
+run() { local name="$1"; shift; local out; if out=$(node "$@" 2>&1) && ! grep -qE "FAIL|Error:" <<<"$out"; then echo "ok    $name  ($(tail -n 1 <<<"$out" | cut -c1-110))"; else echo "FAIL  $name"; sed 's/^/      /' <<<"$out" | tail -n 25; fail=1; fi; }
+for f in "$F"/*.js "$U"/injury_fusion*.js; do node --check "$f" || fail=1; done
+run limbs+medical dev/sim/sim3.js "$F/limbs.js" "$F/medical.js" "$F"
+run base         dev/sim/sim4.js "$F/base.js" "$F/tags.js" "$U/injury_fusion_noise.js"
+run bullets      dev/sim/sim5.js
+run gore         dev/sim/sim_gore.js "$F/mob_body.js" "$F/gore.js"
+run hud          dev/sim/sim_hud.js "$F/hud.js" "$F/mob_body.js"
+run hunt         dev/sim/sim_hunt.js "$U/injury_fusion_zombie_targets.js" "$F/hunt.js"
+run shotsfired   dev/sim/sim_shotsfired.js "$U/injury_fusion_shotsfired_fix.js"
+for f in base bullets limbs medical; do run "mc-helper $f" dev/tools/test_mc.js "$F/$f.js"; done
+exit $fail

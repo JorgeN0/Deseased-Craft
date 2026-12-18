@@ -1,0 +1,21 @@
+{
+  "allow_babies": false,
+  "guns": [
+    {
+      "gunId": "tacz:m700",
+      "min_difficulty": 0,
+      "weight": 50
+    },
+    {
+      "gunId": "tacz:springfield1873",
+      "min_difficulty": 0,
+      "weight": 30
+    },
+    {
+      "gunId": "tacz:db_long",
+      "min_difficulty": 0,
+      "weight": 20
+    }
+  ],
+  "spawn_chance": 0.8
+}

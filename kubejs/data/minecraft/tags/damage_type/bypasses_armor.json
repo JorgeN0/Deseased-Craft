@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "injury_fusion:blood_loss",
+      "required": false
+    },
+    {
+      "id": "injury_fusion:wound_infection",
+      "required": false
+    },
+    {
+      "id": "injury_fusion:radiation",
+      "required": false
+    }
+  ]
+}

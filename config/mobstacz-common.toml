@@ -1,0 +1,8 @@
+
+["Mob Shooting"]
+	#Damage multiplier for bullets shot by mobs. Range: 0.0 ~ 1.0. Default: 0.5
+	#Range: 0.0 ~ 1.0
+	mobBulletDamageMultiplier = 0.5
+	#If true, mobs will gain the glowing effect after shooting.
+	mobGlowsAfterShooting = false
+
