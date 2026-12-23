@@ -34,11 +34,65 @@ ZONES = {
     'edge': ('suburb_residential',
              {**each(HOUSES, 10), 'gasstation': 4},
              {'workshop': 30, 'residentiale': 15, 'residentialf': 15, 'residentialsurvivor': 10, 'gasstation': 10}),
+    'rural': ('suburb_residential',
+              {**each(HOUSES, 10), 'gasstation': 1},
+              {'residentialsurvivor': 10, 'workshop': 10, 'gasstation': 5, 'cafe': 3}),
+}
+
+# What differs in the other regions. A zone that is not here looks like the American one.
+# "injury_fusion:" names are our own buildings (medina.py, farms.py).
+OWN = os.path.join(OUT, '..')
+ROADS = {'zone_%s_%s' % (z, r): 'city_' + r for z in ('edge', 'suburb', 'inner', 'core', 'shops', 'old') for r in ('middle_east', 'nordic', 'east_asia', 'mediterranean')}
+ROADS.update({'zone_rural_' + r: 'country_' + r for r in ('middle_east', 'nordic', 'east_asia', 'mediterranean')})
+ROADS['zone_rural'] = 'country_american'
+REGIONS = {
+    'middle_east': {
+        'core': ('highrise_office',
+                 {**each(OFFICES, 5), **each(['hotela', 'hotelb', 'hotelc', 'hoteld'], 10), 'policeoffice1': 5},
+                 {'oasiscondo': 15, 'casino': 8, 'gallery': 8, 'verticalschool': 6, 'courtyardofficetower': 10, 'policeapartment': 6, 'terraceplaza': 8}),
+        'shops': ('retail_district',
+                  {'clothstore': 12, 'premiumclothstore': 6, 'fastfood': 8, 'hardwarestoreie': 10, 'gasstation': 8},
+                  {'cafe': 25, 'convenientstore': 20, 'gasstation': 12, 'terraceplaza': 20}),
+        'old': ('suburb_residential', each(HOUSES, 1), {'injury_fusion:medina_khan': 6, 'injury_fusion:medina_bathhouse': 4}),
+    },
+    'nordic': {
+        'core': ('highrise_office',
+                 {**each(OFFICES, 8), **each(FLATS, 6), 'hotela': 3, 'policeoffice1': 5},
+                 {'flatlarge': 15, 'flatmedium': 10, 'apartmentmedium': 10, 'gallery': 5, 'verticalschool': 8, 'policeapartment': 8, 'hospital': 5}),
+        'inner': ('highrise_residential',
+                  {**each(FLATS, 12), 'policeoffice1': 1},
+                  {'flatapartment': 25, 'flatlarge': 30, 'flatmedium': 30, 'apartmentmedium': 10, 'hospital': 3, 'hospitaldamaged': 3, 'verticalschool': 3}),
+    },
+    'east_asia': {
+        'core': ('highrise_office',
+                 {**each(OFFICES, 10), **each(['hotela', 'hotelb', 'hotelc', 'hoteld'], 6), 'restaurantsushi': 6, 'policeoffice1': 3},
+                 {'timbertower': 20, 'officethefirst': 15, 'verticalschool': 10, 'gallery': 5, 'courtyardofficetower': 8, 'sunkenclub': 6}),
+        'inner': ('highrise_residential',
+                  {**each(FLATS, 12), 'restaurantsushi': 10, 'premiumclothstore': 5, 'flowershop': 4},
+                  {'flatapartment': 15, 'flatmedium': 10, 'apartmentmedium': 25, 'convenientstore': 15, 'hospital': 4, 'policeapartment': 4}),
+        'shops': ('retail_district',
+                  {'clothstore': 10, 'premiumclothstore': 10, 'fastfood': 5, 'flowershop': 10, 'hardwarestoreie': 6, 'restaurantsushi': 35},
+                  {'cafe': 15, 'convenientstore': 40, 'terraceplaza': 10, 'gasstation': 6}),
+    },
+    'mediterranean': {
+        'core': ('highrise_residential',
+                 {**each(FLATS, 8), **each(['hotela', 'hotelb', 'hotelc', 'hoteld'], 10), 'officebank': 8, 'policeoffice1': 4, 'premiumclothstore': 6},
+                 {'apartmentmedium': 20, 'gallery': 10, 'oasiscondo': 10, 'communitycenter': 8, 'policeapartment': 6, 'cafe': 10}),
+        'shops': ('retail_district',
+                  {'clothstore': 12, 'premiumclothstore': 10, 'fastfood': 5, 'flowershop': 15, 'hardwarestoreie': 5, 'restaurantsushi': 3, 'gasstation': 5},
+                  {'cafe': 40, 'convenientstore': 15, 'terraceplaza': 25, 'gasstation': 8}),
+    },
 }
 
 def ids(family, multi):
     """All rotations of a building that exist as files"""
     out = []
+    if family.startswith('injury_fusion:'):
+        name = family.split(':')[1]
+        for turn in ('', '_90', '_180', '_270'):
+            if os.path.exists(os.path.join(OWN, 'multibuildings' if multi else 'buildings', name + turn + '.json')):
+                out.append(family + turn)
+        return out or sys.exit('no such building: ' + family)
     for turn in ('', '_90', '_180', '_270'):
         name = ('multi_%s/multi_%s%s' if multi else 'building_%s/building_%s%s') % (family, family, turn)
         flat = ('multi_%s%s' if multi else 'building_%s%s') % (family, turn)
@@ -58,14 +112,27 @@ def selector(weights, multi):
         out += [{'factor': round(weight / len(found), 4), 'value': i} for i in found]
     return out
 
-os.makedirs(OUT, exist_ok=True)
-for zone, (district, singles, multis) in ZONES.items():
+def write(name, spec, both):
+    """Writes the style for built-up chunks and, if both, the one for open chunks (parks)"""
+    district, singles, multis = spec
     style = json.load(open(os.path.join(SRC, 'citystyles', district + '.json')))
     style['selectors']['buildings'] = selector(singles, False)
     style['selectors']['multibuildings'] = selector(multis, True)
-    for name, chance, threshold in (('zone_' + zone, 0.0, 8), ('zone_' + zone + '_open', 1.0, 0)):
+    roads = ROADS.get(name)
+    if roads and os.path.isdir(os.path.join(OWN, 'parts')) and any(n.startswith('road_' + roads) for n in os.listdir(os.path.join(OWN, 'parts'))):
+        part = 'injury_fusion:road_' + roads + '_'
+        style['streetblocks']['parts'] = {k: [part + k] + ([part + k + '_2'] if k in ('straight', 'all') else []) for k in ('full', 'straight', 'end', 'bend', 't', 'none', 'all')}
+    for end, chance, threshold in (('', 0.0, 8), ('_open', 1.0, 0))[:2 if both else 1]:
         style['parkblocks'] = {**style.get('parkblocks', {}), 'parkchance': chance, 'parkstreetthreshold': threshold}
-        with open(os.path.join(OUT, name + '.json'), 'w', newline='\n') as f:
+        with open(os.path.join(OUT, name + end + '.json'), 'w', newline='\n') as f:
             json.dump(style, f, indent=1)
             f.write('\n')
-print('wrote', len(ZONES) * 2, 'city styles')
+
+os.makedirs(OUT, exist_ok=True)
+for zone, spec in ZONES.items():
+    write('zone_' + zone, spec, True)
+for region in ('middle_east', 'nordic', 'east_asia', 'mediterranean'):
+    # Every zone gets a file of its own, because the streets differ
+    for zone, spec in {**ZONES, **REGIONS[region]}.items():
+        write('zone_%s_%s' % (zone, region), spec, zone != 'old')
+print('wrote', len(os.listdir(OUT)), 'city styles')

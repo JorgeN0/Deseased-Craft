@@ -1,0 +1,77 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "minecraft:savanna",
+   "required": false
+  },
+  {
+   "id": "minecraft:savanna_plateau",
+   "required": false
+  },
+  {
+   "id": "minecraft:windswept_savanna",
+   "required": false
+  },
+  {
+   "id": "minecraft:sunflower_plains",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:mediterranean_forest",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:lavender_field",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:lush_savanna",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:shrubland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:rocky_shrubland",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:jacaranda_glade",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:orchard",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:pasture",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:baobab_savanna",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:shrubland",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:poppy_fields",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:flower_fields",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:chalk_cliffs",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:orchard",
+   "required": false
+  }
+ ]
+}

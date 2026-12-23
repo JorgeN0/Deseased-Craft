@@ -1,0 +1,262 @@
+{
+ "style": "deceasedcraft:suburb_residential_style",
+ "inherit": "citystyle_config",
+ "streetblocks": {
+  "border": "v",
+  "wall": "_",
+  "street": "H",
+  "streetbase": "G",
+  "streetvariant": "=",
+  "parts": {
+   "full": [
+    "injury_fusion:road_country_american_full"
+   ],
+   "straight": [
+    "injury_fusion:road_country_american_straight",
+    "injury_fusion:road_country_american_straight_2"
+   ],
+   "end": [
+    "injury_fusion:road_country_american_end"
+   ],
+   "bend": [
+    "injury_fusion:road_country_american_bend"
+   ],
+   "t": [
+    "injury_fusion:road_country_american_t"
+   ],
+   "none": [
+    "injury_fusion:road_country_american_none"
+   ],
+   "all": [
+    "injury_fusion:road_country_american_all",
+    "injury_fusion:road_country_american_all_2"
+   ]
+  }
+ },
+ "parkblocks": {
+  "parkchance": 1.0,
+  "parkstreetthreshold": 0,
+  "elevation": "G"
+ },
+ "corridorblocks": {
+  "roof": " ",
+  "glass": " "
+ },
+ "railblocks": {
+  "railmain": " "
+ },
+ "sphereblocks": {
+  "glass": "@",
+  "border": "=",
+  "inner": "H"
+ },
+ "selectors": {
+  "buildings": [
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentiala/building_residentiala"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentiala/building_residentiala_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentiala/building_residentiala_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentiala/building_residentiala_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentialb/building_residentialb"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentialb/building_residentialb_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentialb/building_residentialb_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentialb/building_residentialb_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentialc/building_residentialc"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentialc/building_residentialc_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentialc/building_residentialc_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentialc/building_residentialc_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentiald/building_residentiald"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentiald/building_residentiald_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentiald/building_residentiald_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_residentiald/building_residentiald_270"
+   },
+   {
+    "factor": 0.25,
+    "value": "deceasedcraft:building_gasstation/building_gasstation"
+   },
+   {
+    "factor": 0.25,
+    "value": "deceasedcraft:building_gasstation/building_gasstation_90"
+   },
+   {
+    "factor": 0.25,
+    "value": "deceasedcraft:building_gasstation/building_gasstation_180"
+   },
+   {
+    "factor": 0.25,
+    "value": "deceasedcraft:building_gasstation/building_gasstation_270"
+   }
+  ],
+  "multibuildings": [
+   {
+    "factor": 10.0,
+    "value": "deceasedcraft:multi_residentialsurvivor"
+   },
+   {
+    "factor": 10.0,
+    "value": "deceasedcraft:multi_workshop"
+   },
+   {
+    "factor": 5.0,
+    "value": "deceasedcraft:multi_gasstation"
+   },
+   {
+    "factor": 3.0,
+    "value": "deceasedcraft:multi_cafe"
+   }
+  ],
+  "bridges": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:bridge_1"
+   }
+  ],
+  "fronts": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fronts/front_suburb_residential_1"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fronts/front_suburb_residential_2"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fronts/front_suburb_residential_3"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fronts/front_suburb_residential_4"
+   }
+  ],
+  "stairs": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_1"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_2"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_3"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_4"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_5"
+   }
+  ],
+  "fountains": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fountains/fountain_6"
+   }
+  ],
+  "parks": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_1"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_2"
+   },
+   {
+    "factor": 0.2,
+    "value": "deceasedcraft:parks/park_3"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_4"
+   },
+   {
+    "factor": 0.2,
+    "value": "deceasedcraft:parks/park_5"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_6"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_8"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_9"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_10"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_11"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_12"
+   }
+  ],
+  "raildungeons": [
+   {
+    "factor": 1.0,
+    "value": "rail_dungeon1"
+   }
+  ]
+ },
+ "buildingsettings": {
+  "buildingchance": 0.2
+ }
+}

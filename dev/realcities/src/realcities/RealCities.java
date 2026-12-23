@@ -19,6 +19,7 @@ import mcjty.lostcities.setup.Registration;
 import mcjty.lostcities.varia.ChunkCoord;
 import mcjty.lostcities.worldgen.IDimensionInfo;
 import mcjty.lostcities.worldgen.LostCityFeature;
+import mcjty.lostcities.worldgen.lost.BiomeInfo;
 import mcjty.lostcities.worldgen.lost.BuildingInfo;
 import mcjty.lostcities.worldgen.lost.City;
 import mcjty.lostcities.worldgen.lost.Railway;
@@ -26,10 +27,19 @@ import mcjty.lostcities.worldgen.lost.cityassets.AssetRegistries;
 import mcjty.lostcities.worldgen.lost.cityassets.Building;
 import mcjty.lostcities.worldgen.lost.cityassets.CityStyle;
 import mcjty.lostcities.worldgen.lost.cityassets.MultiBuilding;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -42,12 +52,21 @@ import org.apache.logging.log4j.Logger;
 @Mod("realcities")
 public final class RealCities {
 	private static final Logger LOG = LogManager.getLogger("realcities");
-	private static final String[] ZONES = { "edge", "suburb", "inner", "core", "shops" };
+	private static final String[] ZONES = { "edge", "suburb", "inner", "core", "shops", "rural" };
+	/** Namespace of our own buildings and styles */
+	private static final String OWN = "injury_fusion:";
+	private static final TagKey<Biome> WATER = tag("water");
+	@SuppressWarnings("unchecked")
+	private static final TagKey<Biome>[] REGION_TAGS = new TagKey[Planner.REGIONS.length];
+	static {
+		for (int i = 0; i < REGION_TAGS.length; i++) REGION_TAGS[i] = tag(Planner.REGIONS[i].id());
+	}
 	private static final String[] TURNS = { "", "_90", "_180", "_270" };
 
 	/** Building without its turn -> the turned copy whose front faces north, east, south, west */
 	private static final Map<String, String[]> FACING = new HashMap<>();
 	private static final Map<String, Integer> FRONT = new HashMap<>();
+	private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, "realcities");
 	private static Field lonely;
 	private static Plan plan;
 	private static int errors;
@@ -66,7 +85,13 @@ public final class RealCities {
 			LOG.error("Not started, cities keep the layout of Lost Cities", e);
 			return;
 		}
+		FEATURES.register("materials", Materials::new);
+		FEATURES.register(FMLJavaModLoadingContext.get().getModEventBus());
 		MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, LostCityEvent.CharacteristicsEvent.class, RealCities::onPlan);
+	}
+
+	private static TagKey<Biome> tag(String name) {
+		return TagKey.m_203882_(Registries.f_256952_, new ResourceLocation("injury_fusion", "region/" + name));
 	}
 
 	private static String family(String id) {
@@ -83,15 +108,18 @@ public final class RealCities {
 			IDimensionInfo info = ((LostCityFeature) Registration.LOSTCITY_FEATURE.get()).getDimensionInfo(event.getWorld());
 			if (info == null || info.getProfile().CITY_CHANCE >= 0) return; // made for cities placed by noise
 			if (plan == null || plan.info != info) {
-				plan = new Plan(info);
+				plan = new Plan(info, event.getWorld());
 				LOG.info("Planning the cities of {}", info.getType().m_135782_());
 			}
 			plan.level = event.getWorld();
 			Planner.Cell cell = plan.planner.cell(event.getChunkX(), event.getChunkZ());
-			// Street level: that of the first corner of the building, so that a large building stands on one level
-			int level = BuildingInfo.getCityLevel(plan.at(event.getChunkX() - cell.ox(), event.getChunkZ() - cell.oz()), info);
+			int level = plan.planner.level(event.getChunkX(), event.getChunkZ());
 			apply(plan, cell, c);
-			c.cityLevel = level;
+			if (cell.kind() != Planner.WILD) c.cityLevel = level;
+			if (cell.kind() == Planner.BUILDING && !cell.building().startsWith(OWN)) {
+				Materials.expect(event.getChunkX(), event.getChunkZ(), plan.materials.pick(Planner.REGIONS[cell.region()].id(),
+					event.getChunkX() - cell.ox(), event.getChunkZ() - cell.oz()), Planner.GROUND + Planner.STEP * level);
+			}
 		} catch (Exception | LinkageError e) {
 			if (errors++ < 5) LOG.error("Chunk {} {} keeps the layout of Lost Cities", event.getChunkX(), event.getChunkZ(), e);
 		}
@@ -101,7 +129,7 @@ public final class RealCities {
 		MultiPos pos = MultiPos.SINGLE;
 		MultiBuilding multi = null;
 		Building building = null;
-		CityStyle style = plan.style(cell.style(), cell.kind() == Planner.OPEN);
+		CityStyle style = plan.style(cell.region(), cell.style(), cell.kind() == Planner.OPEN);
 		if (cell.kind() == Planner.BUILDING) {
 			String id = cell.building();
 			if (cell.w() * cell.d() > 1) {
@@ -110,32 +138,55 @@ public final class RealCities {
 				id = multi.getBuilding(cell.ox(), cell.oz());
 			}
 			building = AssetRegistries.BUILDINGS.getOrThrow(plan.level, id);
-		} else if (cell.kind() == Planner.STREET && cell.main()) {
+		} else if (cell.kind() == Planner.FIELD) {
+			// A field is a building of one layer. The number says on which sides it ends and has a fence.
+			int ends = (cell.oz() == 0 ? 1 : 0) | (cell.ox() == cell.w() - 1 ? 2 : 0) | (cell.oz() == cell.d() - 1 ? 4 : 0) | (cell.ox() == 0 ? 8 : 0);
+			building = AssetRegistries.BUILDINGS.getOrThrow(plan.level, OWN + "field_" + cell.building() + "_" + ends);
+		} else if (cell.kind() == Planner.STREET && cell.main() && cell.style() != Planner.RURAL) {
 			// Main roads look like downtown streets in the city and like shopping streets further out
-			style = plan.style(cell.style() >= Planner.INNER ? Planner.CORE : Planner.SHOPS, false);
+			style = plan.style(cell.region(), cell.style() >= Planner.INNER ? Planner.CORE : Planner.SHOPS, false);
 		}
 		// Nothing is changed before everything has been found
 		c.isCity = cell.kind() != Planner.WILD;
-		c.couldHaveBuilding = cell.kind() == Planner.BUILDING;
+		c.couldHaveBuilding = building != null;
 		c.multiPos = pos;
 		c.multiBuilding = multi;
 		c.cityStyle = style;
-		if (building != null) c.buildingType = building;
+		if (building != null) {
+			c.buildingType = building;
+			try {
+				lonely.setFloat(building, 0);
+			} catch (IllegalAccessException e) {
+				throw new IllegalStateException(e);
+			}
+		}
 	}
 
 	/** What the planner needs to know about one dimension */
 	private static final class Plan implements Planner.World {
+		/** Size in chunks of the pieces of land that share a region */
+		static final int LAND = 64;
+
 		final IDimensionInfo info;
 		final Planner planner;
+		final Materials materials;
+		final Map<String, CityStyle> styles = new HashMap<>();
+		final Map<Long, Integer> regions = new HashMap<>();
+		final JsonObject fields;
 		WorldGenLevel level;
 
-		Plan(IDimensionInfo info) {
+		Plan(IDimensionInfo info, WorldGenLevel level) {
 			this.info = info;
+			this.level = level;
+			this.materials = new Materials(level.m_6018_().m_7654_().m_177941_());
+			this.fields = Materials.read(level.m_6018_().m_7654_().m_177941_(), "realcities/fields.json");
 			this.planner = new Planner(info.getSeed(), this);
 		}
 
-		CityStyle style(int zone, boolean open) {
-			return AssetRegistries.CITYSTYLES.getOrThrow(level, "injury_fusion:zone_" + ZONES[zone] + (open ? "_open" : ""));
+		/** City style of a zone: zone_NAME_REGION, without the region for the American ones */
+		CityStyle style(int region, int zone, boolean open) {
+			String name = OWN + "zone_" + (zone >= Planner.OLD ? "old" : ZONES[zone]) + (region == Planner.AMERICAN ? "" : "_" + Planner.REGIONS[region].id()) + (open ? "_open" : "");
+			return styles.computeIfAbsent(name, k -> AssetRegistries.CITYSTYLES.getOrThrow(level, k));
 		}
 
 		private ChunkCoord at(int x, int z) {
@@ -145,8 +196,7 @@ public final class RealCities {
 		@Override
 		public float centre(int x, int z) {
 			LostCityProfile p = info.getProfile();
-			float f = City.getCityRarityMap(info.dimension(), info.getSeed(), p.CITY_PERLIN_SCALE, p.CITY_PERLIN_OFFSET, p.CITY_PERLIN_INNERSCALE).getCityFactor(x, z);
-			return Math.max(0, (f - p.CITY_THRESHOLD) / (1 - p.CITY_THRESHOLD));
+			return Planner.centre(City.getCityRarityMap(info.dimension(), info.getSeed(), p.CITY_PERLIN_SCALE, p.CITY_PERLIN_OFFSET, p.CITY_PERLIN_INNERSCALE).getCityFactor(x, z));
 		}
 
 		@Override
@@ -155,13 +205,69 @@ public final class RealCities {
 		}
 
 		@Override
+		public int ground(int x, int z) {
+			return info.getHeightmap(at(x, z)).getHeight();
+		}
+
+		/** The land is divided into pieces around scattered points. Each has the region that most of its biomes belong to. */
+		@Override
+		public int region(int x, int z) {
+			int cx = Math.floorDiv(x, LAND), cz = Math.floorDiv(z, LAND);
+			long best = Long.MAX_VALUE;
+			int bx = 0, bz = 0;
+			for (int i = cx - 1; i <= cx + 1; i++) {
+				for (int j = cz - 1; j <= cz + 1; j++) {
+					long dx = x - point(i, j, 0), dz = z - point(i, j, 1);
+					if (dx * dx + dz * dz < best) {
+						best = dx * dx + dz * dz;
+						bx = i;
+						bz = j;
+					}
+				}
+			}
+			int px = bx, pz = bz;
+			Integer known = regions.get(((long) px << 32) ^ (pz & 0xFFFFFFFFL));
+			if (known == null) {
+				known = climate(point(px, pz, 0), point(px, pz, 1));
+				regions.put(((long) px << 32) ^ (pz & 0xFFFFFFFFL), known);
+				LOG.info("The land around {} {} is {}", point(px, pz, 0) * 16, point(px, pz, 1) * 16, Planner.REGIONS[known].id());
+			}
+			return known;
+		}
+
+		private int point(int cx, int cz, int axis) {
+			return (axis == 0 ? cx : cz) * LAND + LAND / 2 + new Random(info.getSeed() * 31 + cx * 341873128712L + cz * 132897987541L + axis).nextInt(41) - 20;
+		}
+
+		private int climate(int x, int z) {
+			int[] votes = new int[Planner.REGIONS.length];
+			for (int dx = -24; dx <= 24; dx += 8) {
+				for (int dz = -24; dz <= 24; dz += 8) {
+					Holder<Biome> biome = BiomeInfo.getBiomeInfo(info, at(x + dx, z + dz)).getMainBiome();
+					if (biome.m_203656_(WATER)) continue;
+					votes[region(biome)]++;
+				}
+			}
+			int best = Planner.AMERICAN;
+			for (int i = 0; i < votes.length; i++) if (votes[i] > votes[best]) best = i;
+			return best;
+		}
+
+		/** From the tags injury_fusion:region/..., else from the temperature */
+		private static int region(Holder<Biome> biome) {
+			for (int i = 0; i < REGION_TAGS.length; i++) if (biome.m_203656_(REGION_TAGS[i])) return i;
+			float t = biome.m_203334_().m_47554_();
+			return t < 0.3f ? Planner.NORDIC : t >= 1.5f ? Planner.MIDDLE_EAST : Planner.AMERICAN;
+		}
+
+		@Override
 		public boolean reserved(int x, int z) {
 			return Railway.getRailChunkType(at(x, z), info, info.getProfile()).getType() == RailChunkType.STATION_UNDERGROUND;
 		}
 
 		@Override
-		public Planner.Lot single(int zone, Random r, int side) {
-			String id = style(zone, false).getRandomBuilding(r, at(0, 0));
+		public Planner.Lot single(int region, int zone, Random r, int side) {
+			String id = style(region, zone, false).getRandomBuilding(r, at(0, 0));
 			if (id == null) return null;
 			String name = id.substring(id.indexOf(':') + 1);
 			String[] facing = FACING.get(family(name));
@@ -170,10 +276,30 @@ public final class RealCities {
 		}
 
 		@Override
-		public Planner.Lot multi(int zone, Random r) {
-			String id = style(zone, false).getRandomMultiBuilding(r, at(0, 0));
+		public Planner.Lot multi(int region, int zone, Random r) {
+			if (zone >= Planner.OLD && region != Planner.MIDDLE_EAST) return null;
+			String id = style(region, zone, false).getRandomMultiBuilding(r, at(0, 0));
 			MultiBuilding m = id == null ? null : AssetRegistries.MULTI_BUILDINGS.get(level, id);
 			return m == null ? null : new Planner.Lot(id, m.getDimX(), m.getDimZ(), FRONT.getOrDefault(id.substring(id.indexOf(':') + 1), -1));
+		}
+
+		@Override
+		public String lane(int region, int sides, boolean market, Random r) {
+			return region != Planner.MIDDLE_EAST ? null : OWN + "medina_" + sides + "_" + (market ? 'c' : r.nextBoolean() ? 'a' : 'b');
+		}
+
+		@Override
+		public String field(int region, boolean near, Random r) {
+			if (fields == null) return null;
+			String id = Planner.REGIONS[region].id();
+			JsonObject crops = fields.getAsJsonObject(id).getAsJsonObject(near ? "near" : "far");
+			float sum = 0;
+			for (Map.Entry<String, JsonElement> e : crops.entrySet()) sum += e.getValue().getAsFloat();
+			float v = r.nextFloat() * sum;
+			for (Map.Entry<String, JsonElement> e : crops.entrySet()) {
+				if ((v -= e.getValue().getAsFloat()) < 0) return e.getKey().equals("wild") ? null : id + "_" + e.getKey();
+			}
+			return null;
 		}
 	}
 }

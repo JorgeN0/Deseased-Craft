@@ -1,0 +1,418 @@
+{
+ "style": "deceasedcraft:highrise_residential_style",
+ "inherit": "citystyle_config",
+ "streetblocks": {
+  "border": "v",
+  "wall": "_",
+  "street": "H",
+  "streetbase": "G",
+  "streetvariant": "=",
+  "parts": {
+   "full": [
+    "injury_fusion:road_city_mediterranean_full"
+   ],
+   "straight": [
+    "injury_fusion:road_city_mediterranean_straight",
+    "injury_fusion:road_city_mediterranean_straight_2"
+   ],
+   "end": [
+    "injury_fusion:road_city_mediterranean_end"
+   ],
+   "bend": [
+    "injury_fusion:road_city_mediterranean_bend"
+   ],
+   "t": [
+    "injury_fusion:road_city_mediterranean_t"
+   ],
+   "none": [
+    "injury_fusion:road_city_mediterranean_none"
+   ],
+   "all": [
+    "injury_fusion:road_city_mediterranean_all",
+    "injury_fusion:road_city_mediterranean_all_2"
+   ]
+  }
+ },
+ "parkblocks": {
+  "parkchance": 0.0,
+  "parkstreetthreshold": 8,
+  "elevation": "G"
+ },
+ "corridorblocks": {
+  "roof": " ",
+  "glass": " "
+ },
+ "railblocks": {
+  "railmain": " "
+ },
+ "sphereblocks": {
+  "glass": "@",
+  "border": "=",
+  "inner": "H"
+ },
+ "selectors": {
+  "buildings": [
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmalla/building_apartmentsmalla"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmalla/building_apartmentsmalla_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmalla/building_apartmentsmalla_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmalla/building_apartmentsmalla_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallabroken/building_apartmentsmallabroken"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallabroken/building_apartmentsmallabroken_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallabroken/building_apartmentsmallabroken_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallabroken/building_apartmentsmallabroken_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallb/building_apartmentsmallb"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallb/building_apartmentsmallb_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallb/building_apartmentsmallb_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallb/building_apartmentsmallb_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallbbroken/building_apartmentsmallbbroken"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallbbroken/building_apartmentsmallbbroken_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallbbroken/building_apartmentsmallbbroken_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallbbroken/building_apartmentsmallbbroken_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallc/building_apartmentsmallc"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallc/building_apartmentsmallc_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallc/building_apartmentsmallc_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallc/building_apartmentsmallc_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallcbroken/building_apartmentsmallcbroken"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallcbroken/building_apartmentsmallcbroken_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallcbroken/building_apartmentsmallcbroken_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmallcbroken/building_apartmentsmallcbroken_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmalld/building_apartmentsmalld"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmalld/building_apartmentsmalld_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmalld/building_apartmentsmalld_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_apartmentsmalld/building_apartmentsmalld_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotela/building_hotela"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotela/building_hotela_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotela/building_hotela_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotela/building_hotela_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotelb/building_hotelb"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotelb/building_hotelb_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotelb/building_hotelb_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotelb/building_hotelb_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotelc/building_hotelc"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotelc/building_hotelc_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotelc/building_hotelc_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hotelc/building_hotelc_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hoteld/building_hoteld"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hoteld/building_hoteld_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hoteld/building_hoteld_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hoteld/building_hoteld_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_officebank/building_officebank"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_officebank/building_officebank_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_officebank/building_officebank_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_officebank/building_officebank_270"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:building_policeoffice1/building_policeoffice1"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:building_policeoffice1/building_policeoffice1_90"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:building_policeoffice1/building_policeoffice1_180"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:building_policeoffice1/building_policeoffice1_270"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_premiumclothstore/building_premiumclothstore"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_premiumclothstore/building_premiumclothstore_90"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_premiumclothstore/building_premiumclothstore_180"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_premiumclothstore/building_premiumclothstore_270"
+   }
+  ],
+  "multibuildings": [
+   {
+    "factor": 20.0,
+    "value": "deceasedcraft:multi_apartmentmedium"
+   },
+   {
+    "factor": 10.0,
+    "value": "deceasedcraft:multi_gallery"
+   },
+   {
+    "factor": 10.0,
+    "value": "deceasedcraft:multi_oasiscondo"
+   },
+   {
+    "factor": 8.0,
+    "value": "deceasedcraft:multi_communitycenter"
+   },
+   {
+    "factor": 6.0,
+    "value": "deceasedcraft:multi_policeapartment"
+   },
+   {
+    "factor": 10.0,
+    "value": "deceasedcraft:multi_cafe"
+   }
+  ],
+  "bridges": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:bridge_1"
+   }
+  ],
+  "fronts": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fronts/front_highrise_residential_1"
+   },
+   {
+    "factor": 0.5,
+    "value": "deceasedcraft:fronts/front_highrise_residential_body_1"
+   },
+   {
+    "factor": 0.5,
+    "value": "deceasedcraft:fronts/front_highrise_residential_body_2"
+   },
+   {
+    "factor": 0.5,
+    "value": "deceasedcraft:fronts/front_highrise_residential_body_3"
+   }
+  ],
+  "stairs": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_1"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_2"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_3"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_4"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_5"
+   }
+  ],
+  "fountains": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fountains/fountain_highrise_residential_bus"
+   },
+   {
+    "factor": 0.5,
+    "value": "deceasedcraft:fountains/fountain_highrise_residential_ambulance"
+   }
+  ],
+  "parks": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_1"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_2"
+   },
+   {
+    "factor": 0.2,
+    "value": "deceasedcraft:parks/park_3"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_4"
+   },
+   {
+    "factor": 0.2,
+    "value": "deceasedcraft:parks/park_5"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_6"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_8"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_9"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_10"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_11"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_12"
+   }
+  ],
+  "raildungeons": [
+   {
+    "factor": 1.0,
+    "value": "rail_dungeon1"
+   }
+  ]
+ },
+ "buildingsettings": {
+  "buildingchance": 0.3
+ }
+}

@@ -1,0 +1,310 @@
+{
+ "style": "deceasedcraft:retail_district_style",
+ "inherit": "citystyle_config",
+ "streetblocks": {
+  "border": "v",
+  "wall": "_",
+  "street": "H",
+  "streetbase": "G",
+  "streetvariant": "=",
+  "parts": {
+   "full": [
+    "injury_fusion:road_city_nordic_full"
+   ],
+   "straight": [
+    "injury_fusion:road_city_nordic_straight",
+    "injury_fusion:road_city_nordic_straight_2"
+   ],
+   "end": [
+    "injury_fusion:road_city_nordic_end"
+   ],
+   "bend": [
+    "injury_fusion:road_city_nordic_bend"
+   ],
+   "t": [
+    "injury_fusion:road_city_nordic_t"
+   ],
+   "none": [
+    "injury_fusion:road_city_nordic_none"
+   ],
+   "all": [
+    "injury_fusion:road_city_nordic_all",
+    "injury_fusion:road_city_nordic_all_2"
+   ]
+  }
+ },
+ "parkblocks": {
+  "elevation": "G",
+  "parkchance": 0.0,
+  "parkstreetthreshold": 8
+ },
+ "corridorblocks": {
+  "roof": " ",
+  "glass": " "
+ },
+ "railblocks": {
+  "railmain": " "
+ },
+ "sphereblocks": {
+  "glass": "@",
+  "border": "=",
+  "inner": "H"
+ },
+ "selectors": {
+  "buildings": [
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_clothstore/building_clothstore"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_clothstore/building_clothstore_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_clothstore/building_clothstore_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_clothstore/building_clothstore_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_premiumclothstore/building_premiumclothstore"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_premiumclothstore/building_premiumclothstore_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_premiumclothstore/building_premiumclothstore_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "deceasedcraft:building_premiumclothstore/building_premiumclothstore_270"
+   },
+   {
+    "factor": 3.0,
+    "value": "deceasedcraft:building_fastfood/building_fastfood"
+   },
+   {
+    "factor": 3.0,
+    "value": "deceasedcraft:building_fastfood/building_fastfood_90"
+   },
+   {
+    "factor": 3.0,
+    "value": "deceasedcraft:building_fastfood/building_fastfood_180"
+   },
+   {
+    "factor": 3.0,
+    "value": "deceasedcraft:building_fastfood/building_fastfood_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_flowershop/building_flowershop"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_flowershop/building_flowershop_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_flowershop/building_flowershop_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_flowershop/building_flowershop_270"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_hardwarestorece/building_hardwarestorece"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_hardwarestorece/building_hardwarestorece_90"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_hardwarestorece/building_hardwarestorece_180"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_hardwarestorece/building_hardwarestorece_270"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_hardwarestorecedamaged/building_hardwarestorecedamaged"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_hardwarestorecedamaged/building_hardwarestorecedamaged_90"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_hardwarestorecedamaged/building_hardwarestorecedamaged_180"
+   },
+   {
+    "factor": 1.5,
+    "value": "deceasedcraft:building_hardwarestorecedamaged/building_hardwarestorecedamaged_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hardwarestoreie/building_hardwarestoreie"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hardwarestoreie/building_hardwarestoreie_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hardwarestoreie/building_hardwarestoreie_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_hardwarestoreie/building_hardwarestoreie_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_restaurantsushi/building_restaurantsushi"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_restaurantsushi/building_restaurantsushi_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_restaurantsushi/building_restaurantsushi_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "deceasedcraft:building_restaurantsushi/building_restaurantsushi_270"
+   },
+   {
+    "factor": 2.25,
+    "value": "deceasedcraft:building_gasstation/building_gasstation"
+   },
+   {
+    "factor": 2.25,
+    "value": "deceasedcraft:building_gasstation/building_gasstation_90"
+   },
+   {
+    "factor": 2.25,
+    "value": "deceasedcraft:building_gasstation/building_gasstation_180"
+   },
+   {
+    "factor": 2.25,
+    "value": "deceasedcraft:building_gasstation/building_gasstation_270"
+   }
+  ],
+  "multibuildings": [
+   {
+    "factor": 20.0,
+    "value": "deceasedcraft:multi_cafe"
+   },
+   {
+    "factor": 25.0,
+    "value": "deceasedcraft:multi_convenientstore"
+   },
+   {
+    "factor": 20.0,
+    "value": "deceasedcraft:multi_gasstation"
+   },
+   {
+    "factor": 15.0,
+    "value": "deceasedcraft:multi_gunstore"
+   },
+   {
+    "factor": 10.0,
+    "value": "deceasedcraft:multi_terraceplaza"
+   }
+  ],
+  "bridges": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:bridge_1"
+   }
+  ],
+  "fronts": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fronts/front_dummy"
+   }
+  ],
+  "stairs": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_1"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_2"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:stairs/stair_5"
+   }
+  ],
+  "fountains": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:fountains/fountain_6"
+   }
+  ],
+  "parks": [
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_1"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_2"
+   },
+   {
+    "factor": 0.2,
+    "value": "deceasedcraft:parks/park_3"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_4"
+   },
+   {
+    "factor": 0.2,
+    "value": "deceasedcraft:parks/park_5"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_6"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_8"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_9"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_10"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_11"
+   },
+   {
+    "factor": 1.0,
+    "value": "deceasedcraft:parks/park_12"
+   }
+  ],
+  "raildungeons": [
+   {
+    "factor": 1.0,
+    "value": "rail_dungeon1"
+   }
+  ]
+ },
+ "buildingsettings": {
+  "buildingchance": 0.2
+ }
+}
