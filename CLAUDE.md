@@ -31,3 +31,4 @@ Open:
 5. `nests.js` replaces spawner blocks with a fixed number of zombies per room (see notes). Logs `nests:` lines to `logs/kubejs/server.log`; not tested in-game.
 6. More biomes (Regions Unexplored, smaller biome size, city districts in `city_biomes.js`). The user has to add the mod jar first, and it needs a new world; not tested in-game.
 7. Realistic cities by region with farmland (`dev/realcities`, a small add-on mod; see notes). Runs on a test server with the pack; not tested in the user's game. Needs `mods/realcities.jar` (in this repo) and a new world. Open: no American shopping street found in the test city, and pack houses with curved roofs left in Nordic suburbs.
+8. Cities that follow the land (ramps, terraces, soft edges): unfinished, only on `claude/vibrant-hypatia-g2fdqg`. Generates without errors on a test server, but nobody has looked at it. See `notes/WHATS_LEFT.md`, which lists everything that is left.

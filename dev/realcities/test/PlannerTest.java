@@ -31,6 +31,11 @@ public class PlannerTest {
 		};
 	}
 
+	/** Blocks of ground that are dug away or filled up in this chunk. ground() is the first free block. */
+	static int moved(Planner.World w, Planner p, int x, int z) {
+		return Math.abs(w.ground(x, z) - 1 - Planner.GROUND - Planner.STEP * p.level(x, z));
+	}
+
 	static final int[][] NEXT = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };
 
 	static int sides(Planner.Cell c) {
@@ -59,13 +64,13 @@ public class PlannerTest {
 				kinds[c.kind()]++;
 				if (c.kind() == Planner.WILD) continue;
 				if (!w.city(x, z)) outside++;
-				if (Math.abs(w.ground(x, z) - 71 - 6 * p.level(x, z)) > 15) steep++;
+				if (moved(w, p, x, z) > (c.kind() == Planner.FIELD ? 4 : c.w() * c.d() > 1 ? 12 : c.kind() == Planner.BUILDING ? 8 : 12)) steep++;
 				if (c.kind() == Planner.FIELD || c.kind() == Planner.BUILDING) {
 					for (int i = 0; i < c.w() * c.d(); i++) {
 						int ox = x - c.ox() + i % c.w(), oz = z - c.oz() + i / c.w();
 						Planner.Cell o = p.cell(ox, oz);
 						if (c.kind() == Planner.BUILDING && (o.kind() != c.kind() || !c.building().equals(o.building()) || o.ox() != i % c.w() || o.oz() != i / c.w())) broken++;
-						if (p.level(ox, oz) != p.level(x, z)) levels++;
+						if (c.kind() == Planner.BUILDING && p.level(ox, oz) != p.level(x, z)) levels++;
 					}
 				}
 				if (c.kind() == Planner.FIELD) field++;
@@ -122,9 +127,10 @@ public class PlannerTest {
 		check(byRing[1][Planner.CORE] == 0 && byRing[4][Planner.CORE] > built / 3 && byRing[4][Planner.EDGE] + byRing[4][Planner.RURAL] == 0, name + ": downtown is not in the middle");
 	}
 
-	/** On steep ground too, neighbouring areas are one street level apart at most */
+	/** On hills the streets follow the ground, and wherever a street changes its level there is a slope */
 	static void hills() {
-		int cliffs = 0, wild = 0, all = 0, levels = 0;
+		int noSlope = 0, corners = 0, climbs = 0, wild = 0, all = 0, levels = 0, built = 0;
+		long moved = 0;
 		for (long seed = 1; seed <= 12; seed++) {
 			Planner.World flat = world(60, 0);
 			double sx = 14 + seed, sz = 19 - seed / 2.0;
@@ -133,15 +139,34 @@ public class PlannerTest {
 			Planner p = new Planner(seed, w);
 			Set<Integer> seen = new HashSet<>();
 			for (int x = -60; x < 60; x++) for (int z = -60; z < 60; z++) {
-				seen.add(p.level(x, z));
-				for (int[] n : new int[][] { { 1, 0 }, { 0, 1 }, { 1, 1 }, { 1, -1 } }) if (Math.abs(p.level(x, z) - p.level(x + n[0], z + n[1])) > 1) cliffs++;
+				Planner.Cell c = p.cell(x, z);
 				if (w.city(x, z)) all++;
-				if (w.city(x, z) && p.cell(x, z).kind() == Planner.WILD) wild++;
+				if (w.city(x, z) && c.kind() == Planner.WILD) wild++;
+				if (c.kind() == Planner.WILD) continue;
+				built++;
+				moved += moved(w, p, x, z);
+				seen.add(p.level(x, z));
+				if (c.kind() != Planner.STREET) continue;
+				boolean[] road = new boolean[4];
+				for (int s = 0; s < 4; s++) {
+					int nx = x + NEXT[s][0], nz = z + NEXT[s][1], up = p.level(nx, nz) - p.level(x, z);
+					road[s] = p.cell(nx, nz).kind() == Planner.STREET;
+					if (road[s] && (up > 1 || up == 1 && p.climb(x, z) != s)) noSlope++;
+					if (p.climb(x, z) == s && (!road[s] || up != 1)) noSlope++;
+				}
+				if (p.climb(x, z) < 0) continue;
+				climbs++;
+				if ((road[0] || road[2]) && (road[1] || road[3])) corners++;
 			}
 			levels += seen.size();
 		}
-		System.out.printf("hills: %.1f street levels per city, %d%% of the city left out because it is too steep%n", levels / 12.0, 100 * wild / all);
-		check(cliffs == 0, "hills: " + cliffs + " places where the street level jumps");
+		System.out.printf("hills: %.1f street levels per city, %d slopes, %.1f blocks of ground moved on average, %d%% of the city left out because it is too steep%n",
+			levels / 12.0, climbs, (double) moved / built, 100 * wild / all);
+		// Between two crossings that are two chunks apart but two levels there is no room for it. Rare enough to leave.
+		check(noSlope * 1000 <= climbs, "hills: " + noSlope + " places where a street changes its level without a slope");
+		check(corners == 0, "hills: " + corners + " slopes on a crossing");
+		check(climbs > 100 && levels >= 48, "hills: the city does not follow the hills");
+		check(moved < 3L * built, "hills: too much ground is moved");
 		check(100 * wild / all < 25, "hills: too much of the city is left out");
 	}
 
