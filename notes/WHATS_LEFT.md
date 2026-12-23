@@ -1,8 +1,7 @@
 # What's left (2026-12-23)
 
-`main` has the terrain changes (PR #1) and the crossing fix (PR #2). The branch `claude/vibrant-hypatia-g2fdqg` adds railings and
-walls of regional stone on top (see "Checked in a generated world"). All of it runs on a test server; **none of it is tested in the
-user's own game**.
+`main` has everything: the terrain changes (PR #1), the crossing fix (PR #2), and railings and walls of regional stone (see "Checked in
+a generated world"). All of it runs on a test server; **none of it is tested in the user's own game**.
 
 ## 1. Cities that follow the land
 
@@ -53,8 +52,8 @@ A script walked through the blocks of five cities and four farm areas and compar
 - All 54 ramps in the cities and all 7 in the farm areas can be climbed. On 6 of them one strip of grass crosses the road, a step of one block.
 - Every small house beside a ramp that has a door at street height can be entered. The first version of this check, against the offline plan, was wrong.
 - City streets meet the wild land within one block on 97 to 99% of the edge.
-- On the branch: at the top of ramps 307 of 324 places have a railing (23 in `main`). Walls under a higher neighbourhood are made of the
-  region's stone; in `main` they are a mix of foundation, rock, soil and sand. The American and East Asian cities were not generated again with the new walls.
+- At the top of ramps 307 of 324 places have a railing (23 before the railings were added). Walls under a higher neighbourhood are made of the
+  region's stone; before, they were a mix of foundation, rock, soil and sand. The American and East Asian cities were not generated again with the new walls.
 - Subway stations end at the street on every level (read in the code). A highway keeps one height, as a tunnel or bridge where the city is higher or lower; not looked at in a world.
 - `heightSampleSize` 1 makes generating land slower: 55 seconds against 40 with 6, for the same 729 chunks, one run each. Try 2 or 3 if exploring stutters.
 
