@@ -1,7 +1,8 @@
 # What's left (2026-12-23)
 
-PR #1 merged the terrain changes into `main` at `8184705`. The full offline suite passed on that commit.
-The crossing fix below is a follow-up. It is **not tested in-game**.
+`main` has the terrain changes (PR #1) and the crossing fix (PR #2). The branch `claude/vibrant-hypatia-g2fdqg` adds railings and
+walls of regional stone on top (see "Checked in a generated world"). All of it runs on a test server; **none of it is tested in the
+user's own game**.
 
 ## 1. Cities that follow the land
 
@@ -44,10 +45,18 @@ For changes confined to the internals of `Planner.java`, `bash dev/realcities/bu
 recompiles the planner and reuses the Forge classes in the tracked jar. Use the full build in `notes/NOTES.md`
 if its API, constants used elsewhere, or other classes change.
 
-### Next in-game checks
+### Checked in a generated world (test server, 2026-12-23, seed 20261223)
 
-The previous test server generated 208 blocks around each city in 42 to 57 seconds with no errors from the add-on
-or Lost Cities. That world is gone. Use a fresh world with seed **20261223** for each run.
+A script walked through the blocks of five cities and four farm areas and compared them with the plan that the game itself made
+(`-Drealcities.dump=X,Z,16` writes it; the offline plan picks other building sizes, so it does not match the world).
+
+- All 54 ramps in the cities and all 7 in the farm areas can be climbed. On 6 of them one strip of grass crosses the road, a step of one block.
+- Every small house beside a ramp that has a door at street height can be entered. The first version of this check, against the offline plan, was wrong.
+- City streets meet the wild land within one block on 97 to 99% of the edge.
+- On the branch: at the top of ramps 307 of 324 places have a railing (23 in `main`). Walls under a higher neighbourhood are made of the
+  region's stone; in `main` they are a mix of foundation, rock, soil and sand. The American and East Asian cities were not generated again with the new walls.
+- Subway stations end at the street on every level (read in the code). A highway keeps one height, as a tunnel or bridge where the city is higher or lower; not looked at in a world.
+- `heightSampleSize` 1 makes generating land slower: 55 seconds against 40 with 6, for the same 729 chunks, one run each. Try 2 or 3 if exploring stutters.
 
 | Region | Block X | Block Z |
 |---|---:|---:|
@@ -57,9 +66,7 @@ or Lost Cities. That world is gone. Use a fresh world with seed **20261223** for
 | East Asian | -5632 | 4928 |
 | Mediterranean | 2528 | -2272 |
 
-1. Walk up and down ramps and through front doors beside them. Check the upper curb, banks, field terraces and fences, highways and subway stations.
-2. Take matching screenshots on `8184705` and the new build, using the same seed, settings and camera positions.
-3. Compare generation times on the new build with `heightSampleSize` set to 1 and 6. Restart between runs, generate the same area in fresh worlds and restore 1 afterwards.
+Farmland on slopes: 6432 -7008 (Middle Eastern) and 2240 -1696 (Mediterranean).
 
 Other structures: 28 of the 41 surface structures already blend into the ground. The 13 of the Spore mod do not, but most have
 deep foundations, so they were left alone. No mod was found that does this for Lost Cities; Structurify and "Structure
@@ -73,7 +80,7 @@ regions, open city edges, zombies in buildings after day one (`nests:` lines in 
 
 ## 3. Smaller open points
 
-- No American shopping street was found in the test city, although the plan has shops on main roads.
+- Shops stand along the main roads (17 lots in the American test city, five of them around -2376 7512), but between other buildings. There is no continuous shopping street.
 - Some pack houses with curved roofs are left in Nordic suburbs.
 - About 2% of fence and wall sides connect to nothing (only looks).
 - Apocalypse Now soldiers and looters fight hand to hand instead of shooting. Not investigated.

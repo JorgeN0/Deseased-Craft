@@ -93,3 +93,10 @@ Debug pass 2026-12-13 (still no in-game run of any injury_fusion script; last ga
 - `AssetRegistries.X.get` throws for a missing asset the first time instead of returning null.
 - Testing: `java -Drealcities.scout=true` writes the nearest cities of each region to the log.
 - Needs a new world, or land not yet generated.
+
+## 2026-12-23 cities follow the land (run on a test server with the pack, NOT in the user's own game)
+- Street level per chunk from the ground height, ramps on the lower chunk, land beside the city moves to meet it (`Planner.java`, `Slopes.java`, `mixin/`). Levels are 6 blocks: street surface at y 65 + 6 x level. Needs `groundLevel` 65, the `cityLevelNHeight` values and `heightSampleSize` 1.
+- `Planner.drops` gives the sides where a chunk ends above a lower one. `Slopes.walls` covers that wall with the region's stone and `Slopes.rails` puts a railing on top. Not towards wild land, where zombies should get in, and not on fields, which have their own fences.
+- What Lost Cities builds must be compared with the plan from the game (`-Drealcities.dump=X,Z,16`), never with the plan that `test/Terrain.java` makes offline: its building sizes differ, and so do the streets.
+- `dev/run_tests.sh` runs tests side by side; `JOBS=1` runs them one by one.
+- Results and what is left: `notes/WHATS_LEFT.md`. Needs a new world.
