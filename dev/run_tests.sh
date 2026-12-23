@@ -11,5 +11,6 @@ run gore         dev/sim/sim_gore.js "$F/mob_body.js" "$F/gore.js"
 run hud          dev/sim/sim_hud.js "$F/hud.js" "$F/mob_body.js"
 run hunt         dev/sim/sim_hunt.js "$U/injury_fusion_zombie_targets.js" "$F/hunt.js"
 run shotsfired   dev/sim/sim_shotsfired.js "$U/injury_fusion_shotsfired_fix.js"
+run city-palette dev/sim/test_city_palette.js kubejs/data/deceasedcraft/lostcities/palettes/common.json
 for f in base bullets limbs medical; do run "mc-helper $f" dev/tools/test_mc.js "$F/$f.js"; done
 exit $fail

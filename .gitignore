@@ -20,6 +20,7 @@
 !/kubejs/data/injury_fusion/**
 !/kubejs/data/*/mob_tacz/**
 !/kubejs/data/mobstacz/**
+!/kubejs/data/deceasedcraft/lostcities/**
 !/kubejs/data/minecraft/tags/damage_type/**
 !/config/ftbquests/quests/chapters/survival_medicine.snbt
 !/config/ftbquests/quests/chapters/holding_the_line.snbt
