@@ -42,3 +42,14 @@ Debug pass 2026-12-13 (still no in-game run of any injury_fusion script; last ga
 - In-game: injury HUD, LSO per-part health and respawn reset all confirmed working via save reads (dev/tools/player_state.js, watch_damage.sh).
 - Open issue: summoned Apocalypse Now soldiers/looters kill in melee ("was slain by"), never "was shot by" — Mobs TACZ guns not firing or not given to /summon'd mobs. Not investigated yet.
 - Gore never confirmed in-game. gore.js now has a test log (`LOG = true` near warnOnce) writing "[injury_fusion] gore: ..." lines to logs/kubejs/server.log; user paused gore testing before reloading the world. Gore only triggers on: bladed weapon >=4 dmg to torso, heavy blade >=9 chop on non-PPs mobs, TaCZ shotgun within 6 blocks.
+
+## 2026-12-23 world generation (measured on the full-backup save, NOT tested in-game)
+- Active Lost Cities profile is `deceasedcraft_onlycities` (server toml `selectedProfile`), not `deceasedcraft`. Cities are placed by biome: kubejs/server_scripts/tags/cities.js gives a biome its district, and a biome not listed there gets no city. A new biome needs a line there.
+- cityChance is 1.0 and radii are under one chunk, so cityMinRadius, cityMaxRadius and cityThreshold change nothing. City outline = per-chunk biome + ground height 60-115, so it follows the 16-block chunk grid.
+- Problem: land beside a city was only raised to 3-4 blocks below the street (`terrainFixLower -4/-3`), leaving a ledge along the edge. 39% of edge columns had a step of 4+, against under 1% between natural chunks.
+- Fix: `terrainFixLowerMin/Max` -1/0 and `terrainFixUpperMin` 0 in config/lostcities/profiles/deceasedcraft_onlycities.json (originals: -4, -3, -1). Rebuilding the mod's formula on the same save predicts 3.5% of columns with a step of 4+. Upper min went to 0 so the ceiling is never under the floor.
+- Needs a full game restart, and only affects chunks generated afterwards.
+- Measure any world: `python3 dev/tools/city_edges.py "saves/<world>/region"` (needs numpy).
+- Not the cause: `heightSampleSize = 6` (common.toml). Drops of 8+ are only 2-3% of edges; left alone.
+- Still there: streets sit on 6-block levels, stairs only join levels one apart, and every city edge gets a stone brick kerb topped with a gneiss wall (palette chars `v` and `_`). That wall also keeps mobs and players from crossing except at gaps.
+- Left at the pack's 0: vineChance and ruinChance. Ruins cut buildings down, which could hit loot and quest buildings.

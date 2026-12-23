@@ -27,3 +27,4 @@ Open:
 1. Gore has never been tested in-game. `gore.js` logs each check to `logs/kubejs/server.log`.
 2. `restoreLimbsOnDeath` was turned on after a spawn with a missing leg; not tested yet.
 3. Apocalypse Now soldiers and looters should shoot (Mobs TACZ) but only fight hand to hand. Not investigated.
+4. City edges: land beside cities now meets street level (Lost Cities profile, see notes). Needs a new world or unexplored land; not tested in-game.
