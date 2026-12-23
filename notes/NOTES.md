@@ -54,3 +54,14 @@ Debug pass 2026-12-13 (still no in-game run of any injury_fusion script; last ga
 - Still there: streets sit on 6-block levels, stairs only join levels one apart, and every city edge gets a stone brick kerb topped with a gneiss wall (palette chars `v` and `_`). That wall also keeps mobs and players from crossing except at gaps.
 - Left at the pack's 0: vineChance and ruinChance. Ruins cut buildings down, which could hit loot and quest buildings.
 - City edge wall removed at the user's request (zombies must be able to walk into cities): kubejs/data/deceasedcraft/lostcities/palettes/common.json replaces the pack's shared palette. Only `_` differs (was embellishcraft:gneiss_large_bricks_wall): now 86% air, the rest moss carpet, leaves and slabs. No building part uses `_` from this palette. `v` (kerb) is shared by 657 parts, so it was left alone. KubeJS puts its data last in the pack list before registries load, so it wins; still untested in-game. The same wall was the railing where one street level drops to another, so those drops are open now. If a pack update changes common.json, redo this file.
+
+## 2026-12-23 zombie population instead of spawners (NOT tested in-game)
+- Measured on the save: 2,333 spawner blocks in 1,006 of 6,974 chunks, all `minecraft:zombie`, all in city buildings (palette char `!`, mob list `easymobs`). SpawnerControl ran them: 2 zombies every 15-30 s with a player within 10 blocks, up to 6 nearby, endless.
+- User's choice: a set number of zombies, like Project Zomboid. nests.js takes each spawner block out as its chunk loads (6 chunks ahead) and saves the spot with 2-5 zombies (server persistentData `if_nests`). They are placed within 24 blocks of a player, out of every player's sight, and never refill. That is about 8,000 zombies in the land of that save.
+- Left behind (64+ blocks from everyone, not chasing) they go back into their spot's count. One that picked an item up or has a name stays in the world, so gear it took is not deleted.
+- They spawn as type SPAWNER with Forge's finalize event, so In Control still applies: city health and damage buffs, the 300-hostile cap, and no hostiles on the first day (refused spawns cost nothing and are retried every 30 s).
+- `generateSpawners` must stay true in the city profile: the blocks are how the script finds the rooms. Lost Souls cannot replace this: it only fills listed large buildings, and its mobs glow.
+- Overworld only, so Nether blaze spawners still work. Works in existing worlds. Off switch: `ENABLED` in CFG (spawners already taken out do not come back).
+- Not finite: hordes, and In Control's outdoor zombies (config/incontrol/spawner.json, 32-120 blocks away, light 5 or less).
+- Chunks are read with getChunkNow. getChunk/hasChunk can wait on a chunk that is still generating and freeze the server.
+- Checked in the pack's own Rhino jar with stand-in game objects: it loads and one full visit/leave/return cycle is right.
