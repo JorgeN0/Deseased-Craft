@@ -53,82 +53,134 @@
  "selectors": {
   "buildings": [
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiala/building_residentiala"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiala/building_residentiala_90"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiala/building_residentiala_180"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiala/building_residentiala_270"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialb/building_residentialb"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialb/building_residentialb_90"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialb/building_residentialb_180"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialb/building_residentialb_270"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialc/building_residentialc"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialc/building_residentialc_90"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialc/building_residentialc_180"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialc/building_residentialc_270"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiald/building_residentiald"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiald/building_residentiald_90"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiald/building_residentiald_180"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiald/building_residentiald_270"
+   },
+   {
+    "factor": 3.5,
+    "value": "injury_fusion:house_nordic_red"
+   },
+   {
+    "factor": 3.5,
+    "value": "injury_fusion:house_nordic_red_90"
+   },
+   {
+    "factor": 3.5,
+    "value": "injury_fusion:house_nordic_red_180"
+   },
+   {
+    "factor": 3.5,
+    "value": "injury_fusion:house_nordic_red_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_nordic_yellow"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_nordic_yellow_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_nordic_yellow_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_nordic_yellow_270"
+   },
+   {
+    "factor": 2.0,
+    "value": "injury_fusion:house_nordic_white"
+   },
+   {
+    "factor": 2.0,
+    "value": "injury_fusion:house_nordic_white_90"
+   },
+   {
+    "factor": 2.0,
+    "value": "injury_fusion:house_nordic_white_180"
+   },
+   {
+    "factor": 2.0,
+    "value": "injury_fusion:house_nordic_white_270"
    }
   ],
   "multibuildings": [
    {
-    "factor": 25.0,
-    "value": "deceasedcraft:multi_residentiale"
-   },
-   {
-    "factor": 25.0,
-    "value": "deceasedcraft:multi_residentialf"
+    "factor": 12.0,
+    "value": "deceasedcraft:multi_flatlarge"
    },
    {
     "factor": 12.0,
-    "value": "deceasedcraft:multi_residentialsurvivor"
+    "value": "deceasedcraft:multi_flatmedium"
+   },
+   {
+    "factor": 6.0,
+    "value": "deceasedcraft:multi_residentiale"
+   },
+   {
+    "factor": 6.0,
+    "value": "deceasedcraft:multi_residentialf"
    },
    {
     "factor": 8.0,
@@ -141,10 +193,6 @@
    {
     "factor": 8.0,
     "value": "deceasedcraft:multi_communitycenter"
-   },
-   {
-    "factor": 2.0,
-    "value": "deceasedcraft:multi_terraceplaza"
    }
   ],
   "bridges": [

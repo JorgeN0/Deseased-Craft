@@ -44,7 +44,7 @@ ZONES = {
 }
 
 # What differs in the other regions. A zone that is not here looks like the American one.
-# "injury_fusion:" names are our own buildings (medina.py, farms.py).
+# "injury_fusion:" names are our own buildings (medina.py, farms.py, houses.py).
 OWN = os.path.join(OUT, '..')
 ROADS = {'zone_%s_%s' % (z, r): 'city_' + r for z in ('edge', 'suburb', 'inner', 'core', 'shops', 'old') for r in ('middle_east', 'nordic', 'east_asia', 'mediterranean')}
 ROADS.update({'zone_rural_' + r: 'country_' + r for r in ('middle_east', 'nordic', 'east_asia', 'mediterranean')})
@@ -61,6 +61,10 @@ REGIONS = {
         'old': ('suburb_residential', each(HOUSES, 1), {'injury_fusion:medina_khan': 6, 'injury_fusion:medina_bathhouse': 4}),
     },
     'nordic': {
+        'suburb': ('suburb_residential', {**each(HOUSES, 3), OWNED + 'house_nordic_red': 14, OWNED + 'house_nordic_yellow': 10, OWNED + 'house_nordic_white': 8},
+                   {'flatlarge': 12, 'flatmedium': 12, 'residentiale': 6, 'residentialf': 6, 'policestation': 8, 'polyclinic': 8, 'communitycenter': 8}),
+        'edge': ('suburb_residential', {**each(HOUSES, 3), OWNED + 'house_nordic_red': 14, OWNED + 'house_nordic_yellow': 10, OWNED + 'house_nordic_white': 8, 'gasstation': 3},
+                 {'workshop': 30, 'gasstation': 8, 'residentiale': 5, 'residentialf': 5, 'residentialsurvivor': 6}),
         'rural': ('suburb_residential', {OWNED + 'farm_nordic_farmhouse': 12, OWNED + 'farm_nordic_log_barn': 10, OWNED + 'farm_soviet_collective_shed': 8}, {'gasstation': 8, OWNED + 'rural_cabin1': 5, OWNED + 'rural_cabin2': 5, OWNED + 'rural_stable': 3}),
         'core': ('highrise_office',
                  {**each(OFFICES, 8), **each(FLATS, 6), 'hotela': 3, 'policeoffice1': 5},
@@ -70,6 +74,10 @@ REGIONS = {
                   {'flatapartment': 25, 'flatlarge': 30, 'flatmedium': 30, 'apartmentmedium': 10, 'hospital': 3, 'hospitaldamaged': 3, 'verticalschool': 3}),
     },
     'east_asia': {
+        'suburb': ('suburb_residential', {**each(HOUSES, 3), OWNED + 'house_east_asia_white': 10, OWNED + 'house_east_asia_grey': 10, OWNED + 'house_east_asia_timber': 10},
+                   {'convenientstore': 10, 'residentiale': 10, 'residentialf': 10, 'residentialsurvivor': 6, 'policestation': 8, 'polyclinic': 8, 'communitycenter': 8}),
+        'edge': ('suburb_residential', {**each(HOUSES, 3), OWNED + 'house_east_asia_white': 10, OWNED + 'house_east_asia_grey': 10, OWNED + 'house_east_asia_timber': 10, 'gasstation': 3},
+                 {'workshop': 30, 'convenientstore': 10, 'gasstation': 6, 'residentiale': 6, 'residentialf': 6, 'residentialsurvivor': 6}),
         'rural': ('suburb_residential', {OWNED + 'farm_east_asia_farmhouse': 14, OWNED + 'farm_east_asia_rice_store': 8}, {'gasstation': 8, 'convenientstore': 8}),
         'core': ('highrise_office',
                  {**each(OFFICES, 10), **each(['hotela', 'hotelb', 'hotelc', 'hoteld'], 6), 'restaurantsushi': 6, 'policeoffice1': 3},
@@ -82,6 +90,10 @@ REGIONS = {
                   {'cafe': 15, 'convenientstore': 40, 'terraceplaza': 10, 'gasstation': 6}),
     },
     'mediterranean': {
+        'suburb': ('suburb_residential', {**each(HOUSES, 3), OWNED + 'house_mediterranean_white': 10, OWNED + 'house_mediterranean_cream': 10, OWNED + 'house_mediterranean_ochre': 8, OWNED + 'house_mediterranean_rose': 5},
+                   {'residentiale': 12, 'residentialf': 12, 'cafe': 8, 'residentialsurvivor': 6, 'policestation': 8, 'polyclinic': 8, 'communitycenter': 8}),
+        'edge': ('suburb_residential', {**each(HOUSES, 3), OWNED + 'house_mediterranean_white': 10, OWNED + 'house_mediterranean_cream': 10, OWNED + 'house_mediterranean_ochre': 8, OWNED + 'house_mediterranean_rose': 5, 'gasstation': 3},
+                 {'workshop': 25, 'gasstation': 8, 'residentiale': 8, 'residentialf': 8, 'residentialsurvivor': 6}),
         'rural': ('suburb_residential', {OWNED + 'farm_mediterranean_farmhouse': 14, OWNED + 'farm_mediterranean_press_stable': 9}, {'gasstation': 8, 'cafe': 6}),
         'core': ('highrise_residential',
                  {**each(FLATS, 8), **each(['hotela', 'hotelb', 'hotelc', 'hoteld'], 10), 'officebank': 8, 'policeoffice1': 4, 'premiumclothstore': 6},

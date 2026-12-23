@@ -53,83 +53,131 @@
  "selectors": {
   "buildings": [
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiala/building_residentiala"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiala/building_residentiala_90"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiala/building_residentiala_180"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiala/building_residentiala_270"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialb/building_residentialb"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialb/building_residentialb_90"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialb/building_residentialb_180"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialb/building_residentialb_270"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialc/building_residentialc"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialc/building_residentialc_90"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialc/building_residentialc_180"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentialc/building_residentialc_270"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiald/building_residentiald"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiald/building_residentiald_90"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiald/building_residentiald_180"
    },
    {
-    "factor": 2.5,
+    "factor": 0.75,
     "value": "deceasedcraft:building_residentiald/building_residentiald_270"
    },
    {
-    "factor": 1.0,
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_white"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_white_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_white_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_white_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_grey"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_grey_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_grey_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_grey_270"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_timber"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_timber_90"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_timber_180"
+   },
+   {
+    "factor": 2.5,
+    "value": "injury_fusion:house_east_asia_timber_270"
+   },
+   {
+    "factor": 0.75,
     "value": "deceasedcraft:building_gasstation/building_gasstation"
    },
    {
-    "factor": 1.0,
+    "factor": 0.75,
     "value": "deceasedcraft:building_gasstation/building_gasstation_90"
    },
    {
-    "factor": 1.0,
+    "factor": 0.75,
     "value": "deceasedcraft:building_gasstation/building_gasstation_180"
    },
    {
-    "factor": 1.0,
+    "factor": 0.75,
     "value": "deceasedcraft:building_gasstation/building_gasstation_270"
    }
   ],
@@ -139,20 +187,24 @@
     "value": "deceasedcraft:multi_workshop"
    },
    {
-    "factor": 15.0,
+    "factor": 10.0,
+    "value": "deceasedcraft:multi_convenientstore"
+   },
+   {
+    "factor": 6.0,
+    "value": "deceasedcraft:multi_gasstation"
+   },
+   {
+    "factor": 6.0,
     "value": "deceasedcraft:multi_residentiale"
    },
    {
-    "factor": 15.0,
+    "factor": 6.0,
     "value": "deceasedcraft:multi_residentialf"
    },
    {
-    "factor": 10.0,
+    "factor": 6.0,
     "value": "deceasedcraft:multi_residentialsurvivor"
-   },
-   {
-    "factor": 10.0,
-    "value": "deceasedcraft:multi_gasstation"
    }
   ],
   "bridges": [
