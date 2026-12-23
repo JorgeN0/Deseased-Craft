@@ -16,18 +16,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** What makes a city follow the land: banks beside it, and slopes where a street climbs to the next street level */
+/** What makes a city follow the land: banks beside it, slopes where a street climbs to the next street level, railings where the ground drops */
 public final class Slopes {
 	/** The land beside a city meets its streets over this many blocks. One chunk, because only neighbours are looked at. */
 	private static final int REACH = 16;
 	private static final BlockState AIR = Blocks.f_50016_.m_49966_();
 	/** What the sides of a slope are made of, by region */
 	private static final Block[] SIDES = { block("stone_bricks"), block("smooth_sandstone"), block("polished_andesite"), block("stone_bricks"), block("cobblestone") };
+	/** What stands at the edge where the ground ends above the next neighbourhood, by region */
+	private static final Block[] RAILS = { block("iron_bars"), block("sandstone_wall"), block("andesite_wall"), block("spruce_fence"), block("cobblestone_wall") };
+	private static final String[] NAMES = { "north", "east", "south", "west" };
 	/** Ground that has no half blocks */
 	private static final Set<Block> SOIL = Set.of(block("grass_block"), block("dirt"), block("coarse_dirt"), block("podzol"), block("moss_block"), block("mud"));
 	private static final String[] SLABS = { "andesite", "polished_blackstone", "blackstone", "stone", "smooth_stone", "cobblestone", "mud_brick", "smooth_sandstone", "granite",
@@ -122,7 +126,7 @@ public final class Slopes {
 
 	/**
 	 * Builds the slope of a street that climbs, and joins it to the street above. Works with the blocks that the street has
-	 * there, so it fits every kind of street. Runs in the last step of a chunk.
+	 * there, so it fits every kind of street. Also puts up the railings. Runs in the last step of a chunk.
 	 */
 	static boolean street(ChunkAccess chunk, LevelChunkSection[] sections, int bottom, RealCities.Street street) {
 		int ground = street.ground() - bottom;
@@ -135,7 +139,8 @@ public final class Slopes {
 				clear(chunk, sections, bottom, to[0], ground + 1, ground + 3, to[1]);
 			}
 		}
-		if (street.climb() < 0) return street.joins() != 0;
+		rails(sections, ground, street);
+		if (street.climb() < 0) return true;
 		BlockState side = SIDES[street.region()].m_49966_();
 		for (int k = 0; k < 16; k++) {
 			for (int t = 0; t < 16; t++) {
@@ -156,6 +161,52 @@ public final class Slopes {
 			}
 		}
 		return true;
+	}
+
+	/** Railings where the ground drops to a lower street level, but not where a slope arrives */
+	private static void rails(LevelChunkSection[] sections, int ground, RealCities.Street street) {
+		boolean[][] rail = new boolean[16][16];
+		for (int s = 0; s < 4; s++) {
+			if ((street.drops() & 1 << s) == 0) continue;
+			boolean joined = (street.joins() & 1 << s) != 0;
+			for (int t = 0; t < 16; t++) {
+				if (joined && (street.country() || t > 2 && t < 13)) continue;
+				int[] at = at(s, 15, t);
+				if (!free(Materials.get(sections, at[0], ground, at[1])) && free(Materials.get(sections, at[0], ground + 1, at[1])) && free(Materials.get(sections, at[0], ground + 2, at[1]))) rail[at[0]][at[1]] = true;
+			}
+		}
+		for (int x = 0; x < 16; x++) {
+			for (int z = 0; z < 16; z++) {
+				if (!rail[x][z]) continue;
+				BlockState state = RAILS[street.region()].m_49966_();
+				for (int s = 0; s < 4; s++) {
+					int nx = x + Planner.DX[s], nz = z + Planner.DZ[s];
+					// In the next chunk the railing goes on along the same edge
+					boolean on = nx >= 0 && nz >= 0 && nx < 16 && nz < 16 ? rail[nx][nz] : (street.more() >> 4 * s & edges(x, z) & ~(1 << s | 1 << (s + 2 & 3))) != 0;
+					if (on) state = with(with(state, NAMES[s], "true"), NAMES[s], "low");
+				}
+				Materials.set(sections, x, ground + 1, z, state);
+				if (!Materials.get(sections, x, ground + 2, z).m_60795_()) Materials.set(sections, x, ground + 2, z, AIR); // the upper half of a plant
+			}
+		}
+	}
+
+	/** The sides of the chunk that this column touches */
+	private static int edges(int x, int z) {
+		return (z == 0 ? 1 << Planner.N : 0) | (x == 15 ? 1 << Planner.E : 0) | (z == 15 ? 1 << Planner.S : 0) | (x == 0 ? 1 << Planner.W : 0);
+	}
+
+	/** Air, or a plant that one can walk through */
+	private static boolean free(BlockState state) {
+		return state.m_60819_().m_76178_() && state.m_60812_(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.f_121853_).m_83281_();
+	}
+
+	private static BlockState with(BlockState state, String name, String value) {
+		return with(state, state.m_60734_().m_49965_().m_61081_(name), value);
+	}
+
+	private static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {
+		return property == null ? state : property.m_6215_(value).map(v -> state.m_61124_(property, v)).orElse(state);
 	}
 
 	/** Position in the chunk: k from 0 at the far side to 15 at side s, t across */

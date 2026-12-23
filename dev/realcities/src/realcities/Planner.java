@@ -337,6 +337,14 @@ public final class Planner {
 		return result.level();
 	}
 
+	/** The sides (one bit each) where the city goes on, but on a lower level. There the ground ends at a wall. */
+	public int drops(int x, int z) {
+		if (cell(x, z).kind == WILD || cell(x, z).kind == FIELD) return 0;
+		int level = level(x, z), drops = 0;
+		for (int s = 0; s < 4; s++) if (cell(x + DX[s], z + DZ[s]).kind != WILD && level(x + DX[s], z + DZ[s]) < level) drops |= 1 << s;
+		return drops;
+	}
+
 	/** Street level (0, 1, 2 ...) of this chunk */
 	public int level(int x, int z) {
 		return level(x, z, cell(x, z));

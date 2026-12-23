@@ -132,7 +132,7 @@ public class PlannerTest {
 		String name = steep ? "steep hills" : "hills";
 		int seeds = steep ? 25 : 12;
 		int noSlope = 0, corners = 0, climbs = 0, wild = 0, all = 0, levels = 0, built = 0;
-		int differs = 0, doors = 0, blockedDoors = 0, maxRoadMove = 0;
+		int drops = 0, wrongDrops = 0, differs = 0, doors = 0, blockedDoors = 0, maxRoadMove = 0;
 		long moved = 0;
 		for (int seed = 1; seed <= seeds; seed++) {
 			Planner.World flat = world(60, steep ? (seed - 1) % Planner.REGIONS.length : Planner.AMERICAN);
@@ -159,6 +159,12 @@ public class PlannerTest {
 						doors++;
 						if (level != p.level(fx, fz)) blockedDoors++;
 					}
+				}
+				for (int s = 0; s < 4; s++) {
+					int nx = x + NEXT[s][0], nz = z + NEXT[s][1];
+					boolean drop = c.kind() != Planner.FIELD && p.cell(nx, nz).kind() != Planner.WILD && p.level(nx, nz) < level;
+					if (drop != ((p.drops(x, z) & 1 << s) != 0)) wrongDrops++;
+					if (drop) drops++;
 				}
 				if (c.kind() != Planner.STREET) continue;
 				maxRoadMove = Math.max(maxRoadMove, distance);
@@ -191,6 +197,7 @@ public class PlannerTest {
 			name, (double) levels / seeds, climbs, (double) moved / built, 100 * wild / all);
 		System.out.printf("%s: %d missing or misplaced slopes, %d single lots facing a slope, largest street cut or fill %d%n", name, noSlope, doors, maxRoadMove);
 		check(noSlope == 0, name + ": " + noSlope + " missing or misplaced slopes");
+		check(drops > 100 && wrongDrops == 0, name + ": " + wrongDrops + " of " + drops + " edges above a lower street are wrong");
 		check(differs == 0, name + ": street heights or slopes depend on chunk order");
 		check(doors > 0 && blockedDoors == 0, name + ": single lots must meet the pavement beside a slope");
 		check(corners == 0, name + ": " + corners + " slopes on a crossing");
@@ -200,10 +207,18 @@ public class PlannerTest {
 		check(100 * wild / all < 25, name + ": too much of the city is left out");
 	}
 
+	/** Runs every part, or only the part with the given number, so that parts can run side by side. "parts" prints how many there are. */
 	public static void main(String[] a) {
-		hills(false);
-		hills(true);
-		for (int i = 0; i < Planner.REGIONS.length; i++) region(i);
+		int parts = Planner.REGIONS.length + 2;
+		if (a.length > 0 && a[0].equals("parts")) {
+			System.out.println(parts);
+			return;
+		}
+		for (int i = 0; i < parts; i++) {
+			if (a.length > 0 && Integer.parseInt(a[0]) != i) continue;
+			if (i < 2) hills(i == 1);
+			else region(i - 2);
+		}
 		System.out.println(fails == 0 ? "city plan: all checks passed" : "city plan: " + fails + " checks FAILED");
 		System.exit(fails == 0 ? 0 : 1);
 	}
