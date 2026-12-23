@@ -29,3 +29,4 @@ Open:
 3. Apocalypse Now soldiers and looters should shoot (Mobs TACZ) but only fight hand to hand. Not investigated.
 4. City edges: land beside cities now meets street level (Lost Cities profile, see notes). Needs a new world or unexplored land; not tested in-game.
 5. `nests.js` replaces spawner blocks with a fixed number of zombies per room (see notes). Logs `nests:` lines to `logs/kubejs/server.log`; not tested in-game.
+6. More biomes (Regions Unexplored, smaller biome size, city districts in `city_biomes.js`). The user has to add the mod jar first, and it needs a new world; not tested in-game.

@@ -13,5 +13,6 @@ run hunt         dev/sim/sim_hunt.js "$U/injury_fusion_zombie_targets.js" "$F/hu
 run shotsfired   dev/sim/sim_shotsfired.js "$U/injury_fusion_shotsfired_fix.js"
 run nests        dev/sim/sim_nests.js "$F/nests.js"
 run city-palette dev/sim/test_city_palette.js kubejs/data/deceasedcraft/lostcities/palettes/common.json
+run city-biomes  dev/sim/test_city_biomes.js "$F/city_biomes.js" config/regions_unexplored/ru-common.toml config/biomespawnpoint/spawnbiomes.txt config/biomesize.json
 for f in base bullets limbs medical; do run "mc-helper $f" dev/tools/test_mc.js "$F/$f.js"; done
 exit $fail
