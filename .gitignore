@@ -2,7 +2,7 @@
 # unless it is listed here. Add a line for any other pack file we change.
 *
 !*/
-/mods/
+/mods/*
 /saves/
 /logs/
 /crash-reports/
@@ -14,6 +14,7 @@
 !/notes/**
 !/dev/**
 # ours
+!/mods/realcities.jar
 !/kubejs/server_scripts/injury_fusion/**
 !/kubejs/startup_scripts/injury_fusion*.js
 !/kubejs/assets/injury_fusion/**

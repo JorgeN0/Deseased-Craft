@@ -9,7 +9,7 @@ KubeJS 6 scripts and config edits for the DeceasedCraft modpack (Minecraft 1.20.
 - Before building a feature, check whether a mod in `dev/modlist.txt`, or one on CurseForge or Modrinth, already does it. Report that first, then build only the gap.
 - Do not update TaCZ: five add-ons depend on 1.1.6.
 - `.gitignore` ignores everything by default. When you edit another pack file, add it there.
-- Keep saves, logs and mod jars off `main`, so it stays small. They live on the `full-backup` branch, a snapshot of the whole instance.
+- Keep saves, logs and mod jars off `main`, so it stays small. They live on the `full-backup` branch, a snapshot of the whole instance. The one exception is `mods/realcities.jar`, our own small add-on, so that `git pull` delivers it: rebuild it with `dev/realcities/build.sh` and commit it after every change in `dev/realcities/src` or `resources`.
 
 ## Testing
 - `bash dev/run_tests.sh` runs every offline test. Run it before each commit.
@@ -30,4 +30,4 @@ Open:
 4. City edges: land beside cities now meets street level (Lost Cities profile, see notes). Needs a new world or unexplored land; not tested in-game.
 5. `nests.js` replaces spawner blocks with a fixed number of zombies per room (see notes). Logs `nests:` lines to `logs/kubejs/server.log`; not tested in-game.
 6. More biomes (Regions Unexplored, smaller biome size, city districts in `city_biomes.js`). The user has to add the mod jar first, and it needs a new world; not tested in-game.
-7. Realistic cities by region with farmland (`dev/realcities`, a small add-on mod; see notes). Runs on a test server with the pack; not tested in the user's game. The jar has to be added to `mods/` by hand.
+7. Realistic cities by region with farmland (`dev/realcities`, a small add-on mod; see notes). Runs on a test server with the pack; not tested in the user's game. Needs `mods/realcities.jar` (in this repo) and a new world. Open: no American shopping street found in the test city, and pack houses with curved roofs left in Nordic suburbs.

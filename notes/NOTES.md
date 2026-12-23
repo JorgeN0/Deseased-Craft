@@ -80,7 +80,7 @@ Debug pass 2026-12-13 (still no in-game run of any injury_fusion script; last ga
 
 ## 2026-12-23 realistic cities: the realcities add-on (run on a test server with the pack, NOT in the user's own game)
 - Settings cannot do this, so `dev/realcities` is a small Forge mod. It listens to Lost Cities' CharacteristicsEvent and replaces the decision for each chunk (street, building, open, field, wild; level; style) by the plan of `Planner.java`, which is plain Java and tested offline. KubeJS cannot do it: Rhino breaks on the worldgen threads. Without the jar the pack still works, with the old random layout.
-- Build: `dev/realcities/build.sh <server folder> <lostcities jar> <out jar>`. The jar goes into `mods/`.
+- Build: `dev/realcities/build.sh <server folder> <lostcities jar> <out jar>`. The jar goes into `mods/` and is in the repo.
 - Plan: main roads about every 16 chunks, neighbourhoods between them cut into blocks. Zones by distance from the centre: core, inner, suburb, edge, then farmland. Each neighbourhood has one street level, neighbours differ by one level (6 blocks) at most, since Lost Cities has stairs for one level only.
 - City noise: `cityChance -1` switches Lost Cities to noise. `cityThreshold 0.05` is where farmland starts, `CITY_FROM 0.34` in Planner.java is where the city starts. The add-on can only take land away from what the profile calls city.
 - Regions: every piece of land of about 56 chunks gets the region most of its biomes belong to: american (default), middle_east, nordic, east_asia, mediterranean. Lists: kubejs/data/injury_fusion/tags/worldgen/biome/region/*.json, else by temperature. A new biome should get a line there as well as in city_biomes.js.
