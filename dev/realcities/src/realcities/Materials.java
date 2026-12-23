@@ -10,11 +10,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -47,6 +53,11 @@ public final class Materials extends Feature<NoneFeatureConfiguration> {
 
 	/** Chunks that Lost Cities is about to build */
 	private static final Map<Long, Job> EXPECTED = new ConcurrentHashMap<>();
+	/**
+	 * Stand-ins (note blocks that sound) and the plants that they become. Lost Cities checks the plants next to every block
+	 * it places, when the chunk has no light yet and the soil is not in the world yet, and removes nearly all of them.
+	 */
+	private static volatile Map<BlockState, BlockState> plants = Map.of();
 	private final Map<String, List<Table>> regions = new HashMap<>();
 
 	public Materials() {
@@ -73,6 +84,32 @@ public final class Materials extends Feature<NoneFeatureConfiguration> {
 			regions.put(region.id(), tables);
 			LOG.info("Materials for {}: {} variants, {} replacements left out because a block does not exist", region.id(), tables.size(), unknown);
 		}
+	}
+
+	static void loadPlants(ServerLevel level) {
+		JsonObject file = read(level.m_7654_().m_177941_(), "realcities/plants.json");
+		if (file == null) return;
+		Map<BlockState, BlockState> all = new HashMap<>();
+		for (Map.Entry<String, JsonElement> e : file.entrySet()) {
+			BlockState plant;
+			try {
+				plant = state(level, e.getValue().getAsString());
+			} catch (RuntimeException | CommandSyntaxException x) {
+				LOG.warn("No such plant: {}", e.getValue());
+				plant = Blocks.f_50016_.m_49966_();
+			}
+			try {
+				all.put(state(level, e.getKey()), plant);
+			} catch (CommandSyntaxException x) {
+				throw new IllegalStateException(x);
+			}
+		}
+		plants = all;
+		LOG.info("{} kinds of plants", all.size());
+	}
+
+	private static BlockState state(ServerLevel level, String text) throws CommandSyntaxException {
+		return BlockStateParser.m_234691_(level.m_246945_(Registries.f_256747_), new StringReader(text), false).f_234748_();
 	}
 
 	/** A file of the data pack injury_fusion, or null */
@@ -106,21 +143,24 @@ public final class Materials extends Feature<NoneFeatureConfiguration> {
 
 	@Override
 	public boolean m_142674_(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-		if (EXPECTED.isEmpty()) return false;
 		BlockPos at = context.m_159777_();
 		int cx = at.m_123341_() >> 4, cz = at.m_123343_() >> 4;
 		Job job = EXPECTED.remove(((long) cx << 32) ^ (cz & 0xFFFFFFFFL));
-		if (job == null || !context.m_159774_().m_6018_().m_46472_().m_135782_().toString().equals("minecraft:overworld")) return false;
-		Table table = job.table;
+		Map<BlockState, BlockState> plants = Materials.plants;
+		if (!context.m_159774_().m_6018_().m_46472_().m_135782_().toString().equals("minecraft:overworld")) return false;
+		Table table = job == null ? null : job.table;
 		int bottom = context.m_159774_().m_141937_();
 		LevelChunkSection[] sections = context.m_159774_().m_6325_(cx, cz).m_7103_();
-		for (int i = Math.floorDiv(job.street - bottom, 16); i < sections.length; i++) {
+		for (int i = Math.floorDiv((job == null ? Planner.GROUND : job.street) - bottom, 16); i < sections.length; i++) {
 			LevelChunkSection section = sections[i];
-			if (section.m_188008_() || !section.m_63002_(s -> table.blocks.containsKey(s.m_60734_()))) continue;
-			for (int y = Math.max(0, job.street - bottom - i * 16); y < 16; y++) {
+			if (section.m_188008_()) continue;
+			boolean swap = table != null && section.m_63002_(s -> table.blocks.containsKey(s.m_60734_()));
+			if (!swap && !section.m_63002_(plants::containsKey)) continue;
+			for (int y = job == null ? 0 : Math.max(0, job.street - bottom - i * 16); y < 16; y++) {
 				for (int z = 0; z < 16; z++) {
 					for (int x = 0; x < 16; x++) {
-						BlockState from = section.m_62982_(x, y, z), to = table.swap(from);
+						BlockState from = section.m_62982_(x, y, z), to = plants.get(from);
+						if (to == null) to = swap ? table.swap(from) : from;
 						if (to != from) section.m_62986_(x, y, z, to);
 					}
 				}

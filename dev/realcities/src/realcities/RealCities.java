@@ -8,6 +8,7 @@ import java.io.Reader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.HashMap;
@@ -169,7 +170,7 @@ public final class RealCities {
 	/** What the planner needs to know about one dimension */
 	private static final class Plan implements Planner.World {
 		/** Size in chunks of the pieces of land that share a region */
-		static final int LAND = 64;
+		static final int LAND = 56;
 
 		final IDimensionInfo info;
 		final Planner planner;
@@ -183,6 +184,7 @@ public final class RealCities {
 			this.info = info;
 			this.level = level;
 			this.materials = new Materials(level.m_6018_().m_7654_().m_177941_());
+			Materials.loadPlants(level.m_6018_());
 			this.fields = Materials.read(level.m_6018_().m_7654_().m_177941_(), "realcities/fields.json");
 			this.planner = new Planner(info.getSeed(), this);
 		}
@@ -195,10 +197,13 @@ public final class RealCities {
 
 		/** For testing (java -Drealcities.scout=true): writes the best places for a look at a city of each region to the log */
 		void scout() {
-			List<int[]> centres = new ArrayList<>();
-			for (int x = -480; x <= 480; x += 6) for (int z = -480; z <= 480; z += 6) if (centre(x, z) > 0.75f) centres.add(new int[] { x, z });
-			centres.sort(Comparator.comparingInt(c -> Math.max(Math.abs(c[0]), Math.abs(c[1]))));
 			int[] found = new int[Planner.REGIONS.length];
+			List<int[]> centres = new ArrayList<>();
+			int[] land = new int[found.length];
+			for (int x = -640; x <= 640; x += 32) for (int z = -640; z <= 640; z += 32) land[region(x, z)]++;
+			LOG.info("SCOUT land by region {}", Arrays.toString(land));
+			for (int x = -640; x <= 640; x += 6) for (int z = -640; z <= 640; z += 6) if (centre(x, z) > 0.75f) centres.add(new int[] { x, z });
+			centres.sort(Comparator.comparingInt(c -> Math.max(Math.abs(c[0]), Math.abs(c[1]))));
 			List<int[]> taken = new ArrayList<>();
 			for (int[] c : centres) {
 				if (taken.stream().anyMatch(o -> Math.abs(o[0] - c[0]) < 40 && Math.abs(o[1] - c[1]) < 40)) continue;
@@ -260,7 +265,7 @@ public final class RealCities {
 		}
 
 		private int point(int cx, int cz, int axis) {
-			return (axis == 0 ? cx : cz) * LAND + LAND / 2 + new Random(info.getSeed() * 31 + cx * 341873128712L + cz * 132897987541L + axis).nextInt(41) - 20;
+			return (axis == 0 ? cx : cz) * LAND + LAND / 2 + new Random(info.getSeed() * 31 + cx * 341873128712L + cz * 132897987541L + axis).nextInt(37) - 18;
 		}
 
 		private int climate(int x, int z) {
@@ -269,7 +274,8 @@ public final class RealCities {
 				for (int dz = -24; dz <= 24; dz += 8) {
 					Holder<Biome> biome = BiomeInfo.getBiomeInfo(info, at(x + dx, z + dz)).getMainBiome();
 					if (biome.m_203656_(WATER)) continue;
-					votes[region(biome)]++;
+					int region = region(biome);
+					votes[region] += region == Planner.AMERICAN ? 2 : 3; // the others would be too rare
 				}
 			}
 			int best = Planner.AMERICAN;
@@ -302,6 +308,8 @@ public final class RealCities {
 		@Override
 		public Planner.Lot multi(int region, int zone, Random r) {
 			if (zone >= Planner.OLD && region != Planner.MIDDLE_EAST) return null;
+			// Out there the large buildings are mostly gas stations; only America has large farms
+			if (zone == Planner.RURAL && region != Planner.AMERICAN && r.nextFloat() < 0.65f) return null;
 			String id = style(region, zone, false).getRandomMultiBuilding(r, at(0, 0));
 			MultiBuilding m = id == null ? null : AssetRegistries.MULTI_BUILDINGS.get(level, id);
 			return m == null ? null : new Planner.Lot(id, m.getDimX(), m.getDimZ(), FRONT.getOrDefault(id.substring(id.indexOf(':') + 1), -1));

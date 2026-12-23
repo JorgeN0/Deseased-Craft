@@ -10,19 +10,21 @@ const ALL = `alpha_grove ancient_delta arid_mountains ashen_woodland autumnal_ma
 const NETHER = ['blackstone_basin', 'glistering_meadow', 'infernal_holt', 'mycotoxic_undergrowth', 'redstone_abyss'];
 const WATER = ['cold_river', 'muddy_river', 'tropical_river', 'rocky_reef', 'gravel_beach', 'grassy_beach'];
 
-function run(installed) {
+function run(mods) {
   const tags = {};
-  let asked = null;
-  new Function('Platform', 'ServerEvents', 'console', script)({ isLoaded: m => { asked = m; return installed; } },
+  const asked = [];
+  new Function('Platform', 'ServerEvents', 'console', script)({ isLoaded: m => { asked.push(m); return mods.includes(m); } },
     { tags: (reg, f) => { check('uses the biome registry', reg === 'worldgen/biome'); f({ add: (t, b) => (tags[t] = tags[t] || []).push(b) }); } }, { info() {} });
-  check('asks for the right mod', asked === 'regions_unexplored');
+  check('asks for the right mods', asked.includes('regions_unexplored') && asked.every(m => ['regions_unexplored', 'biomesoplenty'].includes(m)));
   return tags;
 }
-check('does nothing without the mod', Object.keys(run(false)));
-const tags = run(true), DIST = ['suburb_residential', 'highrise_office', 'highrise_hotel', 'highrise_residential', 'retail_district'].map(d => 'deceasedcraft:' + d);
+const added = t => Object.values(t).flat();
+check('without mods it only adds vanilla biomes', added(run([])).filter(b => !b.startsWith('minecraft:')));
+check('without Regions Unexplored it adds none of its biomes', added(run(['biomesoplenty'])).filter(b => b.startsWith('regions_unexplored:')));
+const tags = run(['regions_unexplored', 'biomesoplenty']), DIST = ['suburb_residential', 'highrise_office', 'highrise_hotel', 'highrise_residential', 'retail_district'].map(d => 'deceasedcraft:' + d);
 check('only tags the pack knows', Object.keys(tags).filter(t => !DIST.includes(t) && t !== 'deceasedcraft:scattered_blacklist'));
 check('every district is used', DIST.filter(d => !(tags[d] || []).length));
-const strip = b => b.replace('regions_unexplored:', ''), city = DIST.flatMap(d => tags[d] || []).map(strip), empty = (tags['deceasedcraft:scattered_blacklist'] || []).map(strip);
+const strip = b => b.replace('regions_unexplored:', ''), all = DIST.flatMap(d => tags[d] || []), city = all.filter(b => b.startsWith('regions_unexplored:')).map(strip), more = all.filter(b => !b.startsWith('regions_unexplored:')), empty = (tags['deceasedcraft:scattered_blacklist'] || []).map(strip);
 const wild = [...script.match(/let WILD = \[([^\]]*)\]/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
 
 // Settings: read keys by section, because the mod ignores a key in the wrong one
@@ -41,11 +43,17 @@ check('every land biome is in a list', land.filter(b => !listed.includes(b)));
 check('no biome is in two lists', listed.filter((b, i) => listed.indexOf(b) !== i));
 check('no misspelt, switched-off or water biome in a list', listed.filter(b => !land.includes(b)));
 
+// The other biomes that get cities are there for a region, so they must belong to one
+const region = ['middle_east', 'nordic', 'east_asia', 'mediterranean'].map(r => JSON.parse(fs.readFileSync(require('path').join(__dirname, `../../kubejs/data/injury_fusion/tags/worldgen/biome/region/${r}.json`))).values.map(v => v.id));
+check('extra city biomes belong to a region', more.filter(b => !region.flat().includes(b)));
+check('no extra city biome twice', more.filter((b, i) => more.indexOf(b) !== i));
+check('every region has at least four city biomes from this file or the pack', region.map((l, i) => [i, l.filter(b => all.includes(b)).length]).filter(([i, n]) => i !== 1 && n < 4).map(String));
+
 const lines = spawn.split(/\r?\n/).filter(l => l && !l.startsWith('//')), on = lines.filter(l => !l.startsWith('!')).map(l => l.replace(',', ''));
 check('spawn list lines are well formed', lines.filter(l => !/^!?[a-z_]+:[a-z_]+,$/.test(l)));
 check('spawn list names every biome of the mod', ALL.filter(b => lines.filter(l => l.replace('!', '') === 'regions_unexplored:' + b + ',').length !== 1));
-check('several first spawns, all outside cities', on.length >= 3 && !on.some(b => city.includes(strip(b)) && b.startsWith('regions_unexplored:')));
+check('several first spawns, all outside cities', on.length >= 3 && !on.some(b => all.includes(b)));
 check('first spawns from the mod are left wild', on.filter(b => b.startsWith('regions_unexplored:') && !wild.includes(strip(b))));
 check('biome size is 1', JSON.parse(size).biomeSizeModifier.biomeSizeModifier === 1);
-console.log(fails ? fails + ' checks FAILED, ' + passes + ' passed' : 'city biomes: all ' + passes + ' checks passed (' + city.length + ' biomes with cities, ' + (wild.length + empty.length) + ' without)');
+console.log(fails ? fails + ' checks FAILED, ' + passes + ' passed' : 'city biomes: all ' + passes + ' checks passed (' + all.length + ' biomes with cities, ' + (wild.length + empty.length) + ' without)');
 process.exit(fails ? 1 : 0);

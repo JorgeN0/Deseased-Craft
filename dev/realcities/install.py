@@ -5,8 +5,15 @@ Each folder holds data/injury_fusion/lostcities/{parts,buildings,palettes,multib
 
 The characters of a building's palette replace those of the pack in the whole chunk, also where Lost Cities itself uses
 them (v is the foundation, H the street and so on). So every character except the space gets a number from U+0100 on,
-which the pack never uses."""
-import json, os, sys
+which the pack never uses.
+
+Plants, carpets and other blocks that need something to stand on are replaced by stand-ins, and
+realcities/plants.json says what the add-on turns them into (see Materials.java). So give all folders in one call."""
+import json, os, re, sys
+
+FRAGILE = re.compile(r'^minecraft:(grass|fern|tall_grass|large_fern|dead_bush|dandelion|cornflower|oxeye_daisy|lily_pad|bamboo|wheat|carrots|potatoes|beetroots|\w+_carpet|\w+_button)$'
+                     r'|^farmersdelight:(cabbages|onions|rice|rice_panicles|tomatoes)$|^biomesoplenty:(barley|lavender)$|^vinery:\w+_grape_bush$|^refueled:side')
+INSTRUMENTS = ['harp', 'basedrum', 'snare', 'hat', 'bass', 'flute', 'bell', 'guitar', 'chime', 'xylophone']
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../kubejs/data/injury_fusion/lostcities')
 KINDS = ('palettes', 'parts', 'buildings', 'multibuildings')
@@ -15,12 +22,25 @@ def read(folder, kind):
     d = os.path.join(folder, 'data/injury_fusion/lostcities', kind)
     return {n: json.load(open(os.path.join(d, n), encoding='utf-8')) for n in sorted(os.listdir(d))} if os.path.isdir(d) else {}
 
+def stand_in(i):
+    return 'minecraft:note_block[instrument=%s,note=%d,powered=true]' % (INSTRUMENTS[i // 25], i % 25)
+
+def blocks(palette):
+    return [b for e in palette['palette'] for b in ([e] if 'block' in e else e.get('blocks', []))]
+
 def main(folders):
     count = 0
+    plants = sorted({b['block'] for f in folders for p in read(f, 'palettes').values() for b in blocks(p) if FRAGILE.match(b['block'].split('[')[0])})
+    plants = {p: stand_in(i) for i, p in enumerate(plants)}
+    with open(os.path.join(OUT, '../realcities/plants.json'), 'w', newline='\n') as f:
+        json.dump({s: p for p, s in plants.items()}, f, indent=1)
+        f.write('\n')
     for folder in folders:
         data = {k: read(folder, k) for k in KINDS}
         safe = {}
         for name, palette in data['palettes'].items():
+            for b in blocks(palette):
+                b['block'] = plants.get(b['block'], b['block'])
             chars = [e['char'] for e in palette['palette']]
             table = safe['injury_fusion:' + name[:-5]] = {c: ' ' if c == ' ' else chr(0x100 + i) for i, c in enumerate(chars)}
             for e in palette['palette']:
@@ -44,6 +64,6 @@ def main(folders):
                     json.dump(asset, f, ensure_ascii=False, separators=(',', ':'))
                     f.write('\n')
                 count += 1
-    print('installed', count, 'files')
+    print('installed', count, 'files,', len(plants), 'kinds of plants')
 
 main(sys.argv[1:])

@@ -56,7 +56,7 @@ public final class Planner {
 		new Region("american", new int[] { 9, 8, 6, 5 }, new int[] { 2, 2, 3, 4 }, new float[] { 0.25f, 0.2f, 0.45f, 0.7f },
 			new float[] { 0.5f, 0.88f, 0.93f, 0.96f }, new float[] { 0.25f, 0.45f, 0.6f, 0.15f }, NONE, NONE, 0.4f),
 		new Region("middle_east", new int[] { 8, 7, 6, 5 }, new int[] { 2, 2, 3, 4 }, new float[] { 0.2f, 0.15f, 0.4f, 0.6f },
-			new float[] { 0.5f, 0.92f, 0.95f, 0.96f }, new float[] { 0.3f, 0.5f, 0.7f, 0.25f }, new float[] { 0.35f, 0.65f, 0.7f, 0.1f }, NONE, 0.2f),
+			new float[] { 0.5f, 0.92f, 0.95f, 0.96f }, new float[] { 0.3f, 0.5f, 0.7f, 0.25f }, new float[] { 0.15f, 0.35f, 0.7f, 0.15f }, NONE, 0.2f),
 		new Region("nordic", new int[] { 9, 8, 7, 6 }, new int[] { 2, 2, 4, 4 }, new float[] { 0.2f, 0.15f, 0.5f, 0.6f },
 			new float[] { 0.45f, 0.75f, 0.85f, 0.95f }, new float[] { 0.15f, 0.25f, 0.35f, 0.15f }, NONE, new float[] { 0, 0.15f, 0.75f, 0 }, 0.4f),
 		new Region("east_asia", new int[] { 7, 5, 4, 4 }, new int[] { 2, 2, 2, 3 }, new float[] { 0.15f, 0.1f, 0.3f, 0.6f },
