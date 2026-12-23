@@ -13,7 +13,7 @@ import json, os, re, sys
 
 FRAGILE = re.compile(r'^minecraft:(grass|fern|tall_grass|large_fern|dead_bush|dandelion|cornflower|oxeye_daisy|lily_pad|bamboo|wheat|carrots|potatoes|beetroots|\w+_carpet|\w+_button)$'
                      r'|^farmersdelight:(cabbages|onions|rice|rice_panicles|tomatoes)$|^biomesoplenty:(barley|lavender)$|^vinery:\w+_grape_bush$|^refueled:side')
-INSTRUMENTS = ['harp', 'basedrum', 'snare', 'hat', 'bass', 'flute', 'bell', 'guitar', 'chime', 'xylophone']
+# Not the instrument: the game changes it. Note 0 without power is what a real note block looks like.
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../kubejs/data/injury_fusion/lostcities')
 KINDS = ('palettes', 'parts', 'buildings', 'multibuildings')
@@ -23,7 +23,10 @@ def read(folder, kind):
     return {n: json.load(open(os.path.join(d, n), encoding='utf-8')) for n in sorted(os.listdir(d))} if os.path.isdir(d) else {}
 
 def stand_in(i):
-    return 'minecraft:note_block[instrument=%s,note=%d,powered=true]' % (INSTRUMENTS[i // 25], i % 25)
+    if i < 25: return 'minecraft:note_block[instrument=harp,note=%d,powered=true]' % i
+    if i < 40: return 'minecraft:target[power=%d]' % (i - 24)
+    assert i < 64, 'too many kinds of plants'
+    return 'minecraft:note_block[instrument=harp,note=%d,powered=false]' % (i - 39)
 
 def blocks(palette):
     return [b for e in palette['palette'] for b in ([e] if 'block' in e else e.get('blocks', []))]

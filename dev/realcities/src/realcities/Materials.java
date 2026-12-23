@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,9 +22,16 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.properties.WallSide;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -98,14 +106,49 @@ public final class Materials extends Feature<NoneFeatureConfiguration> {
 				LOG.warn("No such plant: {}", e.getValue());
 				plant = Blocks.f_50016_.m_49966_();
 			}
+			BlockState standIn;
 			try {
-				all.put(state(level, e.getKey()), plant);
+				standIn = state(level, e.getKey());
 			} catch (CommandSyntaxException x) {
 				throw new IllegalStateException(x);
 			}
+			for (BlockState s : standIn.m_60734_().m_49965_().m_61056_()) if (sameButInstrument(s, standIn)) all.put(s, plant);
 		}
 		plants = all;
-		LOG.info("{} kinds of plants", all.size());
+		LOG.info("{} kinds of plants", file.size());
+	}
+
+	/** The game changes the instrument of a note block when something is placed above or below it, a tree for example. */
+	private static boolean sameButInstrument(BlockState a, BlockState b) {
+		for (Property<?> p : a.m_61147_()) {
+			String name = p.m_61708_();
+			if (!name.equals("instrument") && !a.m_61143_(p).equals(b.m_61143_(p))) return false;
+		}
+		return true;
+	}
+
+	/** Undoes what the game did because a stand-in is a solid block: snow on top of it, and fences that attach to it. */
+	private static void tidy(LevelChunkSection[] sections, int x, int y, int z) {
+		if (get(sections, x, y + 1, z).m_60713_(Blocks.f_50125_)) set(sections, x, y + 1, z, Blocks.f_50016_.m_49966_());
+		detach(sections, x - 1, y, z, CrossCollisionBlock.f_52310_, WallBlock.f_57950_);
+		detach(sections, x + 1, y, z, CrossCollisionBlock.f_52312_, WallBlock.f_57953_);
+		detach(sections, x, y, z - 1, CrossCollisionBlock.f_52311_, WallBlock.f_57952_);
+		detach(sections, x, y, z + 1, CrossCollisionBlock.f_52309_, WallBlock.f_57951_);
+	}
+
+	private static void detach(LevelChunkSection[] sections, int x, int y, int z, BooleanProperty fence, EnumProperty<WallSide> wall) {
+		if (x < 0 || x > 15 || z < 0 || z > 15) return;
+		BlockState state = get(sections, x, y, z);
+		if (state.m_60734_() instanceof CrossCollisionBlock) set(sections, x, y, z, state.m_61124_(fence, false));
+		else if (state.m_60734_() instanceof WallBlock) set(sections, x, y, z, state.m_61124_(wall, WallSide.NONE));
+	}
+
+	private static BlockState get(LevelChunkSection[] sections, int x, int y, int z) {
+		return y >> 4 < sections.length ? sections[y >> 4].m_62982_(x, y & 15, z) : Blocks.f_50016_.m_49966_();
+	}
+
+	private static void set(LevelChunkSection[] sections, int x, int y, int z, BlockState state) {
+		sections[y >> 4].m_62986_(x, y & 15, z, state);
 	}
 
 	private static BlockState state(ServerLevel level, String text) throws CommandSyntaxException {
@@ -150,7 +193,9 @@ public final class Materials extends Feature<NoneFeatureConfiguration> {
 		if (!context.m_159774_().m_6018_().m_46472_().m_135782_().toString().equals("minecraft:overworld")) return false;
 		Table table = job == null ? null : job.table;
 		int bottom = context.m_159774_().m_141937_();
-		LevelChunkSection[] sections = context.m_159774_().m_6325_(cx, cz).m_7103_();
+		ChunkAccess chunk = context.m_159774_().m_6325_(cx, cz);
+		LevelChunkSection[] sections = chunk.m_7103_();
+		List<int[]> planted = new ArrayList<>();
 		for (int i = Math.floorDiv((job == null ? Planner.GROUND : job.street) - bottom, 16); i < sections.length; i++) {
 			LevelChunkSection section = sections[i];
 			if (section.m_188008_()) continue;
@@ -160,12 +205,16 @@ public final class Materials extends Feature<NoneFeatureConfiguration> {
 				for (int z = 0; z < 16; z++) {
 					for (int x = 0; x < 16; x++) {
 						BlockState from = section.m_62982_(x, y, z), to = plants.get(from);
-						if (to == null) to = swap ? table.swap(from) : from;
+						if (to != null) planted.add(new int[] { x, i * 16 + y, z });
+						else to = swap ? table.swap(from) : from;
 						if (to != from) section.m_62986_(x, y, z, to);
 					}
 				}
 			}
 		}
+		for (int[] p : planted) tidy(sections, p[0], p[1], p[2]);
+		if (!planted.isEmpty()) Heightmap.m_64256_(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+			Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
 		return true;
 	}
 

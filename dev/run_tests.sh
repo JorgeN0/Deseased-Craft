@@ -14,6 +14,7 @@ run shotsfired   dev/sim/sim_shotsfired.js "$U/injury_fusion_shotsfired_fix.js"
 run nests        dev/sim/sim_nests.js "$F/nests.js"
 run city-palette dev/sim/test_city_palette.js kubejs/data/deceasedcraft/lostcities/palettes/common.json
 run city-biomes  dev/sim/test_city_biomes.js "$F/city_biomes.js" config/regions_unexplored/ru-common.toml config/biomespawnpoint/spawnbiomes.txt config/biomesize.json
+run plants       dev/sim/test_plants.js kubejs/data/injury_fusion
 run city-styles  dev/sim/test_city_styles.js kubejs/data/injury_fusion/lostcities/citystyles config/lostcities/profiles/deceasedcraft_onlycities.json dev/realcities
 if command -v javac >/dev/null; then
   J=$(mktemp -d); trap 'rm -rf "$J"' EXIT
