@@ -173,20 +173,20 @@ public final class RealCities {
 	/**
 	 * A street for Slopes. climb: the side on which it climbs, or -1; joins: the sides on which a slope arrives from below, as
 	 * bits; drops: the sides where the ground ends above a lower neighbour; more: the drops of the four neighbours on the same
-	 * level, four bits each; ground: height of its surface
+	 * level, four bits each; depth: how many levels lower the lowest neighbour is; kind: of the plan; ground: height of its surface
 	 */
-	record Street(int climb, int joins, int drops, int more, int ground, boolean country, int region) {
+	record Street(int climb, int joins, int drops, int more, int depth, int kind, int ground, boolean country, int region) {
 	}
 
-	/** The street (or square, or building) in this chunk if it has to do with a slope or lies above its neighbour, else null */
+	/** The street (or square, building or field) in this chunk if it has to do with a slope or lies above its neighbour, else null */
 	static Street street(int x, int z) {
 		synchronized (BuildingInfo.class) { // like the event: one thread at a time asks the planner
 			if (plan == null) return null;
 			Planner p = plan.planner;
 			Planner.Cell cell = p.cell(x, z);
-			if (cell.kind() == Planner.WILD || cell.kind() == Planner.FIELD) return null;
+			if (cell.kind() == Planner.WILD) return null;
 			boolean street = cell.kind() == Planner.STREET;
-			int climb = street ? p.climb(x, z) : -1, joins = 0, drops = p.drops(x, z), more = 0;
+			int climb = street ? p.climb(x, z) : -1, joins = 0, drops = p.drops(x, z), more = 0, depth = 0;
 			for (int s = 0; s < 4; s++) if (street && p.climb(x + Planner.DX[s], z + Planner.DZ[s]) == (s + 2 & 3)) joins |= 1 << s;
 			if (climb < 0 && joins == 0 && drops == 0) return null;
 			BuildingInfo built = BuildingInfo.getBuildingInfo(plan.at(x, z), plan.info);
@@ -195,9 +195,10 @@ public final class RealCities {
 			if (!built.isCity || street && built.hasBuilding || built.cityLevel != level || onHighway(built.highwayXLevel, level) || onHighway(built.highwayZLevel, level)) return null;
 			for (int s = 0; s < 4; s++) {
 				int nx = x + Planner.DX[s], nz = z + Planner.DZ[s];
-				if (p.level(nx, nz) == level) more |= p.drops(nx, nz) << 4 * s;
+				if (p.level(nx, nz) == level && p.cell(nx, nz).kind() != Planner.FIELD) more |= p.drops(nx, nz) << 4 * s;
+				if ((drops & 1 << s) != 0) depth = Math.max(depth, level - p.level(nx, nz));
 			}
-			return new Street(climb, joins, drops, more, Planner.GROUND + Planner.STEP * level, cell.style() == Planner.RURAL || cell.style() == Planner.EDGE, cell.region());
+			return new Street(climb, joins, drops, more, depth, cell.kind(), Planner.GROUND + Planner.STEP * level, cell.style() == Planner.RURAL || cell.style() == Planner.EDGE, cell.region());
 		}
 	}
 

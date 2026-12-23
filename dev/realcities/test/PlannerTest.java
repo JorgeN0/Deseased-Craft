@@ -162,7 +162,7 @@ public class PlannerTest {
 				}
 				for (int s = 0; s < 4; s++) {
 					int nx = x + NEXT[s][0], nz = z + NEXT[s][1];
-					boolean drop = c.kind() != Planner.FIELD && p.cell(nx, nz).kind() != Planner.WILD && p.level(nx, nz) < level;
+					boolean drop = p.cell(nx, nz).kind() != Planner.WILD && p.level(nx, nz) < level;
 					if (drop != ((p.drops(x, z) & 1 << s) != 0)) wrongDrops++;
 					if (drop) drops++;
 				}

@@ -22,12 +22,12 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** What makes a city follow the land: banks beside it, slopes where a street climbs to the next street level, railings where the ground drops */
+/** What makes a city follow the land: banks beside it, slopes where a street climbs to the next street level, walls and railings where the ground drops */
 public final class Slopes {
 	/** The land beside a city meets its streets over this many blocks. One chunk, because only neighbours are looked at. */
 	private static final int REACH = 16;
 	private static final BlockState AIR = Blocks.f_50016_.m_49966_();
-	/** What the sides of a slope are made of, by region */
+	/** What the sides of a slope and the walls under a higher neighbourhood are made of, by region */
 	private static final Block[] SIDES = { block("stone_bricks"), block("smooth_sandstone"), block("polished_andesite"), block("stone_bricks"), block("cobblestone") };
 	/** What stands at the edge where the ground ends above the next neighbourhood, by region */
 	private static final Block[] RAILS = { block("iron_bars"), block("sandstone_wall"), block("andesite_wall"), block("spruce_fence"), block("cobblestone_wall") };
@@ -126,7 +126,7 @@ public final class Slopes {
 
 	/**
 	 * Builds the slope of a street that climbs, and joins it to the street above. Works with the blocks that the street has
-	 * there, so it fits every kind of street. Also puts up the railings. Runs in the last step of a chunk.
+	 * there, so it fits every kind of street. Also puts up the walls and railings. Runs in the last step of a chunk.
 	 */
 	static boolean street(ChunkAccess chunk, LevelChunkSection[] sections, int bottom, RealCities.Street street) {
 		int ground = street.ground() - bottom;
@@ -139,7 +139,8 @@ public final class Slopes {
 				clear(chunk, sections, bottom, to[0], ground + 1, ground + 3, to[1]);
 			}
 		}
-		rails(sections, ground, street);
+		walls(sections, ground, street);
+		if (street.kind() != Planner.FIELD) rails(sections, ground, street); // fields have fences
 		if (street.climb() < 0) return true;
 		BlockState side = SIDES[street.region()].m_49966_();
 		for (int k = 0; k < 16; k++) {
@@ -161,6 +162,23 @@ public final class Slopes {
 			}
 		}
 		return true;
+	}
+
+	/** Below such an edge the ground shows. Cover the soil, the rock and the foundations there with the stone of the region. */
+	private static void walls(LevelChunkSection[] sections, int ground, RealCities.Street street) {
+		BlockState side = SIDES[street.region()].m_49966_();
+		for (int s = 0; s < 4; s++) {
+			if ((street.drops() & 1 << s) == 0) continue;
+			for (int t = 0; t < 16; t++) {
+				int[] at = at(s, 15, t);
+				for (int y = ground - 1; y > ground - Planner.STEP * street.depth(); y--) {
+					BlockState state = Materials.get(sections, at[0], y, at[1]);
+					// A cellar keeps its windows, doors and furniture
+					boolean solid = state.m_60815_() && state.m_60838_(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.f_121853_) && !state.m_155947_();
+					if (solid || street.kind() != Planner.BUILDING && !state.m_155947_()) Materials.set(sections, at[0], y, at[1], side);
+				}
+			}
+		}
 	}
 
 	/** Railings where the ground drops to a lower street level, but not where a slope arrives */
