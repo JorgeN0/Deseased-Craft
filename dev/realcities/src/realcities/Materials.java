@@ -143,11 +143,11 @@ public final class Materials extends Feature<NoneFeatureConfiguration> {
 		else if (state.m_60734_() instanceof WallBlock) set(sections, x, y, z, state.m_61124_(wall, WallSide.NONE));
 	}
 
-	private static BlockState get(LevelChunkSection[] sections, int x, int y, int z) {
+	static BlockState get(LevelChunkSection[] sections, int x, int y, int z) {
 		return y >> 4 < sections.length ? sections[y >> 4].m_62982_(x, y & 15, z) : Blocks.f_50016_.m_49966_();
 	}
 
-	private static void set(LevelChunkSection[] sections, int x, int y, int z, BlockState state) {
+	static void set(LevelChunkSection[] sections, int x, int y, int z, BlockState state) {
 		sections[y >> 4].m_62986_(x, y & 15, z, state);
 	}
 
@@ -213,7 +213,9 @@ public final class Materials extends Feature<NoneFeatureConfiguration> {
 			}
 		}
 		for (int[] p : planted) tidy(sections, p[0], p[1], p[2]);
-		if (!planted.isEmpty()) Heightmap.m_64256_(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+		RealCities.Street street = RealCities.street(cx, cz);
+		boolean sloped = street != null && Slopes.street(chunk, sections, bottom, street);
+		if (sloped || !planted.isEmpty()) Heightmap.m_64256_(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 			Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
 		return true;
 	}

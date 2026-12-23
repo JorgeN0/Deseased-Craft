@@ -38,6 +38,7 @@
 !/config/incontrol/spawner.json
 !/defaultconfigs/lostsouls-server.toml
 !/config/lostcities/profiles/deceasedcraft_onlycities.json
+!/config/lostcities/common.toml
 !/config/biomesize.json
 !/config/biomespawnpoint/spawnbiomes.txt
 !/config/regions_unexplored/ru-common.toml

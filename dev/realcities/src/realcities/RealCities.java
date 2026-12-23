@@ -7,6 +7,9 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -113,13 +116,14 @@ public final class RealCities {
 			if (info == null || info.getProfile().CITY_CHANCE >= 0) return; // made for cities placed by noise
 			if (plan == null || plan.info != info) {
 				plan = new Plan(info, event.getWorld());
-			if (Boolean.getBoolean("realcities.scout")) plan.scout();
+				if (Boolean.getBoolean("realcities.scout")) plan.scout();
+				if (System.getProperty("realcities.dump") != null) plan.dump(System.getProperty("realcities.dump"));
 				LOG.info("Planning the cities of {}", info.getType().m_135782_());
 			}
 			plan.level = event.getWorld();
 			Planner.Cell cell = plan.planner.cell(event.getChunkX(), event.getChunkZ());
 			int level = plan.planner.level(event.getChunkX(), event.getChunkZ());
-			apply(plan, cell, c);
+			apply(plan, cell, c, event.getChunkX(), event.getChunkZ());
 			if (cell.kind() != Planner.WILD) c.cityLevel = level;
 			if (cell.kind() == Planner.BUILDING && !cell.building().startsWith(OWN)) {
 				Materials.expect(event.getChunkX(), event.getChunkZ(), plan.materials.pick(Planner.REGIONS[cell.region()].id(),
@@ -130,7 +134,7 @@ public final class RealCities {
 		}
 	}
 
-	private static void apply(Plan plan, Planner.Cell cell, LostChunkCharacteristics c) {
+	private static void apply(Plan plan, Planner.Cell cell, LostChunkCharacteristics c, int x, int z) {
 		MultiPos pos = MultiPos.SINGLE;
 		MultiBuilding multi = null;
 		Building building = null;
@@ -145,8 +149,7 @@ public final class RealCities {
 			building = AssetRegistries.BUILDINGS.getOrThrow(plan.level, id);
 		} else if (cell.kind() == Planner.FIELD) {
 			// A field is a building of one layer. The number says on which sides it ends and has a fence.
-			int ends = (cell.oz() == 0 ? 1 : 0) | (cell.ox() == cell.w() - 1 ? 2 : 0) | (cell.oz() == cell.d() - 1 ? 4 : 0) | (cell.ox() == 0 ? 8 : 0);
-			building = AssetRegistries.BUILDINGS.getOrThrow(plan.level, OWN + "field_" + cell.building() + "_" + ends);
+			building = AssetRegistries.BUILDINGS.getOrThrow(plan.level, OWN + "field_" + cell.building() + "_" + plan.planner.ends(x, z));
 		} else if (cell.kind() == Planner.STREET && cell.main() && cell.style() != Planner.RURAL) {
 			// Main roads look like downtown streets in the city and like shopping streets further out
 			style = plan.style(cell.region(), cell.style() >= Planner.INNER ? Planner.CORE : Planner.SHOPS, false);
@@ -165,6 +168,55 @@ public final class RealCities {
 				throw new IllegalStateException(e);
 			}
 		}
+	}
+
+	/**
+	 * A street for Slopes. climb: the side on which it climbs, or -1; joins: the sides on which a slope arrives from below, as
+	 * bits; ground: height of its surface
+	 */
+	record Street(int climb, int joins, int ground, boolean country, int region) {
+	}
+
+	/** The street in this chunk if it has to do with a slope, else null */
+	static Street street(int x, int z) {
+		synchronized (BuildingInfo.class) { // like the event: one thread at a time asks the planner
+			if (plan == null) return null;
+			Planner p = plan.planner;
+			Planner.Cell cell = p.cell(x, z);
+			if (cell.kind() != Planner.STREET) return null;
+			int climb = p.climb(x, z), joins = 0;
+			for (int s = 0; s < 4; s++) if (p.climb(x + Planner.DX[s], z + Planner.DZ[s]) == (s + 2 & 3)) joins |= 1 << s;
+			if (climb < 0 && joins == 0) return null;
+			BuildingInfo built = BuildingInfo.getBuildingInfo(plan.at(x, z), plan.info);
+			int level = p.level(x, z);
+			// Not where Lost Cities has put a highway instead of the street
+			if (!built.isCity || built.hasBuilding || built.cityLevel != level || onHighway(built.highwayXLevel, level) || onHighway(built.highwayZLevel, level)) return null;
+			return new Street(climb, joins, Planner.GROUND + Planner.STEP * level, cell.style() == Planner.RURAL || cell.style() == Planner.EDGE, cell.region());
+		}
+	}
+
+	private static boolean onHighway(int highway, int level) {
+		return highway == level || highway == level + 1;
+	}
+
+	/** Is there a slope from one of these streets to the other? */
+	public static boolean climbs(BuildingInfo a, BuildingInfo b) {
+		BuildingInfo low = a.cityLevel < b.cityLevel ? a : b, high = low == a ? b : a;
+		synchronized (BuildingInfo.class) {
+			if (!plans(a)) return false;
+			int s = plan.planner.climb(low.coord.chunkX(), low.coord.chunkZ());
+			return s >= 0 && low.coord.chunkX() + Planner.DX[s] == high.coord.chunkX() && low.coord.chunkZ() + Planner.DZ[s] == high.coord.chunkZ();
+		}
+	}
+
+	public static boolean plans(BuildingInfo info) {
+		return plans(info.provider);
+	}
+
+	/** Are the cities of this dimension planned here? */
+	public static boolean plans(IDimensionInfo info) {
+		Plan p = plan;
+		return p != null && p.info == info;
 	}
 
 	/** What the planner needs to know about one dimension */
@@ -216,6 +268,29 @@ public final class RealCities {
 				LOG.info("SCOUT {} city at block {} {}: {}% built up, street level {}", Planner.REGIONS[region].id(), c[0] * 16, c[1] * 16, city * 100 / 81, planner.level(c[0], c[1]));
 			}
 			LOG.info("SCOUT done");
+		}
+
+		/**
+		 * For testing (java -Drealcities.dump=X,Z;X,Z with chunk positions): writes what the planner knows of the land around
+		 * these places to dump_X_Z.csv, so that plans can be drawn and measured without the game (test/Terrain.java).
+		 */
+		void dump(String places) {
+			for (String place : places.split(";")) {
+				int cx = Integer.parseInt(place.split(",")[0]), cz = Integer.parseInt(place.split(",")[1]), size = 72;
+				StringBuilder out = new StringBuilder("x,z,ground,city,centre,region,reserved\n");
+				for (int z = cz - size; z < cz + size; z++) {
+					for (int x = cx - size; x < cx + size; x++) {
+						out.append(x).append(',').append(z).append(',').append(ground(x, z)).append(',').append(city(x, z) ? 1 : 0).append(',')
+							.append(centre(x, z)).append(',').append(region(x, z)).append(',').append(reserved(x, z) ? 1 : 0).append('\n');
+					}
+				}
+				try {
+					Files.writeString(Path.of("dump_" + cx + "_" + cz + ".csv"), out);
+				} catch (IOException e) {
+					LOG.error("Cannot write the land around {}", place, e);
+				}
+				LOG.info("DUMP {} done, seed {}", place, info.getSeed());
+			}
 		}
 
 		private ChunkCoord at(int x, int z) {

@@ -26,6 +26,7 @@ public final class Planner {
 	/** Added to the zone when a large building for an old quarter is asked for */
 	public static final int OLD = 10;
 	public static final int N = 0, E = 1, S = 2, W = 3;
+	static final int[] DX = { 0, 1, 0, -1 }, DZ = { -1, 0, 1, 0 };
 
 	/** Distance between main roads. Highways can only be on multiples of 32 (highwayDistanceMask 31), which are always main roads. */
 	static final int PITCH = 16;
@@ -37,11 +38,13 @@ public final class Planner {
 	static final float CITY_FROM = 0.34f;
 
 	/** Street level: y of level 0, and height of one level */
-	public static final int GROUND = 71, STEP = 6;
-	/** So many areas around it have a say in the level of an area */
-	private static final int SMOOTH = 3;
-	/** Ground that is this much higher or lower than the streets of its area stays as it is */
-	static final int TOO_STEEP = 15;
+	public static final int GROUND = 65, STEP = 6, TOP = 7;
+	/** Land that rises more than this from one chunk to the next is a hillside and stays as it is */
+	static float STEEP = 4.5f;
+	/** So much ground may be cut away or filled up at most: for streets and buildings, and for fields */
+	static int EARTH = 6, FIELD_EARTH = 4;
+	/** Ground below this is under water */
+	static final int SHORE = 62;
 
 	/**
 	 * How a region builds. Arrays go by zone (edge, suburb, inner, core).
@@ -94,11 +97,12 @@ public final class Planner {
 	 * main: on a main road. building: building id, or for a FIELD the name of what grows there.
 	 * ox, oz: position within a building or field of w by d chunks. region: index in REGIONS.
 	 */
-	public record Cell(int kind, int style, boolean main, String building, int ox, int oz, int w, int d, int region) { }
+	public record Cell(int kind, int style, boolean main, String building, int ox, int oz, int w, int d, int region, int face) { }
 
 	private final long seed;
 	private final World world;
-	private final Map<Long, Integer> grounds = new HashMap<>();
+	private final Map<Long, Float> lands = remember(100000);
+	private final Map<Long, Boolean> fit = remember(100000);
 	private final Map<Long, Area> areas = new LinkedHashMap<>(64, 0.75f, true) {
 		@Override
 		protected boolean removeEldestEntry(Map.Entry<Long, Area> e) {
@@ -111,8 +115,7 @@ public final class Planner {
 		this.world = world;
 	}
 
-	/** What to put in this chunk. WILD means that it is neither city nor farmland after all. */
-	public Cell cell(int x, int z) {
+	private Cell planned(int x, int z) {
 		Cell c = raw(x, z);
 		// Outside the built-up city, a street that leads past nothing is left out. A main road may cross open land.
 		if (c.kind == STREET && (c.style == EDGE || c.style == RURAL)) {
@@ -128,9 +131,14 @@ public final class Planner {
 		return c;
 	}
 
-	/** Street level (0, 1, 2 ...) of this chunk. The same for a whole area, so that its streets connect. */
-	public int level(int x, int z) {
-		return area(x, z).level;
+	/** What to put in this chunk. WILD means that it is neither city nor farmland after all. */
+	public Cell cell(int x, int z) {
+		Cell c = planned(x, z);
+		// Too deep in the hillside, or on too high a base, once it stands as high as its street
+		if (c.kind == BUILDING && c.w * c.d == 1 && c.face >= 0 && Math.abs(above(x, z, common(x, z, 1, 1))) + STEP > EARTH && Math.abs(above(x, z, level(x, z, c))) > EARTH + 2) {
+			return new Cell(OPEN, c.style >= SHOPS ? EDGE : c.style, false, null, 0, 0, 1, 1, c.region, -1);
+		}
+		return c;
 	}
 
 	public static int zone(float centre) {
@@ -143,7 +151,7 @@ public final class Planner {
 	}
 
 	private static Cell wild(int region) {
-		return new Cell(WILD, EDGE, false, null, 0, 0, 1, 1, region);
+		return new Cell(WILD, EDGE, false, null, 0, 0, 1, 1, region, -1);
 	}
 
 	// ---- main roads
@@ -167,46 +175,163 @@ public final class Planner {
 		return k;
 	}
 
+	private static long key(int x, int z) {
+		return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+	}
+
+	/** Forgets the oldest entries */
+	private static <T> Map<Long, T> remember(int size) {
+		return new LinkedHashMap<>(1024) {
+			@Override
+			protected boolean removeEldestEntry(Map.Entry<Long, T> e) {
+				return size() > size;
+			}
+		};
+	}
+
 	private Area area(int x, int z) {
 		int kx = lineBefore(0, x), kz = lineBefore(1, z);
 		return areas.computeIfAbsent(((long) kx << 32) ^ (kz & 0xFFFFFFFFL), k -> new Area(kx, kz));
 	}
 
-	/** Street level that fits the ground of an area best, or -1 if there is no city in it */
-	private int ground(int kx, int kz) {
-		return grounds.computeIfAbsent(((long) kx << 32) ^ (kz & 0xFFFFFFFFL), k -> {
-			int[] h = new int[100];
-			int n = 0;
-			for (int x = line(0, kx) + 2; x < line(0, kx + 1); x += 4) {
-				for (int z = line(1, kz) + 2; z < line(1, kz + 1); z += 4) if (n < h.length && world.city(x, z)) h[n++] = world.ground(x, z);
+	/** Height of the ground without its small bumps */
+	private float land(int x, int z) {
+		return lands.computeIfAbsent(key(x, z), k -> {
+			float sum = 0, weight = 0;
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					int h = world.ground(x + dx, z + dz);
+					if (h < SHORE && (dx | dz) != 0) continue; // a river does not pull the streets on its bank down
+					float w = (2 - Math.abs(dx)) * (2 - Math.abs(dz));
+					sum += w * h;
+					weight += w;
+				}
 			}
-			if (n == 0) return -1;
-			Arrays.sort(h, 0, n);
-			return h[n / 2] < GROUND + STEP + 2 ? 0 : Math.min(7, Math.round((h[n / 2] - GROUND - 1) / (float) STEP));
+			return sum / weight;
 		});
 	}
 
+	/** The street level that is closest to the ground here */
+	private int natural(int x, int z) {
+		return Math.max(0, Math.min(TOP, Math.round((land(x, z) - 1 - GROUND) / STEP)));
+	}
+
+	/** Ground above the streets of this level (below them if negative) */
+	private int above(int x, int z, int level) {
+		return world.ground(x, z) - 1 - GROUND - level * STEP;
+	}
+
+	/** Land for streets and houses: dry, not on a hillside, and close to the height of a street level */
+	private boolean usable(int x, int z) {
+		if (!buildable(x, z)) return false;
+		int n = 0;
+		for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (buildable(x + dx, z + dz)) n++;
+		return n >= 5; // no scraps between cliffs and rivers
+	}
+
+	private boolean buildable(int x, int z) {
+		return fit.computeIfAbsent(key(x, z), k -> gentle(x, z));
+	}
+
+	private boolean gentle(int x, int z) {
+		if (!world.city(x, z) || world.ground(x, z) < SHORE || Math.abs(above(x, z, natural(x, z))) > EARTH) return false;
+		float h = land(x, z);
+		return Math.abs(land(x + 1, z) - h) <= STEEP && Math.abs(land(x - 1, z) - h) <= STEEP
+			&& Math.abs(land(x, z + 1) - h) <= STEEP && Math.abs(land(x, z - 1) - h) <= STEEP;
+	}
+
+	private boolean street(int x, int z) {
+		return planned(x, z).kind == STREET;
+	}
+
+	private boolean crossing(int x, int z) {
+		return street(x, z) && (street(x + 1, z) || street(x - 1, z)) && (street(x, z + 1) || street(x, z - 1));
+	}
+
 	/**
-	 * Neighbouring areas differ by one level at most, because Lost Cities has stairs for one level only and more would be a
-	 * cliff in the middle of the city. This is the middle between the highest and the lowest levels that keep that rule.
+	 * Level of a street. Where a street climbs, the slope is on the lower one of the two chunks (Lost Cities puts it there), and that
+	 * must not be a crossing. So next to a crossing a street does not get higher than the crossing.
 	 */
-	private int levelOf(int kx, int kz) {
-		int low = 99, high = -99;
-		for (int dx = -SMOOTH; dx <= SMOOTH; dx++) {
-			for (int dz = -SMOOTH; dz <= SMOOTH; dz++) {
-				int g = ground(kx + dx, kz + dz), far = Math.max(Math.abs(dx), Math.abs(dz));
-				if (g < 0) continue;
-				low = Math.min(low, g + far);
-				high = Math.max(high, g - far);
-			}
+	private int streetLevel(int x, int z) {
+		int level = lowered(x, z);
+		if (crossing(x, z)) return level;
+		// One slope at most in a chunk, so there is no dip that is only one chunk long
+		for (int s = 0; s < 2; s++) {
+			int o = s + 2;
+			if (street(x + DX[s], z + DZ[s]) && street(x + DX[o], z + DZ[o])) level = Math.max(level, Math.min(lowered(x + DX[s], z + DZ[s]), lowered(x + DX[o], z + DZ[o])));
 		}
-		return low == 99 ? 0 : Math.max(0, Math.min(7, Math.floorDiv(low + high, 2)));
+		return level;
+	}
+
+	/** The side on which the street of this chunk climbs to the next one, or -1 */
+	public int climb(int x, int z) {
+		if (!street(x, z) || crossing(x, z)) return -1;
+		int level = streetLevel(x, z);
+		for (int s = 0; s < 4; s++) if (street(x + DX[s], z + DZ[s]) && streetLevel(x + DX[s], z + DZ[s]) == level + 1) return s;
+		return -1;
+	}
+
+	/** The sides on which a field ends or has another height next to it, as bits */
+	public int ends(int x, int z) {
+		Cell c = cell(x, z);
+		int ends = 0;
+		for (int s = 0; s < 4; s++) {
+			int nx = c.ox + DX[s], nz = c.oz + DZ[s];
+			if (nx < 0 || nz < 0 || nx >= c.w || nz >= c.d || planned(x + DX[s], z + DZ[s]).kind != FIELD || natural(x + DX[s], z + DZ[s]) != natural(x, z)) ends |= 1 << s;
+		}
+		return ends;
+	}
+
+	private int lowered(int x, int z) {
+		int level = natural(x, z);
+		boolean here = crossing(x, z);
+		for (int s = 0; s < 4; s++) {
+			int nx = x + DX[s], nz = z + DZ[s];
+			if (!crossing(nx, nz)) continue;
+			int n = natural(nx, nz);
+			if (!here) for (int q = 0; q < 4; q++) if (crossing(nx + DX[q], nz + DZ[q])) n = Math.min(n, natural(nx + DX[q], nz + DZ[q]));
+			level = Math.min(level, n);
+		}
+		return level;
+	}
+
+	/** Street level (0, 1, 2 ...) of this chunk */
+	public int level(int x, int z) {
+		return level(x, z, cell(x, z));
+	}
+
+	private int level(int x, int z, Cell c) {
+		if (c.kind == STREET) return streetLevel(x, z);
+		if (c.kind != BUILDING) return natural(x, z); // fields lie in terraces
+		int x0 = x - c.ox, z0 = z - c.oz;
+		// A building stands as high as the street in front of it
+		if (c.face >= 0) {
+			int[] votes = new int[TOP + 1];
+			int len = c.face == N || c.face == S ? c.w : c.d, best = -1;
+			for (int i = 0; i < len; i++) {
+				int sx = c.face == E ? x0 + c.w : c.face == W ? x0 - 1 : x0 + i, sz = c.face == S ? z0 + c.d : c.face == N ? z0 - 1 : z0 + i;
+				if (!street(sx, sz)) continue;
+				int l = streetLevel(sx, sz);
+				if (++votes[l] > (best < 0 ? 0 : votes[best])) best = l;
+			}
+			if (best >= 0) return best;
+		}
+		return common(x0, z0, c.w, c.d);
+	}
+
+	/** The level in the middle of all levels in a rectangle */
+	private int common(int x, int z, int w, int d) {
+		if (w * d == 1) return natural(x, z);
+		int[] l = new int[w * d];
+		for (int i = 0; i < l.length; i++) l[i] = natural(x + i % w, z + i / w);
+		Arrays.sort(l);
+		return l[l.length / 2];
 	}
 
 	private Cell raw(int x, int z) {
 		Area a = area(x, z);
-		if (!a.usable(x, z)) return wild(a.region);
-		if (x == a.ax - 1 || z == a.az - 1) return new Cell(STREET, zone(world.centre(x, z)), true, null, 0, 0, 1, 1, a.region);
+		if (!usable(x, z)) return wild(a.region);
+		if (x == a.ax - 1 || z == a.az - 1) return new Cell(STREET, zone(world.centre(x, z)), true, null, 0, 0, 1, 1, a.region, -1);
 		if (a.cells == null) a.plan();
 		return a.cells[(x - a.ax) + (z - a.az) * a.w];
 	}
@@ -216,7 +341,7 @@ public final class Planner {
 	private final class Area {
 		/** First chunk after the main roads, and size without them */
 		final int ax, az, w, d;
-		final int region, level;
+		final int region;
 		final Region how;
 		final Random r;
 		Cell[] cells;
@@ -229,12 +354,6 @@ public final class Planner {
 			r = new Random(mix(kx, kz, 5));
 			region = world.region(ax + w / 2, az + d / 2);
 			how = REGIONS[region];
-			level = levelOf(kx, kz);
-		}
-
-		/** For chunks of this area only */
-		boolean usable(int x, int z) {
-			return world.city(x, z) && Math.abs(world.ground(x, z) - GROUND - level * STEP) <= TOO_STEEP;
 		}
 
 		void plan() {
@@ -255,7 +374,7 @@ public final class Planner {
 		}
 
 		Cell simple(int kind, int style) {
-			return new Cell(kind, style, false, null, 0, 0, 1, 1, region);
+			return new Cell(kind, style, false, null, 0, 0, 1, 1, region, -1);
 		}
 
 		void set(int x, int z, Cell c) {
@@ -279,7 +398,7 @@ public final class Planner {
 
 		/** Is there really a main road at this place around the area? */
 		boolean cellRoad(int x, int z) {
-			return x < ax || z < az ? (x == ax - 1 || z == az - 1) && area(x, z).usable(x, z) : area(x, z).usable(x, z);
+			return usable(x, z);
 		}
 
 		void street(int x, int z, int len, boolean alongX) {
@@ -386,25 +505,26 @@ public final class Planner {
 				if (s == N ? cz == 0 : s == S ? cz == d - 1 : s == W ? cx == 0 : cx == w - 1) main = s;
 			}
 			Lot b = null;
-			int style = zone;
+			int style = zone, face = -1;
 			if (n > 0 && !world.reserved(ax + cx, az + cz) && r.nextFloat() < how.built[zone]) {
 				if (main >= 0 && r.nextFloat() < how.shop[zone]) style = SHOPS;
-				b = world.single(region, style, r, main >= 0 ? main : sides[r.nextInt(n)]);
+				b = world.single(region, style, r, face = main >= 0 ? main : sides[r.nextInt(n)]);
 			}
-			set(cx, cz, b == null ? simple(OPEN, zone) : new Cell(BUILDING, style, false, b.id, 0, 0, 1, 1, region));
+			set(cx, cz, b == null ? simple(OPEN, zone) : new Cell(BUILDING, style, false, b.id, 0, 0, 1, 1, region, face));
 		}
 
 		boolean fits(Lot m, int mx, int mz) {
+			int level = common(ax + mx, az + mz, m.w, m.d);
 			for (int i = 0; i < m.w * m.d; i++) {
 				int cx = mx + i % m.w, cz = mz + i / m.w;
-				if (!inside(cx, cz) || !free(cx, cz) || !usable(ax + cx, az + cz) || world.reserved(ax + cx, az + cz)) return false;
+				if (!inside(cx, cz) || !free(cx, cz) || !usable(ax + cx, az + cz) || world.reserved(ax + cx, az + cz) || Math.abs(above(ax + cx, az + cz, level)) > EARTH) return false;
 			}
 			return true;
 		}
 
 		void put(Lot m, int mx, int mz, int style) {
 			for (int i = 0; i < m.w * m.d; i++) {
-				set(mx + i % m.w, mz + i / m.w, new Cell(BUILDING, style, false, m.id, i % m.w, i / m.w, m.w, m.d, region));
+				set(mx + i % m.w, mz + i / m.w, new Cell(BUILDING, style, false, m.id, i % m.w, i / m.w, m.w, m.d, region, m.front));
 			}
 		}
 
@@ -469,9 +589,10 @@ public final class Planner {
 			int n = bw * bd;
 			int[] open = new int[n];
 			boolean[] lane = new boolean[n], seen = new boolean[n], market = new boolean[n];
+			int level = common(ax + x, az + z, bw, bd); // lanes have no steps
 			for (int i = 0; i < n; i++) {
 				int cx = x + i % bw, cz = z + i / bw;
-				lane[i] = free(cx, cz) && usable(ax + cx, az + cz) && !world.reserved(ax + cx, az + cz) && r.nextFloat() >= 0.04f;
+				lane[i] = free(cx, cz) && usable(ax + cx, az + cz) && natural(ax + cx, az + cz) == level && !world.reserved(ax + cx, az + cz) && r.nextFloat() >= 0.04f;
 			}
 			for (int start = 0; start < n; start++) {
 				if (!lane[start] || seen[start]) continue;
@@ -496,7 +617,7 @@ public final class Planner {
 				}
 				// Ways out to the streets: one for every ten chunks or so, but at least one
 				List<int[]> exits = new ArrayList<>();
-				for (int i : all) for (int s = 0; s < 4; s++) if (next(i, s, bw, bd) < 0 && streetAt(x + i % bw, z + i / bw, s)) exits.add(new int[] { i, s });
+				for (int i : all) for (int s = 0; s < 4; s++) if (next(i, s, bw, bd) < 0 && streetAt(x + i % bw, z + i / bw, s) && natural(ax + x + i % bw + DX[s], az + z + i / bw + DZ[s]) == level) exits.add(new int[] { i, s });
 				if (exits.isEmpty()) {
 					for (int i : all) lane[i] = false;
 					continue;
@@ -519,7 +640,7 @@ public final class Planner {
 				int cx = x + i % bw, cz = z + i / bw;
 				if (!free(cx, cz)) continue;
 				String id = lane[i] && open[i] != 0 ? world.lane(region, open[i], market[i] && zone >= SUBURB, r) : null;
-				set(cx, cz, id == null ? simple(OPEN, zone) : new Cell(BUILDING, zone, false, id, 0, 0, 1, 1, region));
+				set(cx, cz, id == null ? simple(OPEN, zone) : new Cell(BUILDING, zone, false, id, 0, 0, 1, 1, region, -1));
 			}
 		}
 
@@ -560,7 +681,7 @@ public final class Planner {
 				}
 				if (free(at[0], at[1]) && usable(ax + at[0], az + at[1]) && !world.reserved(ax + at[0], az + at[1])) {
 					Lot b = world.single(region, RURAL, r, at[2]);
-					if (b != null) set(at[0], at[1], new Cell(BUILDING, RURAL, false, b.id, 0, 0, 1, 1, region));
+					if (b != null) set(at[0], at[1], new Cell(BUILDING, RURAL, false, b.id, 0, 0, 1, 1, region, at[2]));
 				}
 			}
 			field(x, z, bw, bd, c > -0.3f);
@@ -571,7 +692,7 @@ public final class Planner {
 			String what = world.field(region, near, r);
 			for (int i = 0; i < bw * bd; i++) {
 				int cx = x + i % bw, cz = z + i / bw;
-				if (free(cx, cz)) set(cx, cz, what == null ? wild(region) : new Cell(FIELD, RURAL, false, what, i % bw, i / bw, bw, bd, region));
+				if (free(cx, cz)) set(cx, cz, what == null || Math.abs(above(ax + cx, az + cz, natural(ax + cx, az + cz))) > FIELD_EARTH ? wild(region) : new Cell(FIELD, RURAL, false, what, i % bw, i / bw, bw, bd, region, -1));
 			}
 		}
 	}
