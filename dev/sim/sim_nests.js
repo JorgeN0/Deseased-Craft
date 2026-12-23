@@ -1,7 +1,9 @@
 // Simulates nests.js in a stand-in world with real walls, floors, windows and sight lines.
-// Usage: node sim_nests.js <nests.js>
+// Usage: node sim_nests.js <nests.js> [seed]
 const fs = require('fs');
 const src = fs.readFileSync(process.argv[2], 'utf8');
+let seed = Number(process.argv[3] || 1); // same dice every run; pass another number to try others
+Math.random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
 let fails = 0, passes = 0;
 function check(name, ok, extra) { if (ok) passes++; else { fails++; console.log('FAIL ' + name + (extra !== undefined ? '  -> ' + extra : '')); } }
 
@@ -31,7 +33,7 @@ function newWorld(saved) {
     clip: c => ({ getType: () => w.open(c.a, c.b, c.see) ? 'MISS' : 'BLOCK' }),
     noCollision: e => { for (const dx of [-.3, .3]) for (const dz of [-.3, .3]) for (const dy of [0, 1, 1.9]) if (solid(get(e.x + dx, e.y + dy, e.z + dz))) return false; return true; },
     getCurrentDifficultyAt: () => ({}), createEntity: id => new Mob(id, w),
-    addFreshEntity: e => { if (w.refuse) return false; w.join(e); w.joins.push(e); if (w.players.some(p => w.open(p.getEyePosition(), new Vec3(e.x, e.y + 1, e.z), 'VISUAL') || Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z) < 6)) w.saw++; return true; }
+    addFreshEntity: e => { if (w.refuse) { e.removed = false; w.on.spawned.forEach(f => f({ entity: e })); return false; } w.join(e); /* In Control refuses only after KubeJS has been told */ w.joins.push(e); if (w.players.some(p => w.open(p.getEyePosition(), new Vec3(e.x, e.y + 1, e.z), 'VISUAL') || Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z) < 6)) w.saw++; return true; }
   };
   w.players = [];
   w.join = e => { e.removed = false; w.ents.push(e); w.on.spawned.forEach(f => f({ entity: e })); };
@@ -73,7 +75,7 @@ function room(w, x, z, wall) {
 
 // ---- taking spawners out ----
 let w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); w.set(105, 64, 5, 'chest');
-let p = w.player(20.5, 64, 0.5); w.seconds(5);
+let p = w.player(20.5, 64, 0.5); w.seconds(20);
 check('a spawner is taken out while you are far away', ![...w.blocks.values()].includes('spawner'));
 check('other blocks with contents are left alone', [...w.blocks.values()].includes('chest'));
 let total = w.waiting();
@@ -82,7 +84,7 @@ check('nothing is placed from far away', w.zombies() === 0);
 const calls = w.calls; w.seconds(20); check('chunks are only searched once', w.calls - calls < 169, w.calls - calls);
 
 // ---- placing ----
-p.x = 80.5; w.seconds(5);
+p.x = 80.5; w.seconds(20);
 check('all of them are there when you reach the building', w.zombies() === total && w.waiting() === 0, w.zombies() + '/' + total);
 check('nobody saw one appear', w.saw === 0);
 check('they stand on the floor inside the room', w.ents.every(e => e.y === 64 && Math.abs(e.x - 100) < 6 && Math.abs(e.z) < 6));
@@ -92,7 +94,7 @@ w.seconds(60); check('no more ever come', w.joins.length === total);
 // ---- killing ----
 w.ents[0].alive = false; w.seconds(10); p.x = -200; w.seconds(10);
 check('survivors go back to waiting when you leave', w.zombies() === 0 && w.waiting() === total - 1, w.waiting());
-p.x = 80.5; w.seconds(5); check('and are there again when you return, minus the dead one', w.zombies() === total - 1);
+p.x = 80.5; w.seconds(20); check('and are there again when you return, minus the dead one', w.zombies() === total - 1);
 w.ents.forEach(e => e.alive = false); w.seconds(10); p.x = -200; w.seconds(10); p.x = 80.5; w.seconds(60);
 check('a cleared building stays empty', w.zombies() === 0 && w.waiting() === 0);
 
@@ -121,31 +123,34 @@ const q = w2.player(118.5, 68, 18.5); w2.seconds(10); check('nothing changes aft
 q.x = -500; w2.seconds(10); check('zombies from before the restart are still put away', w2.zombies() === 0 && w2.waiting() === total, w2.waiting());
 
 // ---- chasing ----
-w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.seconds(5);
+w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.seconds(20);
 w.ents[0].target = { isAlive: () => true, isRemoved: () => false }; p.x = -100; w.seconds(10);
 check('a zombie chasing someone is not put away', w.zombies() === 1);
 
 // ---- things you would not want lost ----
-w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.seconds(5); total = w.zombies();
+w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.seconds(20); total = w.zombies();
 w.ents[0].hand = 'tacz:modern_kinetic_gun'; w.ents[1].named = true; p.x = -200; w.seconds(10);
 check('a zombie that picked something up or was named stays with it', w.zombies() === 2 && w.waiting() === total - 2, w.zombies() + '+' + w.waiting());
-w = newWorld(); w.set(100, 64, 0, 'spawner'); w.loaded = () => false; w.player(80.5, 64, 0.5); w.seconds(5);
-check('chunks still being generated are left for later', w.calls === 0); w.loaded = () => true; w.seconds(5);
+w = newWorld(); w.set(100, 64, 0, 'spawner'); w.loaded = () => false; w.player(80.5, 64, 0.5); w.seconds(20);
+check('chunks still being generated are left for later', w.calls === 0); w.loaded = () => true; w.seconds(20);
 check('and searched once they are ready', w.waiting() >= 2);
-w = newWorld(); w.set(100, 64, 0, 'spawner'); w.level.dimension = 'minecraft:the_nether'; w.mob = 'minecraft:blaze'; w.player(80.5, 64, 0.5); w.seconds(5);
+w = newWorld(); w.set(100, 64, 0, 'spawner'); w.level.dimension = 'minecraft:the_nether'; w.mob = 'minecraft:blaze'; w.player(80.5, 64, 0.5); w.seconds(20);
 check('spawners in the Nether are left alone', [...w.blocks.values()].includes('spawner'));
 
 // ---- other mods and settings ----
-w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.refuse = true; w.seconds(5); total = w.waiting();
+w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.refuse = true; w.seconds(20); total = w.waiting();
 check('a refused spawn costs nothing', w.zombies() === 0 && total >= 2); w.refuse = false; w.seconds(40);
 check('and is tried again later', w.zombies() === total);
-w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.cancelSpawn = true; w.seconds(5); check('a cancelled spawn costs nothing', w.zombies() === 0 && w.waiting() >= 2);
-w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.difficulty = 'PEACEFUL'; w.seconds(5); check('peaceful places nothing', w.zombies() === 0 && w.waiting() >= 2);
-w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); w.mob = 'minecraft:husk'; w.player(80.5, 64, 0.5); w.seconds(5); check('a spawner of another mob keeps its mob', w.ents.length > 1 && w.ents.every(e => e.type === 'minecraft:husk'));
-w = newWorld(); w.set(100, 64, 0, 'spawner'); w.nbt = '{}'; w.player(80.5, 64, 0.5); w.seconds(5); check('an unreadable spawner is left in place', [...w.blocks.values()].includes('spawner'));
-w = newWorld(); w.set(100, 64, 0, 'spawner'); w.breakSet = true; w.player(20.5, 64, 0.5); w.seconds(5); check('a spot is saved before its block is removed', w.waiting() >= 2);
-w = newWorld(); w.set(100, 64, 0, 'spawner'); w.start(src.replace('ENABLED: true', 'ENABLED: false')); w.player(80.5, 64, 0.5); w.seconds(5); check('switched off, spawners stay', [...w.blocks.values()].includes('spawner'));
-w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); w.level.dimension = () => ({ location: () => 'minecraft:overworld' }); w.player(80.5, 64, 0.5); w.seconds(5);
+w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.refuse = true; w.seconds(20); total = w.waiting(); w.seconds(1200); p.x = -200; w.seconds(10);
+check('a whole refused day does not add zombies', w.waiting() === total, w.waiting() + ' instead of ' + total);
+p.x = 80.5; w.refuse = false; w.seconds(60); check('and they all come the day after', w.zombies() === total && w.waiting() === 0, w.zombies() + ' of ' + total);
+w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.cancelSpawn = true; w.seconds(20); check('a cancelled spawn costs nothing', w.zombies() === 0 && w.waiting() >= 2);
+w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.difficulty = 'PEACEFUL'; w.seconds(20); check('peaceful places nothing', w.zombies() === 0 && w.waiting() >= 2);
+w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); w.mob = 'minecraft:husk'; w.player(80.5, 64, 0.5); w.seconds(20); check('a spawner of another mob keeps its mob', w.ents.length > 1 && w.ents.every(e => e.type === 'minecraft:husk'));
+w = newWorld(); w.set(100, 64, 0, 'spawner'); w.nbt = '{}'; w.player(80.5, 64, 0.5); w.seconds(20); check('an unreadable spawner is left in place', [...w.blocks.values()].includes('spawner'));
+w = newWorld(); w.set(100, 64, 0, 'spawner'); w.breakSet = true; w.player(20.5, 64, 0.5); w.seconds(20); check('a spot is saved before its block is removed', w.waiting() >= 2);
+w = newWorld(); w.set(100, 64, 0, 'spawner'); w.start(src.replace('ENABLED: true', 'ENABLED: false')); w.player(80.5, 64, 0.5); w.seconds(20); check('switched off, spawners stay', [...w.blocks.values()].includes('spawner'));
+w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); w.level.dimension = () => ({ location: () => 'minecraft:overworld' }); w.player(80.5, 64, 0.5); w.seconds(20);
 check('works when the game hands out the original dimension method', w.zombies() >= 2);
 check('no errors logged', !w.logs.some(l => /^W/.test(l)), w.logs.filter(l => /^W/.test(l)).join(' | '));
 console.log(fails ? fails + ' checks FAILED, ' + passes + ' passed' : 'zombie population: all ' + passes + ' checks passed');

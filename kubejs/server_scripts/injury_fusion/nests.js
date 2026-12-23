@@ -172,7 +172,8 @@
 		TRIES: 12,          // places tried per zombie
 		LEAVE: 64,          // blocks from every player at which zombies go back to waiting
 		SCAN_CHUNKS: 6,     // how far ahead spawner blocks are taken out
-		SCAN_PER_SECOND: 40 // chunks checked per player per second
+		SCAN_PER_SECOND: 40, // chunks lined up per player per second...
+		SCAN_PER_TICK: 2    // ...and searched per tick, so arriving in a city does not stutter
 	};
 	let LOG = true;
 	let HOME = 'if_nest';       // on a zombie: the spot it belongs to
@@ -269,17 +270,32 @@
 	for (let a = -CFG.SCAN_CHUNKS; a <= CFG.SCAN_CHUNKS; a++) for (let b = -CFG.SCAN_CHUNKS; b <= CFG.SCAN_CHUNKS; b++) RING.push([a, b]);
 	RING.sort(function (p, q) { return (p[0] * p[0] + p[1] * p[1]) - (q[0] * q[0] + q[1] * q[1]); });
 
+	let cleared = {};   // "dim|cx|cz" of player chunks whose whole ring is searched: nothing left to look for there
 	function scanAround(p, level, server, dim) {
-		let cx = Math.floor(px(p)) >> 4, cz = Math.floor(pz(p)) >> 4, done = 0, source = MC(level, 'getChunkSource');
+		let cx = Math.floor(px(p)) >> 4, cz = Math.floor(pz(p)) >> 4, done = 0, waiting = 0, here = dim + '|' + cx + '|' + cz;
+		if (cleared[here]) return;
+		let source = MC(level, 'getChunkSource');
 		for (let i = 0; i < RING.length && done < CFG.SCAN_PER_SECOND; i++) {
 			let x = cx + RING[i][0], z = cz + RING[i][1], key = dim + '|' + x + '|' + z;
 			if (scanned[key]) continue;
 			// Ready chunks only: asking for one that is still being generated would freeze the game until it is done
 			let chunk = MC(source, 'getChunkNow', x, z);
-			if (chunk == null) continue;
+			if (chunk == null) { waiting++; continue; }
 			done++;
 			scanned[key] = 1; // also when it fails, so one bad chunk is not retried every second
-			try { clearChunk(level, server, dim, x, z, chunk); } catch (e) { warnOnce('chunk ' + key, e); }
+			queue.push({ level: level, server: server, dim: dim, x: x, z: z, key: key });
+		}
+		if (!waiting && done < CFG.SCAN_PER_SECOND) cleared[here] = 1;
+	}
+	let queue = [];
+	function searchQueued() {
+		for (let i = 0; i < CFG.SCAN_PER_TICK && queue.length; i++) {
+			let q = queue.shift();
+			try {
+				let chunk = MC(MC(q.level, 'getChunkSource'), 'getChunkNow', q.x, q.z);
+				if (chunk == null) { delete scanned[q.key]; cleared = {}; continue; } // unloaded meanwhile: look again next time
+				clearChunk(q.level, q.server, q.dim, q.x, q.z, chunk);
+			} catch (e) { warnOnce('chunk ' + q.key, e); }
 		}
 	}
 
@@ -301,10 +317,12 @@
 	}
 	function hidden(level, players, x, y, z) {
 		for (let i = 0; i < players.length; i++) {
-			let p = players[i], dx = px(p) - x, dy = py(p) - y, dz = pz(p) - z;
+			// Where each player is does not change within a tick, so it is read once
+			let v = players[i];
+			if (!v.eye) { v.x = px(v.p); v.y = py(v.p); v.z = pz(v.p); v.eye = MC(v.p, 'getEyePosition'); }
+			let dx = v.x - x, dy = v.y - y, dz = v.z - z;
 			if (dx * dx + dy * dy + dz * dz < CFG.NO_CLOSER * CFG.NO_CLOSER) return false;
-			let eye = MC(p, 'getEyePosition');
-			if (canSee(level, eye, x, y + 1.7, z, p) || canSee(level, eye, x, y + 0.2, z, p)) return false;
+			if (canSee(level, v.eye, x, y + 1.7, z, v.p) || canSee(level, v.eye, x, y + 0.2, z, v.p)) return false;
 		}
 		return true;
 	}
@@ -328,10 +346,12 @@
 		return ids.join(',');
 	}
 	// 'placed', 'nowhere' (no hidden place right now) or 'refused' (another mod said no, e.g. In Control on day one)
-	function place(level, s, dim, players) {
-		let mob = level.createEntity(s.mob);
+	// spare: mobs that found no place, by type. Never added to the world, so the next spot can try with the same one.
+	function place(level, s, dim, players, spare) {
+		let mob = spare[s.mob] || level.createEntity(s.mob);
 		if (mob == null) return 'refused';
-		if (!findPlace(level, mob, s, players)) return 'nowhere';
+		if (!findPlace(level, mob, s, players)) { spare[s.mob] = mob; return 'nowhere'; }
+		delete spare[s.mob];
 		let home = [dim, s.x, s.y, s.z, s.mob].join(',');
 		MC(mob.persistentData, 'putString', HOME, home);
 		// The same steps and spawn type as a real spawner, so In Control's city buffs still apply
@@ -339,7 +359,9 @@
 		if (mob.isSpawnCancelled()) return 'refused';
 		MC(mob.persistentData, 'putString', GEAR, gearOf(mob));
 		MC(mob, 'setPersistenceRequired'); // only this script puts it away
-		return MC(level, 'addFreshEntity', mob) ? 'placed' : 'refused';
+		if (MC(level, 'addFreshEntity', mob)) return 'placed';
+		delete live[uuidOf(mob)]; // the event below runs before In Control refuses, so it was already noted as alive
+		return 'refused';
 	}
 
 	function wake(p, level, server, dim) {
@@ -349,7 +371,8 @@
 			let e = live[k].e;
 			if (live[k].dim == dim && alive(e) && Math.abs(px(e) - x) < CFG.LEAVE && Math.abs(pz(e) - z) < CFG.LEAVE) near++;
 		});
-		let players = playersIn(dim), pcx = Math.floor(x) >> 4, pcz = Math.floor(z) >> 4;
+		let spare = {};
+		let players = playersIn(dim).map(function (q) { return { p: q }; }), pcx = Math.floor(x) >> 4, pcz = Math.floor(z) >> 4;
 		for (let cx = pcx - R; cx <= pcx + R; cx++) for (let cz = pcz - R; cz <= pcz + R; cz++) {
 			let key = dim + '|' + cx + '|' + cz, changed = false;
 			// Only loaded chunks: placing into an unloaded one would lose the zombie
@@ -361,13 +384,13 @@
 				if (s.n <= 0 || s.rest > ticks || dx * dx + dz * dz > CFG.REACH * CFG.REACH || Math.abs(s.y - y) > CFG.REACH_UP) continue;
 				let put = 0, how = '';
 				while (s.n > 0 && left > 0 && near < CFG.MAX_ALIVE) {
-					how = place(level, s, dim, players);
+					how = place(level, s, dim, players, spare);
 					if (how != 'placed') break;
 					s.n--; near++; left--; put++; changed = true;
 				}
 				if (put) log('spot ' + s.x + ' ' + s.y + ' ' + s.z + ': ' + put + ' placed, ' + s.n + ' still waiting');
 				if (how == 'refused') { s.rest = ticks + 600; if (ticks >= quietUntil) { quietUntil = ticks + 1200; log('spot ' + s.x + ' ' + s.y + ' ' + s.z + ': another mod refused the spawn (In Control does on the first day), trying again every 30 s'); } }
-				else if (how == 'nowhere') s.rest = ticks + 60;
+				else if (how == 'nowhere') s.rest = ticks + 40 + 20 * Math.floor(Math.random() * 4); // 2-5 s, so a full block of rooms does not retry all at once
 			}
 			if (changed) save(server, key);
 		}
@@ -410,6 +433,7 @@
 
 	ServerEvents.tick(function (event) {
 		ticks++;
+		searchQueued();
 		if (!CFG.ENABLED || ticks % 100 != 57) return;
 		try { putAway(event.server); } catch (x) { warnOnce('put away', x); }
 	});

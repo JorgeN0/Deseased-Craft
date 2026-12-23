@@ -65,3 +65,6 @@ Debug pass 2026-12-13 (still no in-game run of any injury_fusion script; last ga
 - Not finite: hordes, and In Control's outdoor zombies (config/incontrol/spawner.json, 32-120 blocks away, light 5 or less).
 - Chunks are read with getChunkNow. getChunk/hasChunk can wait on a chunk that is still generating and freeze the server.
 - Checked in the pack's own Rhino jar with stand-in game objects: it loads and one full visit/leave/return cycle is right.
+- Bug fixed before the first test: In Control refuses a spawn after KubeJS `spawned` has already run (Architectury listens at HIGH, In Control cancels at LOWEST). Refused zombies were tracked as alive and handed back to the spot, so a day-one room of 5 grew to 45. place() now forgets a refused mob. Anything that tracks mobs from `EntityEvents.spawned` has the same trap.
+- Speed, timed in the pack's Rhino jar with stand-in game objects: about 3 ms of script per second in the densest spot, about 10 while entering new city. Work is spread out (2 chunks per tick, retries 2-5 s apart) because bursts, not the average, would be felt.
+- Known limits: KubeJS writes persistentData only when the world saves, so a crash can lose the spots found since then (empty rooms) or double a few zombies. Zombies put back return healed and with all limbs.
