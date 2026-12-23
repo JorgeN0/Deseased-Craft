@@ -30,3 +30,4 @@ Open:
 4. City edges: land beside cities now meets street level (Lost Cities profile, see notes). Needs a new world or unexplored land; not tested in-game.
 5. `nests.js` replaces spawner blocks with a fixed number of zombies per room (see notes). Logs `nests:` lines to `logs/kubejs/server.log`; not tested in-game.
 6. More biomes (Regions Unexplored, smaller biome size, city districts in `city_biomes.js`). The user has to add the mod jar first, and it needs a new world; not tested in-game.
+7. Realistic cities by region with farmland (`dev/realcities`, a small add-on mod; see notes). Runs on a test server with the pack; not tested in the user's game. The jar has to be added to `mods/` by hand.

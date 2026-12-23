@@ -53,102 +53,46 @@
  "selectors": {
   "buildings": [
    {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentiala/building_residentiala"
+    "factor": 3.5,
+    "value": "injury_fusion:farm_east_asia_farmhouse"
    },
    {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentiala/building_residentiala_90"
+    "factor": 3.5,
+    "value": "injury_fusion:farm_east_asia_farmhouse_90"
    },
    {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentiala/building_residentiala_180"
+    "factor": 3.5,
+    "value": "injury_fusion:farm_east_asia_farmhouse_180"
    },
    {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentiala/building_residentiala_270"
+    "factor": 3.5,
+    "value": "injury_fusion:farm_east_asia_farmhouse_270"
    },
    {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentialb/building_residentialb"
+    "factor": 2.0,
+    "value": "injury_fusion:farm_east_asia_rice_store"
    },
    {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentialb/building_residentialb_90"
+    "factor": 2.0,
+    "value": "injury_fusion:farm_east_asia_rice_store_90"
    },
    {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentialb/building_residentialb_180"
+    "factor": 2.0,
+    "value": "injury_fusion:farm_east_asia_rice_store_180"
    },
    {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentialb/building_residentialb_270"
-   },
-   {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentialc/building_residentialc"
-   },
-   {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentialc/building_residentialc_90"
-   },
-   {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentialc/building_residentialc_180"
-   },
-   {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentialc/building_residentialc_270"
-   },
-   {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentiald/building_residentiald"
-   },
-   {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentiald/building_residentiald_90"
-   },
-   {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentiald/building_residentiald_180"
-   },
-   {
-    "factor": 2.5,
-    "value": "deceasedcraft:building_residentiald/building_residentiald_270"
-   },
-   {
-    "factor": 0.25,
-    "value": "deceasedcraft:building_gasstation/building_gasstation"
-   },
-   {
-    "factor": 0.25,
-    "value": "deceasedcraft:building_gasstation/building_gasstation_90"
-   },
-   {
-    "factor": 0.25,
-    "value": "deceasedcraft:building_gasstation/building_gasstation_180"
-   },
-   {
-    "factor": 0.25,
-    "value": "deceasedcraft:building_gasstation/building_gasstation_270"
+    "factor": 2.0,
+    "value": "injury_fusion:farm_east_asia_rice_store_270"
    }
   ],
   "multibuildings": [
    {
-    "factor": 10.0,
-    "value": "deceasedcraft:multi_residentialsurvivor"
-   },
-   {
-    "factor": 10.0,
-    "value": "deceasedcraft:multi_workshop"
-   },
-   {
-    "factor": 5.0,
+    "factor": 8.0,
     "value": "deceasedcraft:multi_gasstation"
    },
    {
-    "factor": 3.0,
-    "value": "deceasedcraft:multi_cafe"
+    "factor": 8.0,
+    "value": "deceasedcraft:multi_convenientstore"
    }
   ],
   "bridges": [

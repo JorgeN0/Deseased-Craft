@@ -122,7 +122,31 @@ public class PlannerTest {
 		check(byRing[1][Planner.CORE] == 0 && byRing[4][Planner.CORE] > built / 3 && byRing[4][Planner.EDGE] + byRing[4][Planner.RURAL] == 0, name + ": downtown is not in the middle");
 	}
 
+	/** On steep ground too, neighbouring areas are one street level apart at most */
+	static void hills() {
+		int cliffs = 0, wild = 0, all = 0, levels = 0;
+		for (long seed = 1; seed <= 12; seed++) {
+			Planner.World flat = world(60, 0);
+			double sx = 14 + seed, sz = 19 - seed / 2.0;
+			Planner.World w = (Planner.World) java.lang.reflect.Proxy.newProxyInstance(PlannerTest.class.getClassLoader(), new Class<?>[] { Planner.World.class }, (o, m, a) ->
+				m.getName().equals("ground") ? (Object) (int) (88 + 16 * Math.sin((int) a[0] / sx) + 10 * Math.cos((int) a[1] / sz)) : m.invoke(flat, a));
+			Planner p = new Planner(seed, w);
+			Set<Integer> seen = new HashSet<>();
+			for (int x = -60; x < 60; x++) for (int z = -60; z < 60; z++) {
+				seen.add(p.level(x, z));
+				for (int[] n : new int[][] { { 1, 0 }, { 0, 1 }, { 1, 1 }, { 1, -1 } }) if (Math.abs(p.level(x, z) - p.level(x + n[0], z + n[1])) > 1) cliffs++;
+				if (w.city(x, z)) all++;
+				if (w.city(x, z) && p.cell(x, z).kind() == Planner.WILD) wild++;
+			}
+			levels += seen.size();
+		}
+		System.out.printf("hills: %.1f street levels per city, %d%% of the city left out because it is too steep%n", levels / 12.0, 100 * wild / all);
+		check(cliffs == 0, "hills: " + cliffs + " places where the street level jumps");
+		check(100 * wild / all < 25, "hills: too much of the city is left out");
+	}
+
 	public static void main(String[] a) {
+		hills();
 		for (int i = 0; i < Planner.REGIONS.length; i++) region(i);
 		System.out.println(fails == 0 ? "city plan: all checks passed" : "city plan: " + fails + " checks FAILED");
 		System.exit(fails == 0 ? 0 : 1);

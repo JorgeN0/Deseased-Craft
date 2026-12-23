@@ -12,6 +12,8 @@ OFFICES = ['office1a', 'office1b', 'office2a', 'office2b', 'office3a', 'office3b
 FLATS = ['apartmentsmalla', 'apartmentsmallabroken', 'apartmentsmallb', 'apartmentsmallbbroken', 'apartmentsmallc', 'apartmentsmallcbroken', 'apartmentsmalld']
 HOUSES = ['residentiala', 'residentialb', 'residentialc', 'residentiald']
 
+OWNED = 'injury_fusion:'
+
 def each(names, weight):
     return {n: weight for n in names}
 
@@ -35,8 +37,10 @@ ZONES = {
              {**each(HOUSES, 10), 'gasstation': 4},
              {'workshop': 30, 'residentiale': 15, 'residentialf': 15, 'residentialsurvivor': 10, 'gasstation': 10}),
     'rural': ('suburb_residential',
-              {**each(HOUSES, 10), 'gasstation': 1},
-              {'residentialsurvivor': 10, 'workshop': 10, 'gasstation': 5, 'cafe': 3}),
+              {**each(['residentiala', 'residentialb'], 5), OWNED + 'farm_american_barn': 12, OWNED + 'farm_american_silo_shed': 8,
+               OWNED + 'farm_american_farm_stand': 5, OWNED + 'rural_shed1': 2, OWNED + 'rural_shed2': 2, 'gasstation': 1},
+              {OWNED + 'rural_farmhouse': 25, OWNED + 'rural_stable': 12, OWNED + 'rural_cabin1': 6, OWNED + 'rural_cabin2': 6, OWNED + 'rural_camp': 2,
+               'residentialsurvivor': 6, 'gasstation': 10, 'cafe': 5, 'convenientstore': 4}),
 }
 
 # What differs in the other regions. A zone that is not here looks like the American one.
@@ -47,6 +51,7 @@ ROADS.update({'zone_rural_' + r: 'country_' + r for r in ('middle_east', 'nordic
 ROADS['zone_rural'] = 'country_american'
 REGIONS = {
     'middle_east': {
+        'rural': ('suburb_residential', each([OWNED + 'farm_middle_east_farmhouse', OWNED + 'farm_middle_east_dovecote_store'], 10), {'gasstation': 10, OWNED + 'medina_khan': 3}),
         'core': ('highrise_office',
                  {**each(OFFICES, 5), **each(['hotela', 'hotelb', 'hotelc', 'hoteld'], 10), 'policeoffice1': 5},
                  {'oasiscondo': 15, 'casino': 8, 'gallery': 8, 'verticalschool': 6, 'courtyardofficetower': 10, 'policeapartment': 6, 'terraceplaza': 8}),
@@ -56,6 +61,7 @@ REGIONS = {
         'old': ('suburb_residential', each(HOUSES, 1), {'injury_fusion:medina_khan': 6, 'injury_fusion:medina_bathhouse': 4}),
     },
     'nordic': {
+        'rural': ('suburb_residential', {OWNED + 'farm_nordic_farmhouse': 12, OWNED + 'farm_nordic_log_barn': 10, OWNED + 'farm_soviet_collective_shed': 8}, {'gasstation': 8, OWNED + 'rural_cabin1': 5, OWNED + 'rural_cabin2': 5, OWNED + 'rural_stable': 3}),
         'core': ('highrise_office',
                  {**each(OFFICES, 8), **each(FLATS, 6), 'hotela': 3, 'policeoffice1': 5},
                  {'flatlarge': 15, 'flatmedium': 10, 'apartmentmedium': 10, 'gallery': 5, 'verticalschool': 8, 'policeapartment': 8, 'hospital': 5}),
@@ -64,6 +70,7 @@ REGIONS = {
                   {'flatapartment': 25, 'flatlarge': 30, 'flatmedium': 30, 'apartmentmedium': 10, 'hospital': 3, 'hospitaldamaged': 3, 'verticalschool': 3}),
     },
     'east_asia': {
+        'rural': ('suburb_residential', {OWNED + 'farm_east_asia_farmhouse': 14, OWNED + 'farm_east_asia_rice_store': 8}, {'gasstation': 8, 'convenientstore': 8}),
         'core': ('highrise_office',
                  {**each(OFFICES, 10), **each(['hotela', 'hotelb', 'hotelc', 'hoteld'], 6), 'restaurantsushi': 6, 'policeoffice1': 3},
                  {'timbertower': 20, 'officethefirst': 15, 'verticalschool': 10, 'gallery': 5, 'courtyardofficetower': 8, 'sunkenclub': 6}),
@@ -75,6 +82,7 @@ REGIONS = {
                   {'cafe': 15, 'convenientstore': 40, 'terraceplaza': 10, 'gasstation': 6}),
     },
     'mediterranean': {
+        'rural': ('suburb_residential', {OWNED + 'farm_mediterranean_farmhouse': 14, OWNED + 'farm_mediterranean_press_stable': 9}, {'gasstation': 8, 'cafe': 6}),
         'core': ('highrise_residential',
                  {**each(FLATS, 8), **each(['hotela', 'hotelb', 'hotelc', 'hoteld'], 10), 'officebank': 8, 'policeoffice1': 4, 'premiumclothstore': 6},
                  {'apartmentmedium': 20, 'gallery': 10, 'oasiscondo': 10, 'communitycenter': 8, 'policeapartment': 6, 'cafe': 10}),

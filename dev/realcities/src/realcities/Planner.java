@@ -2,6 +2,7 @@ package realcities;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,8 @@ public final class Planner {
 
 	/** Street level: y of level 0, and height of one level */
 	public static final int GROUND = 71, STEP = 6;
+	/** So many areas around it have a say in the level of an area */
+	private static final int SMOOTH = 3;
 	/** Ground that is this much higher or lower than the streets of its area stays as it is */
 	static final int TOO_STEEP = 15;
 
@@ -95,6 +98,7 @@ public final class Planner {
 
 	private final long seed;
 	private final World world;
+	private final Map<Long, Integer> grounds = new HashMap<>();
 	private final Map<Long, Area> areas = new LinkedHashMap<>(64, 0.75f, true) {
 		@Override
 		protected boolean removeEldestEntry(Map.Entry<Long, Area> e) {
@@ -168,6 +172,37 @@ public final class Planner {
 		return areas.computeIfAbsent(((long) kx << 32) ^ (kz & 0xFFFFFFFFL), k -> new Area(kx, kz));
 	}
 
+	/** Street level that fits the ground of an area best, or -1 if there is no city in it */
+	private int ground(int kx, int kz) {
+		return grounds.computeIfAbsent(((long) kx << 32) ^ (kz & 0xFFFFFFFFL), k -> {
+			int[] h = new int[100];
+			int n = 0;
+			for (int x = line(0, kx) + 2; x < line(0, kx + 1); x += 4) {
+				for (int z = line(1, kz) + 2; z < line(1, kz + 1); z += 4) if (n < h.length && world.city(x, z)) h[n++] = world.ground(x, z);
+			}
+			if (n == 0) return -1;
+			Arrays.sort(h, 0, n);
+			return h[n / 2] < GROUND + STEP + 2 ? 0 : Math.min(7, Math.round((h[n / 2] - GROUND - 1) / (float) STEP));
+		});
+	}
+
+	/**
+	 * Neighbouring areas differ by one level at most, because Lost Cities has stairs for one level only and more would be a
+	 * cliff in the middle of the city. This is the middle between the highest and the lowest levels that keep that rule.
+	 */
+	private int levelOf(int kx, int kz) {
+		int low = 99, high = -99;
+		for (int dx = -SMOOTH; dx <= SMOOTH; dx++) {
+			for (int dz = -SMOOTH; dz <= SMOOTH; dz++) {
+				int g = ground(kx + dx, kz + dz), far = Math.max(Math.abs(dx), Math.abs(dz));
+				if (g < 0) continue;
+				low = Math.min(low, g + far);
+				high = Math.max(high, g - far);
+			}
+		}
+		return low == 99 ? 0 : Math.max(0, Math.min(7, Math.floorDiv(low + high, 2)));
+	}
+
 	private Cell raw(int x, int z) {
 		Area a = area(x, z);
 		if (!a.usable(x, z)) return wild(a.region);
@@ -194,12 +229,7 @@ public final class Planner {
 			r = new Random(mix(kx, kz, 5));
 			region = world.region(ax + w / 2, az + d / 2);
 			how = REGIONS[region];
-			int[] h = new int[(w + 1) * (d + 1)];
-			int n = 0;
-			for (int x = ax - 1; x < ax + w; x++) for (int z = az - 1; z < az + d; z++) if (world.city(x, z)) h[n++] = world.ground(x, z);
-			Arrays.sort(h, 0, n);
-			int middle = n == 0 ? GROUND : h[n / 2];
-			level = middle < GROUND + STEP + 2 ? 0 : Math.min(7, Math.round((middle - GROUND - 1) / (float) STEP));
+			level = levelOf(kx, kz);
 		}
 
 		/** For chunks of this area only */

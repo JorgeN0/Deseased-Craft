@@ -7,6 +7,9 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -109,6 +112,7 @@ public final class RealCities {
 			if (info == null || info.getProfile().CITY_CHANCE >= 0) return; // made for cities placed by noise
 			if (plan == null || plan.info != info) {
 				plan = new Plan(info, event.getWorld());
+			if (Boolean.getBoolean("realcities.scout")) plan.scout();
 				LOG.info("Planning the cities of {}", info.getType().m_135782_());
 			}
 			plan.level = event.getWorld();
@@ -187,6 +191,26 @@ public final class RealCities {
 		CityStyle style(int region, int zone, boolean open) {
 			String name = OWN + "zone_" + (zone >= Planner.OLD ? "old" : ZONES[zone]) + (region == Planner.AMERICAN ? "" : "_" + Planner.REGIONS[region].id()) + (open ? "_open" : "");
 			return styles.computeIfAbsent(name, k -> AssetRegistries.CITYSTYLES.getOrThrow(level, k));
+		}
+
+		/** For testing (java -Drealcities.scout=true): writes the best places for a look at a city of each region to the log */
+		void scout() {
+			List<int[]> centres = new ArrayList<>();
+			for (int x = -480; x <= 480; x += 6) for (int z = -480; z <= 480; z += 6) if (centre(x, z) > 0.75f) centres.add(new int[] { x, z });
+			centres.sort(Comparator.comparingInt(c -> Math.max(Math.abs(c[0]), Math.abs(c[1]))));
+			int[] found = new int[Planner.REGIONS.length];
+			List<int[]> taken = new ArrayList<>();
+			for (int[] c : centres) {
+				if (taken.stream().anyMatch(o -> Math.abs(o[0] - c[0]) < 40 && Math.abs(o[1] - c[1]) < 40)) continue;
+				int city = 0;
+				for (int dx = -20; dx <= 20; dx += 5) for (int dz = -20; dz <= 20; dz += 5) if (city(c[0] + dx, c[1] + dz)) city++;
+				if (city < 60) continue; // of 81
+				int region = region(c[0], c[1]);
+				if (found[region]++ >= 4) continue;
+				taken.add(c);
+				LOG.info("SCOUT {} city at block {} {}: {}% built up, street level {}", Planner.REGIONS[region].id(), c[0] * 16, c[1] * 16, city * 100 / 81, planner.level(c[0], c[1]));
+			}
+			LOG.info("SCOUT done");
 		}
 
 		private ChunkCoord at(int x, int z) {

@@ -1,0 +1,77 @@
+{
+ "american": {
+  "near": {
+   "orchard": 3,
+   "pasture": 3,
+   "wheat": 3,
+   "corn_stubble": 3,
+   "wild": 1
+  },
+  "far": {
+   "wheat": 4,
+   "corn_stubble": 3,
+   "fallow": 2,
+   "pasture": 3,
+   "wild": 6
+  }
+ },
+ "middle_east": {
+  "near": {
+   "orchard": 4,
+   "vegetables": 4,
+   "barley": 2,
+   "wild": 1
+  },
+  "far": {
+   "barley": 3,
+   "pasture": 3,
+   "orchard": 1,
+   "wild": 8
+  }
+ },
+ "nordic": {
+  "near": {
+   "potatoes": 4,
+   "meadow": 3,
+   "pasture": 3,
+   "wild": 1
+  },
+  "far": {
+   "meadow": 4,
+   "birch": 2,
+   "pasture": 3,
+   "potatoes": 1,
+   "wild": 7
+  }
+ },
+ "east_asia": {
+  "near": {
+   "rice": 5,
+   "vegetables": 4,
+   "tea": 2,
+   "wild": 1
+  },
+  "far": {
+   "rice": 4,
+   "tea": 3,
+   "bamboo": 2,
+   "wild": 6
+  }
+ },
+ "mediterranean": {
+  "near": {
+   "vineyard": 4,
+   "olive": 3,
+   "wheat": 2,
+   "lavender": 2,
+   "wild": 1
+  },
+  "far": {
+   "olive": 4,
+   "wheat": 3,
+   "vineyard": 2,
+   "lavender": 1,
+   "wild": 6
+  }
+ }
+}

@@ -77,3 +77,16 @@ Debug pass 2026-12-13 (still no in-game run of any injury_fusion script; last ga
 - injury_fusion/city_biomes.js gives 21 of its biomes a city district and leaves 30 wild. A biome in no list gets no city. TerraBlender weights now: vanilla 10, BOP 33, Regions Unexplored 19 (its rare weight is read by nothing).
 - config/regions_unexplored/ru-common.toml: nine glowing, purple and mushroom biomes off, Nether weight 0 so the Nether is unchanged. Keys must sit in the right section or the mod resets them to on.
 - First spawn (config/biomespawnpoint/spawnbiomes.txt) was only `minecraft:forest`. Added birch forest, BOP seasonal forest and Regions Unexplored deciduous forest, none of which get cities.
+
+## 2026-12-23 realistic cities: the realcities add-on (run on a test server with the pack, NOT in the user's own game)
+- Settings cannot do this, so `dev/realcities` is a small Forge mod. It listens to Lost Cities' CharacteristicsEvent and replaces the decision for each chunk (street, building, open, field, wild; level; style) by the plan of `Planner.java`, which is plain Java and tested offline. KubeJS cannot do it: Rhino breaks on the worldgen threads. Without the jar the pack still works, with the old random layout.
+- Build: `dev/realcities/build.sh <server folder> <lostcities jar> <out jar>`. The jar goes into `mods/`.
+- Plan: main roads about every 16 chunks, neighbourhoods between them cut into blocks. Zones by distance from the centre: core, inner, suburb, edge, then farmland. Each neighbourhood has one street level, neighbours differ by one level (6 blocks) at most, since Lost Cities has stairs for one level only.
+- City noise: `cityChance -1` switches Lost Cities to noise. `cityThreshold 0.05` is where farmland starts, `CITY_FROM 0.34` in Planner.java is where the city starts. The add-on can only take land away from what the profile calls city.
+- Regions: every piece of land of about 64 chunks gets the region most of its biomes belong to: american (default), middle_east, nordic, east_asia, mediterranean. Lists: kubejs/data/injury_fusion/tags/worldgen/biome/region/*.json, else by temperature. A new biome should get a line there as well as in city_biomes.js.
+- What a region changes: street plan (Middle East: old quarters with lanes; Nordic: superblocks with slabs in green), buildings per zone (`styles.py` writes citystyles/zone_<zone>[_<region>][_open].json), streets and country roads (`roads.py`), farms and crops (`farms.py`, `realcities/fields.json`), and materials.
+- Materials: a last worldgen step (`Materials.java`) swaps blocks in the pack's buildings by `realcities/materials/<region>.json`, from street level up, never in streets. Tables come from `materials.py --buildings-only`. Shapes stay American.
+- Own building data is generated: run medina.py, roads.py, farms.py, then `install.py <their output folders>`. install.py gives every palette character a number from U+0100 on. This matters: a building's palette applies to the whole chunk, and Lost Cities itself uses letters such as `v` (foundation). With `v` as a door, foundations were built of doors.
+- `AssetRegistries.X.get` throws for a missing asset the first time instead of returning null.
+- Testing: `java -Drealcities.scout=true` writes the nearest cities of each region to the log.
+- Needs a new world, or land not yet generated.
