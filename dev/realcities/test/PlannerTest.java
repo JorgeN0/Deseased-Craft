@@ -128,50 +128,81 @@ public class PlannerTest {
 	}
 
 	/** On hills the streets follow the ground, and wherever a street changes its level there is a slope */
-	static void hills() {
+	static void hills(boolean steep) {
+		String name = steep ? "steep hills" : "hills";
+		int seeds = steep ? 25 : 12;
 		int noSlope = 0, corners = 0, climbs = 0, wild = 0, all = 0, levels = 0, built = 0;
+		int differs = 0, doors = 0, blockedDoors = 0, maxRoadMove = 0;
 		long moved = 0;
-		for (long seed = 1; seed <= 12; seed++) {
-			Planner.World flat = world(60, 0);
-			double sx = 14 + seed, sz = 19 - seed / 2.0;
+		for (int seed = 1; seed <= seeds; seed++) {
+			Planner.World flat = world(60, steep ? (seed - 1) % Planner.REGIONS.length : Planner.AMERICAN);
+			double sx = steep ? 5 : 14 + seed, sz = steep ? 4 : 19 - seed / 2.0;
+			int offset = steep ? 9 * seed : 0;
 			Planner.World w = (Planner.World) java.lang.reflect.Proxy.newProxyInstance(PlannerTest.class.getClassLoader(), new Class<?>[] { Planner.World.class }, (o, m, a) ->
-				m.getName().equals("ground") ? (Object) (int) (88 + 16 * Math.sin((int) a[0] / sx) + 10 * Math.cos((int) a[1] / sz)) : m.invoke(flat, a));
+				m.getName().equals("ground") ? (Object) (int) (88 + 16 * Math.sin(((int) a[0] + offset) / sx) + 10 * Math.cos(((int) a[1] - offset) / sz)) : m.invoke(flat, a));
 			Planner p = new Planner(seed, w);
 			Set<Integer> seen = new HashSet<>();
+			List<int[]> streets = new ArrayList<>();
 			for (int x = -60; x < 60; x++) for (int z = -60; z < 60; z++) {
 				Planner.Cell c = p.cell(x, z);
 				if (w.city(x, z)) all++;
 				if (w.city(x, z) && c.kind() == Planner.WILD) wild++;
 				if (c.kind() == Planner.WILD) continue;
 				built++;
-				moved += moved(w, p, x, z);
-				seen.add(p.level(x, z));
+				int distance = moved(w, p, x, z);
+				moved += distance;
+				int level = p.level(x, z);
+				seen.add(level);
+				if (c.kind() == Planner.BUILDING && c.face() >= 0 && c.w() * c.d() == 1) {
+					int fx = x + NEXT[c.face()][0], fz = z + NEXT[c.face()][1];
+					if (p.climb(fx, fz) >= 0) {
+						doors++;
+						if (level != p.level(fx, fz)) blockedDoors++;
+					}
+				}
 				if (c.kind() != Planner.STREET) continue;
+				maxRoadMove = Math.max(maxRoadMove, distance);
+				int climb = p.climb(x, z);
+				streets.add(new int[] { x, z, level, climb });
 				boolean[] road = new boolean[4];
 				for (int s = 0; s < 4; s++) {
-					int nx = x + NEXT[s][0], nz = z + NEXT[s][1], up = p.level(nx, nz) - p.level(x, z);
+					int nx = x + NEXT[s][0], nz = z + NEXT[s][1], up = p.level(nx, nz) - level;
 					road[s] = p.cell(nx, nz).kind() == Planner.STREET;
-					if (road[s] && (up > 1 || up == 1 && p.climb(x, z) != s)) noSlope++;
-					if (p.climb(x, z) == s && (!road[s] || up != 1)) noSlope++;
+					if (road[s] && (up > 1 || up == 1 && climb != s)) noSlope++;
+					if (climb == s && (!road[s] || up != 1)) noSlope++;
 				}
-				if (p.climb(x, z) < 0) continue;
+				if (climb < 0) continue;
 				climbs++;
 				if ((road[0] || road[2]) && (road[1] || road[3])) corners++;
 			}
+			// Seed 12 used to have a six-block step between adjacent crossings on this main road.
+			if (!steep && seed == 12) {
+				check(p.level(-7, -32) == p.level(-6, -32), "hills: step between crossings at -7,-32 and -6,-32");
+				check(p.climb(-5, -32) == Planner.E, "hills: missing eastbound ramp beyond the crossings");
+			}
+			Planner again = new Planner(seed, w);
+			Collections.shuffle(streets, new Random(seed));
+			for (int[] a : streets) {
+				if (again.climb(a[0], a[1]) != a[3] || again.level(a[0], a[1]) != a[2]) differs++;
+			}
 			levels += seen.size();
 		}
-		System.out.printf("hills: %.1f street levels per city, %d slopes, %.1f blocks of ground moved on average, %d%% of the city left out because it is too steep%n",
-			levels / 12.0, climbs, (double) moved / built, 100 * wild / all);
-		// Between two crossings that are two chunks apart but two levels there is no room for it. Rare enough to leave.
-		check(noSlope * 1000 <= climbs, "hills: " + noSlope + " places where a street changes its level without a slope");
-		check(corners == 0, "hills: " + corners + " slopes on a crossing");
-		check(climbs > 100 && levels >= 48, "hills: the city does not follow the hills");
-		check(moved < 3L * built, "hills: too much ground is moved");
-		check(100 * wild / all < 25, "hills: too much of the city is left out");
+		System.out.printf("%s: %.1f levels per city, %d slopes, %.1f blocks moved on average, %d%% of the city left out%n",
+			name, (double) levels / seeds, climbs, (double) moved / built, 100 * wild / all);
+		System.out.printf("%s: %d missing or misplaced slopes, %d single lots facing a slope, largest street cut or fill %d%n", name, noSlope, doors, maxRoadMove);
+		check(noSlope == 0, name + ": " + noSlope + " missing or misplaced slopes");
+		check(differs == 0, name + ": street heights or slopes depend on chunk order");
+		check(doors > 0 && blockedDoors == 0, name + ": single lots must meet the pavement beside a slope");
+		check(corners == 0, name + ": " + corners + " slopes on a crossing");
+		check(climbs > 100 && levels >= 4 * seeds, name + ": the city does not follow the hills");
+		check(maxRoadMove <= 12, name + ": excessive street cut or fill");
+		check(moved < 3L * built, name + ": too much ground is moved");
+		check(100 * wild / all < 25, name + ": too much of the city is left out");
 	}
 
 	public static void main(String[] a) {
-		hills();
+		hills(false);
+		hills(true);
 		for (int i = 0; i < Planner.REGIONS.length; i++) region(i);
 		System.out.println(fails == 0 ? "city plan: all checks passed" : "city plan: " + fails + " checks FAILED");
 		System.exit(fails == 0 ? 0 : 1);

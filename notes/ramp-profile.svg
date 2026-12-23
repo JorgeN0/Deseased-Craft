@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="468" viewBox="0 0 980 468" role="img" aria-labelledby="title desc">
+  <title id="title">Street profile at three consecutive crossings</title>
+  <desc id="desc">Offline hills test, seed 12, chunk Z minus 32. Before the fix the road jumps from Y 71 to Y 77 between two crossings. After the fix it climbs in half-block steps over the straight chunk at X minus 5.</desc>
+  <rect width="980" height="468" fill="#fafbf8"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#203139">
+    <text x="40" y="43" font-size="26" font-weight="bold">Street profile at three consecutive crossings</text>
+    <text x="40" y="73" font-size="16" fill="#53636c">Offline hills test  ·  Seed 12  ·  Chunk Z = −32  ·  Looking east along the road</text>
+    <rect x="110" y="98" width="480" height="299" fill="#edf0f1"/>
+    <rect x="590" y="98" width="160" height="299" fill="#e1f1ea"/>
+    <g fill="none" stroke="#c8d1d2" stroke-dasharray="4 4">
+      <path d="M110 98V397 M270 98V397 M430 98V397 M590 98V397 M750 98V397 M910 98V397"/>
+      <path d="M110 166H910 M110 226H910 M110 315H910 M110 375H910"/>
+    </g>
+    <g font-size="15" fill="#52636c" text-anchor="end">
+      <text x="91" y="171">Y 77</text><text x="91" y="231">Y 71</text>
+      <text x="91" y="320">Y 77</text><text x="91" y="380">Y 71</text>
+    </g>
+    <g font-size="17" font-weight="bold">
+      <text x="127" y="127" fill="#a83c24">Before</text>
+      <text x="127" y="279" fill="#076650">After</text>
+    </g>
+    <path d="M110 226H430V166H910V246H110Z" fill="#f4d9cb" opacity=".65"/>
+    <path d="M110 226H430V166H910" fill="none" stroke="#b44729" stroke-width="4"/>
+    <text x="450" y="205" font-size="16" fill="#85321c">6-block drop between crossings</text>
+    <!-- The paved centre of the ramp uses Slopes.height(k), in half blocks. -->
+    <path d="M110 375H590V370H610V365H620V360H630V355H650V350H660V345H680V340H690V335H710V330H720V325H730V320H750V315H910V397H110Z" fill="#bfdfd1" opacity=".8"/>
+    <path d="M110 375H590V370H610V365H620V360H630V355H650V350H660V345H680V340H690V335H710V330H720V325H730V320H750V315H910" fill="none" stroke="#067456" stroke-width="4"/>
+    <text x="127" y="353" font-size="16" fill="#075d48">All three crossings stay level</text>
+    <text x="670" y="296" font-size="16" text-anchor="middle" fill="#075d48">16-block ramp</text>
+    <g font-size="15" text-anchor="middle">
+      <text x="190" y="423">−8</text><text x="350" y="423">−7</text><text x="510" y="423">−6</text>
+      <text x="670" y="423">−5</text><text x="830" y="423">−4</text>
+      <g fill="#52636c">
+        <text x="190" y="446">Crossing</text><text x="350" y="446">Crossing</text><text x="510" y="446">Crossing</text>
+        <text x="670" y="446">Straight</text><text x="830" y="446">Straight</text>
+      </g>
+    </g>
+    <text x="40" y="423" font-size="15" fill="#52636c">Chunk X</text>
+  </g>
+</svg>
