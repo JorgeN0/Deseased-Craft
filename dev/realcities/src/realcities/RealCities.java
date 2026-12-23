@@ -172,26 +172,32 @@ public final class RealCities {
 
 	/**
 	 * A street for Slopes. climb: the side on which it climbs, or -1; joins: the sides on which a slope arrives from below, as
-	 * bits; ground: height of its surface
+	 * bits; drops: the sides where the ground ends above a lower neighbour; more: the drops of the four neighbours on the same
+	 * level, four bits each; ground: height of its surface
 	 */
-	record Street(int climb, int joins, int ground, boolean country, int region) {
+	record Street(int climb, int joins, int drops, int more, int ground, boolean country, int region) {
 	}
 
-	/** The street in this chunk if it has to do with a slope, else null */
+	/** The street (or square, or building) in this chunk if it has to do with a slope or lies above its neighbour, else null */
 	static Street street(int x, int z) {
 		synchronized (BuildingInfo.class) { // like the event: one thread at a time asks the planner
 			if (plan == null) return null;
 			Planner p = plan.planner;
 			Planner.Cell cell = p.cell(x, z);
-			if (cell.kind() != Planner.STREET) return null;
-			int climb = p.climb(x, z), joins = 0;
-			for (int s = 0; s < 4; s++) if (p.climb(x + Planner.DX[s], z + Planner.DZ[s]) == (s + 2 & 3)) joins |= 1 << s;
-			if (climb < 0 && joins == 0) return null;
+			if (cell.kind() == Planner.WILD || cell.kind() == Planner.FIELD) return null;
+			boolean street = cell.kind() == Planner.STREET;
+			int climb = street ? p.climb(x, z) : -1, joins = 0, drops = p.drops(x, z), more = 0;
+			for (int s = 0; s < 4; s++) if (street && p.climb(x + Planner.DX[s], z + Planner.DZ[s]) == (s + 2 & 3)) joins |= 1 << s;
+			if (climb < 0 && joins == 0 && drops == 0) return null;
 			BuildingInfo built = BuildingInfo.getBuildingInfo(plan.at(x, z), plan.info);
 			int level = p.level(x, z);
 			// Not where Lost Cities has put a highway instead of the street
-			if (!built.isCity || built.hasBuilding || built.cityLevel != level || onHighway(built.highwayXLevel, level) || onHighway(built.highwayZLevel, level)) return null;
-			return new Street(climb, joins, Planner.GROUND + Planner.STEP * level, cell.style() == Planner.RURAL || cell.style() == Planner.EDGE, cell.region());
+			if (!built.isCity || street && built.hasBuilding || built.cityLevel != level || onHighway(built.highwayXLevel, level) || onHighway(built.highwayZLevel, level)) return null;
+			for (int s = 0; s < 4; s++) {
+				int nx = x + Planner.DX[s], nz = z + Planner.DZ[s];
+				if (p.level(nx, nz) == level) more |= p.drops(nx, nz) << 4 * s;
+			}
+			return new Street(climb, joins, drops, more, Planner.GROUND + Planner.STEP * level, cell.style() == Planner.RURAL || cell.style() == Planner.EDGE, cell.region());
 		}
 	}
 
@@ -273,15 +279,24 @@ public final class RealCities {
 		/**
 		 * For testing (java -Drealcities.dump=X,Z;X,Z with chunk positions): writes what the planner knows of the land around
 		 * these places to dump_X_Z.csv, so that plans can be drawn and measured without the game (test/Terrain.java).
+		 * Up to 16 chunks from each place the plan itself is included. A third number sets how far to look (72 chunks if left out).
 		 */
 		void dump(String places) {
 			for (String place : places.split(";")) {
-				int cx = Integer.parseInt(place.split(",")[0]), cz = Integer.parseInt(place.split(",")[1]), size = 72;
-				StringBuilder out = new StringBuilder("x,z,ground,city,centre,region,reserved\n");
+				String[] at = place.split(",");
+				int cx = Integer.parseInt(at[0]), cz = Integer.parseInt(at[1]), size = at.length > 2 ? Integer.parseInt(at[2]) : 72;
+				StringBuilder out = new StringBuilder("x,z,ground,city,centre,region,reserved,kind,level,climb,style,face,size\n");
 				for (int z = cz - size; z < cz + size; z++) {
 					for (int x = cx - size; x < cx + size; x++) {
 						out.append(x).append(',').append(z).append(',').append(ground(x, z)).append(',').append(city(x, z) ? 1 : 0).append(',')
-							.append(centre(x, z)).append(',').append(region(x, z)).append(',').append(reserved(x, z) ? 1 : 0).append('\n');
+							.append(centre(x, z)).append(',').append(region(x, z)).append(',').append(reserved(x, z) ? 1 : 0);
+						if (Math.max(Math.abs(x - cx), Math.abs(z - cz)) <= 16) {
+							Planner.Cell c = planner.cell(x, z);
+							out.append(',').append(c.kind()).append(',').append(planner.level(x, z)).append(',').append(c.kind() == Planner.STREET ? planner.climb(x, z) : -1)
+								.append(',').append(c.style()).append(',').append(c.face()).append(',').append(c.w() * c.d()).append('\n');
+						} else {
+							out.append(",0,0,-1,0,-1,1\n");
+						}
 					}
 				}
 				try {
