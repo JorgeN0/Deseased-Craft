@@ -1,8 +1,9 @@
 package realcities;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -103,6 +104,8 @@ public final class Planner {
 	private final World world;
 	private final Map<Long, Float> lands = remember(100000);
 	private final Map<Long, Boolean> fit = remember(100000);
+	private final Map<Long, Boolean> streets = remember(32768);
+	private final Map<Long, Grade> grades = remember(16384);
 	private final Map<Long, Area> areas = new LinkedHashMap<>(64, 0.75f, true) {
 		@Override
 		protected boolean removeEldestEntry(Map.Entry<Long, Area> e) {
@@ -241,7 +244,7 @@ public final class Planner {
 	}
 
 	private boolean street(int x, int z) {
-		return planned(x, z).kind == STREET;
+		return streets.computeIfAbsent(key(x, z), k -> planned(x, z).kind == STREET);
 	}
 
 	private boolean crossing(int x, int z) {
@@ -253,12 +256,13 @@ public final class Planner {
 	 * must not be a crossing. So next to a crossing a street does not get higher than the crossing.
 	 */
 	private int streetLevel(int x, int z) {
-		int level = lowered(x, z);
+		int level = grade(x, z);
 		if (crossing(x, z)) return level;
-		// One slope at most in a chunk, so there is no dip that is only one chunk long
+		// A straight chunk can only climb one way. Fill a one-chunk dip to the height of
+		// both neighbours (each is exactly one level higher). This leaves both joins flat.
 		for (int s = 0; s < 2; s++) {
 			int o = s + 2;
-			if (street(x + DX[s], z + DZ[s]) && street(x + DX[o], z + DZ[o])) level = Math.max(level, Math.min(lowered(x + DX[s], z + DZ[s]), lowered(x + DX[o], z + DZ[o])));
+			if (street(x + DX[s], z + DZ[s]) && street(x + DX[o], z + DZ[o])) level = Math.max(level, Math.min(grade(x + DX[s], z + DZ[s]), grade(x + DX[o], z + DZ[o])));
 		}
 		return level;
 	}
@@ -282,17 +286,55 @@ public final class Planner {
 		return ends;
 	}
 
-	private int lowered(int x, int z) {
-		int level = natural(x, z);
-		boolean here = crossing(x, z);
-		for (int s = 0; s < 4; s++) {
-			int nx = x + DX[s], nz = z + DZ[s];
-			if (!crossing(nx, nz)) continue;
-			int n = natural(nx, nz);
-			if (!here) for (int q = 0; q < 4; q++) if (crossing(nx + DX[q], nz + DZ[q])) n = Math.min(n, natural(nx + DX[q], nz + DZ[q]));
-			level = Math.min(level, n);
+	/**
+	 * Two ways to fit a road to every approach. Cut the high ground down to what is
+	 * reachable from below, or fill the low ground up to what is needed to reach the
+	 * top. Both plans allow at most one level per straight chunk and none per crossing,
+	 * so their midpoint (rounded down everywhere) does too.
+	 */
+	private record Grade(int cut, int fill) {
+		int level() { return (cut + fill) / 2; }
+	}
+
+	private int grade(int x, int z) {
+		long start = key(x, z);
+		Grade known = grades.get(start);
+		if (known != null) return known.level();
+		int cut = natural(x, z), fill = cut;
+		record Approach(int x, int z, int towards, int away) { }
+		ArrayDeque<Approach> todo = new ArrayDeque<>();
+		HashSet<Long> seen = new HashSet<>();
+		todo.add(new Approach(x, z, 0, 0));
+		seen.add(start);
+		while (!todo.isEmpty()) {
+			Approach a = todo.removeFirst();
+			// A ramp occupies the lower chunk. Count that chunk on the way up in each direction.
+			int away = a.away + (crossing(a.x, a.z) ? 0 : 1);
+			for (int s = 0; s < 4; s++) {
+				int nx = a.x + DX[s], nz = a.z + DZ[s];
+				long k = key(nx, nz);
+				if (!seen.add(k) || !street(nx, nz)) continue;
+				boolean flat = crossing(nx, nz);
+				int towards = a.towards + (flat ? 0 : 1);
+				if (towards >= cut && TOP - away <= fill) continue;
+				Grade g = grades.get(k);
+				if (g == null) {
+					int h = natural(nx, nz);
+					g = new Grade(h, h);
+					// Visit the fewest ramps first. Reversing a route only changes which
+					// endpoint counts, so the same route is shortest in both directions.
+					Approach next = new Approach(nx, nz, towards, away);
+					if (flat) todo.addFirst(next);
+					else todo.addLast(next);
+				}
+				// A cached grade already includes every approach beyond that chunk.
+				cut = Math.min(cut, towards + g.cut);
+				fill = Math.max(fill, g.fill - away);
+			}
 		}
-		return level;
+		Grade result = new Grade(cut, fill);
+		grades.put(start, result);
+		return result.level();
 	}
 
 	/** Street level (0, 1, 2 ...) of this chunk */

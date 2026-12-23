@@ -20,7 +20,7 @@ KubeJS 6 scripts and config edits for the DeceasedCraft modpack (Minecraft 1.20.
 ## Getting changes into the game
 The user's CurseForge instance folder is a clone of this repo. After a change reaches `main`, run `git pull` there with the game closed. Server scripts load when the world is reopened; startup scripts and most configs need a full game restart.
 
-## Status (paused 2026-12-13)
+## Status (2026-12-23)
 Confirmed in-game: body figure, per-part damage, injuries clearing on respawn.
 
 Open:
@@ -31,4 +31,4 @@ Open:
 5. `nests.js` replaces spawner blocks with a fixed number of zombies per room (see notes). Logs `nests:` lines to `logs/kubejs/server.log`; not tested in-game.
 6. More biomes (Regions Unexplored, smaller biome size, city districts in `city_biomes.js`). The user has to add the mod jar first, and it needs a new world; not tested in-game.
 7. Realistic cities by region with farmland (`dev/realcities`, a small add-on mod; see notes). Runs on a test server with the pack; not tested in the user's game. Needs `mods/realcities.jar` (in this repo) and a new world. Open: no American shopping street found in the test city, and pack houses with curved roofs left in Nordic suburbs.
-8. Cities that follow the land (ramps, terraces, soft edges): unfinished, only on `claude/vibrant-hypatia-g2fdqg`. Generates without errors on a test server, but nobody has looked at it. See `notes/WHATS_LEFT.md`, which lists everything that is left.
+8. Cities that follow the land (ramps, terraces, soft edges) reached `main` in PR #1. The follow-up for adjacent crossings passes the offline tests. It still needs a new world for visual checks and generation timings. See `notes/WHATS_LEFT.md` for the seed and coordinates.

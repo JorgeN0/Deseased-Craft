@@ -1,10 +1,9 @@
 # What's left (2026-12-23)
 
-`main` has everything up to the regional cities and farmland. The branch `claude/vibrant-hypatia-g2fdqg` also has the
-unfinished work below. **Do not merge it into `main` yet**: it generates land without errors on the test server, but nobody has
-looked at the result, and the last full run of `dev/run_tests.sh` was stopped before it finished.
+PR #1 merged the terrain changes into `main` at `8184705`. The full offline suite passed on that commit.
+The crossing fix below is a follow-up. It is **not tested in-game**.
 
-## 1. Cities that follow the land (unfinished, on the branch)
+## 1. Cities that follow the land
 
 Why: every neighbourhood (up to 256 blocks wide) had one street height, and up to 15 blocks of ground were cut or filled.
 
@@ -15,27 +14,52 @@ Written and compiled:
 - `mixin/`: hooks into Lost Cities (streets go on over a ramp, its own stairs and its terrain correction are off).
 - Settings that belong to it: `groundLevel` 65 and the `cityLevelNHeight` values in the city profile, and
   `heightSampleSize` 1 (was 6) in `config/lostcities/common.toml`. With 6, Lost Cities measured the ground once per 96 blocks.
-- `mods/realcities.jar` on the branch is built from this. Jar and settings only work together.
+- Keep `mods/realcities.jar` and the settings together.
 
-Measured offline on the real ground heights of five test cities (`dev/realcities/test/Terrain.java`):
+These measurements used the ground heights of five test cities before the crossing fix (`dev/realcities/test/Terrain.java`).
 
-| | before | now |
+| | before PR #1 | PR #1 |
 |---|---|---|
 | ground moved, average | 7.5 to 9.3 blocks | 1.9 to 2.1 blocks |
 | step from the city to wild land of 10 blocks or more | 80 to 90% of the edge | about 5% |
 | possible city land that is used | 45 to 73% | 39 to 60% |
 
-So cities get smaller in hilly land. Known gap: in the offline hills test 1 of about 4,300 height changes has no ramp (two crossings too close together).
+### Crossing fix
 
-Still to do:
-1. Run `bash dev/run_tests.sh` to the end.
-   The five test cities were generated on the test server on 2026-12-23 (208 blocks around each, 42 to 57 seconds per city) with
-   no errors from the add-on or Lost Cities. That world is gone with the cloud machine. Seed 20261223, block positions: american -2368 7616, middle_east 6560 -6400, nordic 1376 -3232, east_asia -5632 4928,
-   mediterranean 2528 -2272.
-2. Look at it: ramps, front doors beside ramps, the edge of a street above a ramp, banks beside the city, terraced fields and
-   their fences, highways and subway stations at the new heights.
-3. Compare how long generating land takes with `heightSampleSize` 1 and 6.
-4. Before and after pictures, then decide about merging. It needs a new world.
+The old hills test allowed a missing ramp. On its synthetic seed 12, the road jumped from Y 71 to 77 between
+chunks (-7, -32) and (-6, -32). Both crossings now stay at Y 71. The eastbound ramp starts in (-5, -32).
+The planner counts how many straight chunks can carry a ramp in either direction and balances cutting and filling.
+
+![Planned street heights before and after the fix on the offline hills test](ramp-profile.svg)
+
+The tests now require every uphill connection to have a ramp. They also check shuffled chunk order and compare
+single-lot entrance levels with the pavement beside a ramp. They cannot check the blocks Minecraft places there.
+
+| Offline terrain | Seeds | Ramps | Missing or misplaced | Lots facing ramps | Largest street cut or fill |
+|---|---:|---:|---:|---:|---:|
+| Original hills | 12 | 4,263 | 0 | 2,821 | 5 blocks |
+| Steeper hills across five regions | 25 | 34,986 | 0 | 23,032 | 11 blocks |
+
+For changes confined to the internals of `Planner.java`, `bash dev/realcities/build.sh --planner-only mods/realcities.jar`
+recompiles the planner and reuses the Forge classes in the tracked jar. Use the full build in `notes/NOTES.md`
+if its API, constants used elsewhere, or other classes change.
+
+### Next in-game checks
+
+The previous test server generated 208 blocks around each city in 42 to 57 seconds with no errors from the add-on
+or Lost Cities. That world is gone. Use a fresh world with seed **20261223** for each run.
+
+| Region | Block X | Block Z |
+|---|---:|---:|
+| American | -2368 | 7616 |
+| Middle Eastern | 6560 | -6400 |
+| Nordic | 1376 | -3232 |
+| East Asian | -5632 | 4928 |
+| Mediterranean | 2528 | -2272 |
+
+1. Walk up and down ramps and through front doors beside them. Check the upper curb, banks, field terraces and fences, highways and subway stations.
+2. Take matching screenshots on `8184705` and the new build, using the same seed, settings and camera positions.
+3. Compare generation times on the new build with `heightSampleSize` set to 1 and 6. Restart between runs, generate the same area in fresh worlds and restore 1 afterwards.
 
 Other structures: 28 of the 41 surface structures already blend into the ground. The 13 of the Spore mod do not, but most have
 deep foundations, so they were left alone. No mod was found that does this for Lost Cities; Structurify and "Structure
