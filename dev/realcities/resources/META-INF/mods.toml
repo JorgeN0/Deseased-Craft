@@ -1,0 +1,17 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All rights reserved"
+
+[[mods]]
+modId="realcities"
+version="1.0.0"
+displayName="Real Cities"
+displayTest="IGNORE_ALL_VERSION"
+description='''Gives Lost Cities a street plan like that of real cities. Made for one modpack, see dev/realcities.'''
+
+[[dependencies.realcities]]
+modId="lostcities"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"

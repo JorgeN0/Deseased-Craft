@@ -4,7 +4,7 @@
 		"cityAvoidVoid": true,
 		"cityMaxRadius": 12,
 		"cityStyleThreshold": -1.0,
-		"cityChance": 1.0,
+		"cityChance": -1.0,
 		"cityThreshold": 0.2,
 		"cityLevel0Height": 75,
 		"cityLevel1Height": 83,
@@ -15,12 +15,12 @@
 		"cityLevel6Height": 123,
 		"cityLevel7Height": 131,
 		"cityStyleAlternative": "",
-		"cityPerlinInnerScale": 0.1,
-		"cityPerlinOffset": 0.1,
+		"cityPerlinInnerScale": 0.12,
+		"cityPerlinOffset": -0.1,
     	"cityMinHeight": 60,
     	"cityMaxHeight": 115,
 		"oceanCorrectionBorder":4,
-		"cityPerlinScale": 3.0
+		"cityPerlinScale": 16.0
 	},
 	"client": {
 		"horizon": -1.0,
@@ -102,7 +102,7 @@
 		"spawnSphere": "",
 		"forceSpawnInBuilding": false,
 		"terrainFixUpperMinOffset": 0,
-		"highwayDistanceMask": 7,
+		"highwayDistanceMask": 31,
 		"terrainFixUpperMaxOffset": 1,
 		"generateLoot": true,
 		"terrainFixLowerMaxOffset": 0,

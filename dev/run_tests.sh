@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every offline test of the injury_fusion scripts. Needs only Node; the game is not involved.
+# Runs every offline test. Needs Node, and a JDK (17 or newer) for the city plan; the game is not involved.
 cd "$(dirname "$0")/.." || exit 1
 F=kubejs/server_scripts/injury_fusion; U=kubejs/startup_scripts; fail=0
 run() { local name="$1"; shift; local out; if out=$(node "$@" 2>&1) && ! grep -qE "FAIL|Error:" <<<"$out"; then echo "ok    $name  ($(tail -n 1 <<<"$out" | cut -c1-110))"; else echo "FAIL  $name"; sed 's/^/      /' <<<"$out" | tail -n 25; fail=1; fi; }
@@ -14,5 +14,10 @@ run shotsfired   dev/sim/sim_shotsfired.js "$U/injury_fusion_shotsfired_fix.js"
 run nests        dev/sim/sim_nests.js "$F/nests.js"
 run city-palette dev/sim/test_city_palette.js kubejs/data/deceasedcraft/lostcities/palettes/common.json
 run city-biomes  dev/sim/test_city_biomes.js "$F/city_biomes.js" config/regions_unexplored/ru-common.toml config/biomespawnpoint/spawnbiomes.txt config/biomesize.json
+run city-styles  dev/sim/test_city_styles.js kubejs/data/injury_fusion/lostcities/citystyles config/lostcities/profiles/deceasedcraft_onlycities.json dev/realcities
+if command -v javac >/dev/null; then
+  J=$(mktemp -d); trap 'rm -rf "$J"' EXIT
+  if out=$(javac -proc:none -d "$J" dev/realcities/src/realcities/Planner.java dev/realcities/test/PlannerTest.java 2>&1 && java -cp "$J" PlannerTest 2>&1); then echo "ok    city-plan"; else echo "FAIL  city-plan"; sed 's/^/      /' <<<"$out" | tail -n 25; fail=1; fi
+else echo "skip  city-plan (no JDK)"; fi
 for f in base bullets limbs medical; do run "mc-helper $f" dev/tools/test_mc.js "$F/$f.js"; done
 exit $fail
