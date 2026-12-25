@@ -120,6 +120,11 @@
 		throw new TypeError('injury_fusion: no method ' + n + '() on ' + cls + why);
 	}
 	// @@MC_HELPER end
+	// Internal names this file needs on top of the shared list (copied from bullets.js / nests.js)
+	MC_SRG.getX = ['m_20185_', 'm_123341_'];
+	MC_SRG.getZ = ['m_20189_', 'm_123343_'];
+	MC_SRG.getBbHeight = ['m_20206_'];
+	MC_SRG.getMainHandItem = ['m_21205_'];
 
 	let ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation');
 	let ForgeRegistries = Java.loadClass('net.minecraftforge.registries.ForgeRegistries');

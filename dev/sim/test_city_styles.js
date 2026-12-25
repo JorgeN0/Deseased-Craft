@@ -29,6 +29,10 @@ for (const region of regions) for (const zone of [...zones, ...(region === 'midd
   check(lost.length === 0, file + ': missing ' + lost);
   const unknown = s.buildings.map(b => b.value.split(':')[1]).filter(b => !fronts[b]);
   check(unknown.length === 0, file + ': no front known for ' + unknown);
+  if (region === 'nordic' && (zone === 'suburb' || zone === 'edge')) {
+    const curved = s.buildings.filter(b => /building_residential[abcd]\//.test(b.value)).map(b => b.value);
+    check(curved.length === 0, file + ': curved-roof pack houses left in Nordic ' + zone + ': ' + curved.slice(0, 4));
+  }
 }
 check(fs.readdirSync(dir).filter(n => n.startsWith('zone_')).length === styles, 'no style files that nothing uses');
 

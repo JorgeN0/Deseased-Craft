@@ -116,6 +116,14 @@
 		throw new TypeError('injury_fusion: no method ' + n + '() on ' + cls + why);
 	}
 	// @@MC_HELPER end
+	// Internal names this file needs on top of the shared list (copied from base.js / bullets.js / nests.js)
+	MC_SRG.isAlive = ['m_6084_', 'm_107276_'];
+	MC_SRG.isRemoved = ['m_213877_'];
+	MC_SRG.getItemBySlot = ['m_6844_'];
+	MC_SRG.getX = ['m_20185_', 'm_123341_'];
+	MC_SRG.getY = ['m_20186_', 'm_123342_'];
+	MC_SRG.getZ = ['m_20189_', 'm_123343_'];
+	MC_SRG.getTarget = ['m_5448_', 'm_77406_', 'm_26420_', 'm_134589_', 'm_179603_', 'm_59443_', 'm_147799_'];
 
 	let AABB = Java.loadClass('net.minecraft.world.phys.AABB');
 	let MobClass = Java.loadClass('net.minecraft.world.entity.Mob');

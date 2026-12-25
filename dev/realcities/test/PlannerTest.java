@@ -44,6 +44,7 @@ public class PlannerTest {
 
 	static void region(int region) {
 		int broken = 0, reserved = 0, outside = 0, differs = 0, wrongSide = 0, mainGap = 0, levels = 0, steep = 0, torn = 0, trapped = 0, lanes = 0, field = 0;
+		int shops = 0, shopNext = 0;
 		int[] kinds = new int[5];
 		int[][] byRing = new int[5][6];
 		String name = Planner.REGIONS[region].id();
@@ -102,6 +103,12 @@ public class PlannerTest {
 				} else if (c.w() * c.d() == 1 && c.building().startsWith("s")) {
 					int side = c.building().charAt(c.building().length() - 1) - '0';
 					if (p.cell(x + NEXT[side][0], z + NEXT[side][1]).kind() != Planner.STREET) wrongSide++;
+					if (c.style() == Planner.SHOPS) {
+						shops++;
+						int ax = side == Planner.N || side == Planner.S ? 1 : 0, az = 1 - ax;
+						Planner.Cell a = p.cell(x - ax, z - az), b = p.cell(x + ax, z + az);
+						if ((a.kind() == Planner.BUILDING && a.style() == Planner.SHOPS) || (b.kind() == Planner.BUILDING && b.style() == Planner.SHOPS)) shopNext++;
+					}
 				}
 			}
 			// The main road at 0 runs through the whole city; between fields at the edge it may end
@@ -109,8 +116,8 @@ public class PlannerTest {
 		}
 		int city = kinds[1] + kinds[2] + kinds[3], built = 0, core = 0;
 		for (int s = 0; s < 6; s++) built += byRing[4][s];
-		System.out.printf("%s: road %d%%, building %d%%, open %d%%, %d fields, %d lanes; by ring from the farmland inward (edge, suburb, inner, core, shops, rural): %s%n",
-			name, 100 * kinds[1] / city, 100 * kinds[2] / city, 100 * kinds[3] / city, field, lanes, Arrays.deepToString(byRing));
+		System.out.printf("%s: road %d%%, building %d%%, open %d%%, %d fields, %d lanes, %d%% of %d shops clustered; by ring from the farmland inward (edge, suburb, inner, core, shops, rural): %s%n",
+			name, 100 * kinds[1] / city, 100 * kinds[2] / city, 100 * kinds[3] / city, field, lanes, shops > 0 ? 100 * shopNext / shops : 0, shops, Arrays.deepToString(byRing));
 		check(differs == 0, name + ": the plan depends on the order in which chunks are asked for");
 		check(broken == 0, name + ": large buildings are incomplete");
 		check(wrongSide == 0, name + ": " + wrongSide + " small buildings do not face a street");
@@ -125,6 +132,8 @@ public class PlannerTest {
 		check(field > 0 && byRing[0][Planner.RURAL] > 0, name + ": farmland has no fields or farms");
 		check(100 * kinds[1] / city >= 20 && 100 * kinds[1] / city <= 55, name + ": roads take " + 100 * kinds[1] / city + "% of the city");
 		check(byRing[1][Planner.CORE] == 0 && byRing[4][Planner.CORE] > built / 3 && byRing[4][Planner.EDGE] + byRing[4][Planner.RURAL] == 0, name + ": downtown is not in the middle");
+		int minCluster = region == Planner.NORDIC ? 60 : 70; // Nordic blocks are sparser (lower built/more multi-buildings)
+		check(shops > 0 && 100 * shopNext / shops >= minCluster, name + ": shops are not clustered into shopping streets (" + (shops > 0 ? 100 * shopNext / shops : 0) + "%)");
 	}
 
 	/** On hills the streets follow the ground, and wherever a street changes its level there is a slope */
