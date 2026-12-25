@@ -19,11 +19,12 @@ public class Probe {
     private Zombie zombie;
     private final Scenarios tests = new Scenarios();
     private final Shooting shooting = new Shooting();
+    private final GunPool pool = new GunPool();
     private final SpawnStress stress = new SpawnStress();
     private int tick;
     public static int scriptTicks;
     private int lastScriptTick;
-    private boolean stressing;
+    private int stage; // 0 shooting, 1 gun pool, 2 stress
     private boolean finished;
 
     public Probe() {
@@ -83,7 +84,13 @@ public class Probe {
             check("spawn zombie", world.m_7967_(zombie));
         }
         // Embedded connections have no listener in the server's socket loop.
-        if (player != null) player.f_8906_.m_9933_();
+        if (player != null) {
+            player.f_8906_.m_9933_();
+            // Nobody answers the server's keep-alive: without this the player is kicked after 30 seconds.
+            var pending = player.f_8906_.getClass().getDeclaredField("f_9748_");
+            pending.setAccessible(true);
+            pending.setBoolean(player.f_8906_, false);
+        }
         if (t < 75) return false;
         if (t > 75) {
             if (t < 220) player = tests.step(server, player, zombie, t);
@@ -92,11 +99,16 @@ public class Probe {
                 shooting.start(world);
             }
             if (t <= 220) return false;
-            if (!stressing) {
-                if (!shooting.done(t)) return false;
+            if (stage == 0) {
+                if (shooting.done(t)) { pool.start(server, world, t); stage = 1; }
+                return false;
+            }
+            if (stage == 1) {
+                if (!pool.done(t)) return false;
+                if (pool.again(server, world, t)) return false;
                 lastScriptTick = scriptTicks;
                 stress.start(world);
-                stressing = true;
+                stage = 2;
                 return false;
             }
             boolean ran = scriptTicks > lastScriptTick;

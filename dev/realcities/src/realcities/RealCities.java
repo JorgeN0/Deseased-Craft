@@ -198,7 +198,7 @@ public final class RealCities {
 				if (p.level(nx, nz) == level && p.cell(nx, nz).kind() != Planner.FIELD) more |= p.drops(nx, nz) << 4 * s;
 				if ((drops & 1 << s) != 0) depth = Math.max(depth, level - p.level(nx, nz));
 			}
-			return new Street(climb, joins, drops, more, depth, cell.kind(), Planner.GROUND + Planner.STEP * level, cell.style() == Planner.RURAL || cell.style() == Planner.EDGE, cell.region());
+			return new Street(climb, joins, drops, more, depth, cell.kind(), Planner.GROUND + Planner.STEP * level, cell.style() == Planner.RURAL, cell.region()); // the edge of a city has city streets
 		}
 	}
 

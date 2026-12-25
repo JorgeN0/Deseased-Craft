@@ -39,6 +39,20 @@ check noise and the Shots Fired workaround. This isolates the script behavior
 from aiming and spread. It does not establish that a mob can fire on its own
 or that a client renders HUD or gore correctly.
 
+## Every gun, and mobs at a distance
+
+GunPool.java gives each gun in `kubejs/data/apocalypsenow/mob_tacz/{soldiers,looter_1}.json`
+to the mob that can roll it, and adds one plain zombie. Each mob stands in a
+closed room and waits three seconds before its target appears. It then has
+17 seconds to hit it.
+
+The rooms are stacked, so the upper mobs are further from the player and get
+only every 2nd, 3rd or 4th tick from Immersive Optimization, as mobs outside
+the player's view do in single player. The second round shifts that mod's tick
+counter by one. Without MobMixin (in `mods/realcities.jar`), the mobs on every
+2nd and 4th tick fail in one of the two rounds. Each `Mob pool,` line in
+console.log shows the state of one mob.
+
 ## Soldier and looter diagnosis
 
 In Apocalypse Now 3.0.4NS, the constructors of SoldiersEntity,
@@ -63,3 +77,12 @@ this fix. Run `node dev/sim/sim_spawn_guns.js` for the listener checks.
 The Forge probe uses COMMAND finalization, samples the unchanged pools and
 checks the death event for both the soldier and a TaCZ projectile. It gives
 the soldier a stationary one-health cow target at eleven blocks.
+
+## City ramps
+
+`bash dev/servertest/city.sh CHUNKX CHUNKZ [realcities jar]` generates the 17x17
+chunks around a chunk position (seed 20261223) on the same server setup, without
+the probe, then measures every street ramp with city.py. It prints the ramps
+where at least 6 of the 8 middle lanes have a full-block step or a soil surface,
+and a summary for city streets and country roads. This is a measurement, not a
+pass/fail. Needs `testserver/srv`.

@@ -4,6 +4,7 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Cow;
@@ -17,6 +18,7 @@ import static dcprobe.Probe.check;
 final class Shooting {
     private Mob soldier;
     private Mob target;
+    private LivingEntity other;
     private boolean bulletKill;
 
     // The pools deliberately have a chance to keep the melee weapon.
@@ -30,7 +32,7 @@ final class Shooting {
             mob.m_6034_(-460.5, 200, -951.5);
             var difficulty = world.m_6436_(mob.m_20183_());
             ForgeEventFactory.onFinalizeSpawn(mob, world, difficulty, MobSpawnType.COMMAND, null, null);
-            System.out.println(type + " roll " + i + ": " + mob.m_21205_());
+            System.out.println(type + " roll " + i + ": " + mob.m_21205_() + " " + mob.m_21205_().m_41783_());
             if (IGun.mainHandHoldGun(mob)) selected = mob;
             else if (type.equals("looter_1")) {
                 var item = ForgeRegistries.ITEMS.getKey(mob.m_21205_().m_41720_());
@@ -69,13 +71,18 @@ final class Shooting {
         bulletKill = source.m_7639_() == soldier && source.m_7640_() instanceof EntityKineticBullet;
     }
 
-    boolean done(int t) {
+    boolean done(int t) throws Exception {
         if (target != null && target.m_6084_() && t < 530) {
-            if (soldier.m_5448_() != target) soldier.m_6710_(target);
-            if (t % 40 == 0) System.out.println("Soldier " + soldier + " target=" + soldier.m_5448_() + " health=" + target.m_21223_());
+            if (soldier.m_5448_() != target) {
+                if (other != soldier.m_5448_()) System.out.println("Soldier turned to " + soldier.m_5448_());
+                other = soldier.m_5448_();
+                soldier.m_6710_(target);
+            }
+            if (t % 40 == 0) System.out.println("Soldier" + GunPool.describe(soldier, target));
             return false;
         }
-        check("soldier killed target with TaCZ bullet", bulletKill && !target.m_6084_());
+        boolean ok = bulletKill && !target.m_6084_();
+        check("soldier killed target with TaCZ bullet" + (ok ? "" : GunPool.describe(soldier, target) + ", last turned to " + other), ok);
         return true;
     }
 }

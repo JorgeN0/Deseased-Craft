@@ -3,6 +3,6 @@
 	"minVersion": "0.8",
 	"package": "realcities.mixin",
 	"compatibilityLevel": "JAVA_17",
-	"mixins": ["BuildingInfoMixin", "TerrainMixin"],
+	"mixins": ["BuildingInfoMixin", "TerrainMixin", "MobMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

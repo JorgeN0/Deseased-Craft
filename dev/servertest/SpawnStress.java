@@ -18,8 +18,9 @@ final class SpawnStress {
         restored = new AtomicInteger(), errors = new AtomicInteger(), wrong = new AtomicInteger();
     private final ThreadLocal<Mob> current = new ThreadLocal<>();
     private final CountDownLatch done = new CountDownLatch(6);
-    private long start;
+    private volatile long start;
     private int scriptTicks;
+    private volatile boolean overlapped;
 
     SpawnStress() {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, FinalizeSpawn.class, e -> {
@@ -35,19 +36,28 @@ final class SpawnStress {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, false, FinalizeSpawn.class, e -> {
             if (current.get() == e.getEntity() && !e.getEntity().m_21205_().m_41619_()) wrong.incrementAndGet();
         });
+        String[] types = {
+            "apocalypsenow:soldiers",
+            "apocalypsenow:soldiers_02",
+            "apocalypsenow:looter_1",
+            "apocalypsenow:looter_2",
+            "apocalypsenow:looter_3",
+            "apocalypsenow:looter_4",
+            "apocalypsenow:looter_5"
+        };
         var gate = new CountDownLatch(1);
         for (int n = 0; n < 6; n++) {
             // Mobs TACZ prevents replacing a selected gun until world join.
-            // Construct each soldier once on the server thread.
-            Mob[] soldiers = new Mob[200];
-            for (int i = 0; i < soldiers.length; i++) soldiers[i] = mob(world, "apocalypsenow:soldiers");
+            // Construct each armed mob once on the server thread.
+            Mob[] armed = new Mob[200];
+            for (int i = 0; i < armed.length; i++) armed[i] = mob(world, types[(n + i) % types.length]);
             var cow = mob(world, "minecraft:cow");
             var difficulty = world.m_6436_(cow.m_20183_());
             new Thread(() -> {
                 try {
                     gate.await();
-                    for (int i = 0; i < 4000; i++) {
-                        Mob mob = i % 20 == 0 ? soldiers[i / 20] : cow;
+                    for (int i = 0; i < 4000 || !overlapped && System.nanoTime() - start < 10000000000L; i++) { // until scripts ran at the same time
+                        Mob mob = i < 4000 && i % 20 == 0 ? armed[i / 20] : cow;
                         var original = mob.m_21205_();
                         current.set(mob);
                         try {
@@ -77,12 +87,12 @@ final class SpawnStress {
 
     boolean finished(boolean scriptRan) {
         // Mobs also spawn on the world generation threads, where Rhino scripts were known to break
-        if (scriptRan && done.getCount() > 0) scriptTicks++;
+        if (scriptRan && done.getCount() > 0) { scriptTicks++; overlapped = true; }
         long ms = (System.nanoTime() - start) / 1000000;
         if (done.getCount() != 0 && ms < 15000) return false;
         Probe.check("spawn stress " + posts + " posts, guns=" + guns + " restored=" + restored
             + " errors=" + errors + " wrong=" + wrong + " overlapping script ticks=" + scriptTicks + " ms=" + ms,
-            done.getCount() == 0 && posts.get() == 24000 && errors.get() == 0 && wrong.get() == 0
+            done.getCount() == 0 && posts.get() >= 24000 && errors.get() == 0 && wrong.get() == 0
             && scriptTicks > 0 && guns.get() > 0 && restored.get() > 0);
         System.out.println("Other FinalizeSpawn events " + natural);
         return true;

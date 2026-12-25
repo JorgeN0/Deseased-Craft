@@ -25,7 +25,7 @@ final class Scenarios {
     private Mob survivor;
     private boolean hidden;
 
-    private static int command(MinecraftServer server, String text) {
+    static int command(MinecraftServer server, String text) {
         return server.m_129892_().m_230957_(server.m_129893_(), text);
     }
 
@@ -144,8 +144,35 @@ final class Scenarios {
         }
         if (t == 185 && !p.m_6084_()) {
             p = s.m_6846_().m_11236_(p, false);
+            p.f_8906_.f_9743_ = p; // the game's packet handler does this; without it a teleport moves the dead player
             check("restoreLimbsOnDeath", !missing(p) && p.m_6084_() && s.m_6846_().m_11314_().contains(p));
             check("respawn clears injuries", !data(p).m_128441_("if_gutted") && !data(p).m_128441_("if_bullet_hit_at"));
+        }
+        if (t == 190) {
+            var armMob = (Mob)ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation("apocalypsenow:survivor_1")).m_20615_(world);
+            armMob.m_7678_(-450.5, 200, -951.5, 0f, 0f);
+            armMob.m_21557_(true);
+            var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft:emerald"));
+            armMob.m_8061_(EquipmentSlot.MAINHAND, new ItemStack(item));
+            armMob.m_8061_(EquipmentSlot.OFFHAND, new ItemStack(item));
+            world.m_7967_(armMob);
+            var bullet = new EntityKineticBullet(EntityKineticBullet.TYPE, world);
+            bullet.m_6034_(armMob.m_20185_() - 0.4 * armMob.m_20205_(), armMob.m_20186_() + 1.0, armMob.m_20189_());
+            armMob.f_19802_ = 0;
+            armMob.m_6469_(armMob.m_269291_().m_269299_(bullet, p), armMob.m_21233_() * 0.4f);
+            check("crippled mob arm drops held item",
+                (armMob.m_21205_().m_41619_() || armMob.m_21206_().m_41619_())
+                && command(s, "execute if entity @e[type=item,nbt={Item:{id:\"minecraft:emerald\"}}]") > 0);
+            // Math.PI is missing in the pack's Rhino: without a number for it every melee hit counted as the torso
+            var headMob = (Mob)ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation("apocalypsenow:survivor_1")).m_20615_(world);
+            headMob.m_7678_(-448.5, 200, -951.5, 0f, 0f);
+            headMob.m_21557_(true);
+            world.m_7967_(headMob);
+            p.m_8999_(world, -448.5, 200, -953.5, 0f, 0f);
+            headMob.m_6469_(headMob.m_269291_().m_269075_(p), 1f);
+            boolean head = data(headMob).m_128459_("if_mb_head") > 0;
+            check("melee hits the part the player aims at" + (head ? "" : ": mob " + headMob.m_20182_() + " health " + headMob.m_21223_() + " " + data(headMob)
+                + ", player " + p.m_20182_() + " eyes " + p.m_20188_() + " " + p.m_20089_()), head);
         }
         if (t == 175) {
             check("nest removed spawner", world.m_8055_(new BlockPos(-440, 200, -952)).m_60795_());

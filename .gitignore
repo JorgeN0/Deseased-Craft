@@ -7,6 +7,7 @@
 /logs/
 /crash-reports/
 /kubejs-backup-*/
+/testserver/
 !/.gitignore
 !/.gitattributes
 !/README.md
