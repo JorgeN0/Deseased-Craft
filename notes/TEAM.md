@@ -93,14 +93,18 @@ FOR OTHERS: changes needed in files you do not own
 | Package | State (2026-12-25) |
 |---|---|
 | Test server files | Installed by Claude; not started yet |
-| Codex | One fix committed before this plan (`acea06f`, zombie rooms at chunk borders). C1 to C3 handed out |
+| Codex | One fix committed before this plan (`acea06f`, zombie rooms at chunk borders). C1 to C3 running |
 | Gemini G1 | Done and merged (`d917920`). Claude checked it: tests pass, the jar matches the source |
 | Gemini G2 | Mostly done and merged. Shops with another shop next door: American 40 to 73%, Middle Eastern 52 to 78%, Nordic 23 to 63% (offline plan). Still to do: longest row per city |
-| Gemini G3, G4 | Handed out |
+| Gemini G3, G4 | Running |
 
 ## Starting a team member from a script
 
-- Codex: `codex exec --approve-for-me -C <its folder> -m gpt-6.3-astra -c model_reasoning_effort=medium -o <report file> - < prompt.txt`.
-  With the prompt as an argument, add `< /dev/null`; otherwise it waits for input forever.
-- Gemini: `agy --print "<prompt>" --model gemini-helium-high --mode accept-edits`, started in its folder.
-- Only when its tab is idle and `git status` in its folder is clean, so that two sessions never edit the same files.
+Tried on 2026-12-25. Claude starts them; the permission limits below are kept on purpose, only the user may widen them.
+
+| | Command, started in its own folder | Limits, and how we work with them |
+|---|---|---|
+| Codex | `codex exec --approve-for-me -C <folder> -m gpt-6.3-astra -c model_reasoning_effort=medium -o report.md - < prompt.txt` | Its sandbox cannot write git data, because that lies in the main repo folder. It leaves its changes uncommitted; Claude reads the diff, tests it and commits it. With the prompt as an argument, add `< /dev/null` or it waits for input forever. |
+| Gemini | `agy --print "<prompt>" --model gemini-helium-high --mode accept-edits < /dev/null` | Cannot run any command: the first attempt ends the run without a result, also with `--sandbox`. Give it code and research jobs that need only file and web tools, and say so in the prompt. Claude builds and tests. In its own tab, where the user can approve commands, it can do everything. |
+
+Only start one when its tab is idle and `git status` in its folder is clean, so that two sessions never edit the same files.
