@@ -63,6 +63,7 @@
 		isAlive: ['m_6084_', 'm_107276_'],
 		isBlocking: ['m_21254_'],
 		isCreative: ['m_7500_', 'm_46408_', 'm_257552_', 'm_9295_'],
+		isDamageSourceBlocked: ['m_21275_'],
 		isDamageableItem: ['m_41763_'],
 		isPlayer: ['m_230897_'],
 		isShiftKeyDown: ['m_6144_', 'm_134360_'],
@@ -411,7 +412,7 @@
 		let yaw = 0;
 		try { yaw = Number(p.yBodyRot); } catch (e) { }
 		if (!isFinite(yaw)) yaw = Number(MC(p, 'getYRot'));
-		let rad = yaw * Math.PI / 180;
+		let rad = yaw * 3.141592653589793 /* no Math.PI in this Rhino */ / 180;
 		let lat = (hx - px) * -Math.cos(rad) + (hz - pz) * -Math.sin(rad); // > 0: the player's right
 		let side = lat > 0.03 ? 'right' : lat < -0.03 ? 'left' : (Math.random() < 0.5 ? 'right' : 'left'); // dead centre: either leg
 		if (rel < 0.42) return side + '_leg';
@@ -466,7 +467,7 @@
 		let bullet = gunshot(event.source);
 		if (bullet === false) return;
 		if (knockedOut(p)) return;
-		try { if (MC(p, 'isBlocking')) return; } catch (e) { }
+		try { if (MC(p, 'isDamageSourceBlocked', event.source)) return; } catch (e) { }
 		try { if (Number(p.invulnerableTime) > 10) return; } catch (e) { } // this hit won't land
 		let pd = p.persistentData;
 		let t = now(p);

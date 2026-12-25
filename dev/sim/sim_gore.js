@@ -12,7 +12,7 @@ Math.random = () => (rq.length ? rq.shift() : 0.99);
 
 // ---------- stand-ins ----------
 let gameTime = 1000;
-const levelObj = { getGameTime: () => gameTime };
+const levelObj = { getGameTime: () => gameTime, addFreshEntity(i) { drops.push(i.stack); return true; } };
 let commands = [];
 let players = {};
 const server = {
@@ -45,6 +45,7 @@ function gun(id) { const t = new Tag(); t.putLong('x', 0); t.m.GunId = id; retur
 let nextId = 1, drops = [];
 class Entity {
   isBlocking() { return !!this.blocking; }
+  isDamageSourceBlocked(src) { return !!this.blocking && !(src && src.fromBehind); }
   constructor(o) {
     Object.assign(this, { x: 0, y: 64, z: 0, yaw: 0, pitch: 0, h: 1.95, w: 0.6, maxHp: 20 }, o);
     this.id = nextId++; this.uuid = 'uuid-' + this.id;
@@ -57,7 +58,7 @@ class Entity {
   getMaxHealth() { return this.maxHp; } getId() { return this.id; } getStringUUID() { return this.uuid; } getServer() { return server; }
   addEffect(i) { this.effects[i.f.id] = i; } getEffect(f) { return this.effects[f.id] || null; }
   getMainHandItem() { return this.slots.main; } getItemBySlot(s) { return this.slots[s]; } setItemSlot(s, v) { this.slots[s] = v; }
-  spawnAtLocation(st) { drops.push(st); } getAttribute(a) { return this.attrs[a]; } isLeftHanded() { return false; }
+  spawnAtLocation() { throw new Error('The choice of Java method is ambiguous'); } getAttribute(a) { return this.attrs[a]; } isLeftHanded() { return false; }
   distanceToSqr(o) { const dx = this.x - o.x, dy = this.y - o.y, dz = this.z - o.z; return dx * dx + dy * dy + dz * dz; }
   isPlayer() { return false; }
 }
@@ -83,7 +84,7 @@ function pellet(victim, up, x) {
     getMotionX: () => 0, getMotionY: () => 0, getMotionZ: () => -1
   };
 }
-function source(direct, attacker, msg) { return { getDirectEntity: () => direct, getEntity: () => attacker, getMsgId: () => msg || 'tacz.bullet' }; }
+function source(direct, attacker, msg, extra) { return Object.assign({ getDirectEntity: () => direct, getEntity: () => attacker, getMsgId: () => msg || 'tacz.bullet' }, extra); }
 
 const EFFECTS = {};
 ['apocalypsenow:severebleeding', 'apocalypsenow:pain', 'apocalypsenow:painkillerseffect', 'attributeslib:bleeding',
@@ -100,6 +101,7 @@ const classes = {
   'net.minecraft.world.entity.ai.attributes.AttributeModifier': class { constructor(id, n, amount) { this.id = id; this.amount = amount; } },
   'net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation': { MULTIPLY_TOTAL: 'mt' },
   'net.minecraft.world.entity.EquipmentSlot': { MAINHAND: 'main', OFFHAND: 'off' },
+  'net.minecraft.world.entity.item.ItemEntity': class { constructor(world, x, y, z, stack) { this.stack = stack; } setDefaultPickUpDelay() { } },
   'net.minecraft.world.item.ItemStack': { EMPTY },
   'java.util.UUID': { fromString: s => s },
   'net.blay09.mods.hardcorerevival.api.HardcoreRevivalAPI': { isKnockedOut: p => !!p.ko },
@@ -218,6 +220,11 @@ for (let [state, value] of Object.entries({ ko: true, creative: true, spectator:
   check('blade gore skipped with ' + state, !v.persistentData.contains('if_gutted'));
   check('shotgun gore skipped with ' + state, !v.limbs.left_leg && !has(/severed_leg/));
 }
+reset(); gameTime += 10; shooter.z = 1; v = new Player({ name: 'BehindShield', blocking: true }); rq = [0.3, 0.1];
+hurt(v, source(looter, looter, 'mob', { fromBehind: true }), 7);
+hurt(v, source(pellet(v, 0.2, 0.15), shooter, null, { fromBehind: true }), 4);
+check('blade gore lands from behind shield', v.persistentData.contains('if_gutted'));
+check('shotgun gore lands from behind shield', v.limbs.left_leg === true && has(/severed_leg/));
 reset(); v = new Player({ name: 'V10' }); rq = [0.3, 0.2];
 hurt(v, source(looter, looter, 'mob'), 7);
 check('...but not every time (roll 0.2 > 14%)', !v.persistentData.contains('if_gutted'));
@@ -240,8 +247,12 @@ for (let [state, value] of Object.entries({ blocking: true, invulnerableTime: 11
   reset(); shooter.z = 1;
   let guarded = new Mob({ type: 'apocalypsenow:looter', [state]: value });
   hurt(guarded, source(pellet(guarded, 0.2, 0.15), shooter), 4);
-  check('mob keeps its leg with ' + state, !guarded.persistentData.getBoolean('if_mb_gone_left_leg'));
+  check('mob keeps its leg with ' + state, !guarded.persistentData.getBoolean('if_mb_gone_left_leg') && guarded.persistentData.getDouble('if_mb_left_leg') == 0);
 }
+reset(); gameTime += 10; shooter.z = 1;
+let mobBehind = new Mob({ type: 'apocalypsenow:looter', blocking: true });
+hurt(mobBehind, source(pellet(mobBehind, 0.2, 0.15), shooter, null, { fromBehind: true }), 4);
+check('mob loses its leg from behind shield', mobBehind.persistentData.getBoolean('if_mb_gone_left_leg'));
 reset(); gameTime += 10; shooter.z = 1; let m = new Mob({ type: 'apocalypsenow:looter' });
 hurt(m, source(pellet(m, 0.2, 0.15), shooter), 4);
 check('a looter loses its left leg', m.persistentData.getBoolean('if_mb_gone_left_leg') && has(/severed_leg/));

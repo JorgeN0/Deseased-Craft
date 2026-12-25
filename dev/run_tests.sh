@@ -15,6 +15,7 @@ run hunt         dev/sim/sim_hunt.js "$U/injury_fusion_zombie_targets.js" "$F/hu
 run shotsfired   dev/sim/sim_shotsfired.js "$U/injury_fusion_shotsfired_fix.js"
 run nests        dev/sim/sim_nests.js "$F/nests.js"
 run spawn-guns   dev/sim/sim_spawn_guns.js
+run engine       dev/sim/test_engine.js "$F" "$U"/injury_fusion*.js
 run city-palette dev/sim/test_city_palette.js kubejs/data/deceasedcraft/lostcities/palettes/common.json
 run city-biomes  dev/sim/test_city_biomes.js "$F/city_biomes.js" config/regions_unexplored/ru-common.toml config/biomespawnpoint/spawnbiomes.txt config/biomesize.json
 run plants       dev/sim/test_plants.js kubejs/data/injury_fusion

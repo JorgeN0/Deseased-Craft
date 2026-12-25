@@ -24,6 +24,7 @@ const classes = {
   'net.minecraft.world.entity.ai.attributes.AttributeModifier': function (id, name, amount, op) { Object.assign(this, { id, name, amount, op }); },
   'net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation': { MULTIPLY_TOTAL: 'mult_total' },
   'net.minecraft.world.entity.EquipmentSlot': { MAINHAND: 'mainhand', OFFHAND: 'offhand' },
+  'net.minecraft.world.entity.item.ItemEntity': class { constructor(world, x, y, z, stack) { Object.assign(this, { world, x, y, z, stack }); } setDefaultPickUpDelay() { this.delay = 10; } },
   'net.minecraft.world.item.ItemStack': { EMPTY: { isEmpty: () => true, copy() { return this; } } },
   'net.minecraft.world.effect.MobEffectInstance': function (e, d, a) { Object.assign(this, { e, d, a }); },
   'net.minecraft.world.effect.MobEffects': { MOVEMENT_SLOWDOWN: 'slowness', WEAKNESS: 'weakness' },
@@ -40,15 +41,16 @@ const EntityEvents = { hurt: on('hurt') }, ServerEvents = { tick: on('tick'), co
 const logs = []; const con = { info: m => logs.push('I ' + m), warn: m => logs.push('W ' + m), error: m => logs.push('E ' + m) };
 
 let gameT = 1000;
-const level = { getTime: () => gameT };
+const dropped = []; let refuse = false;
+const level = { getTime: () => gameT, addFreshEntity(i) { if (refuse) return false; dropped.push(i); return true; } };
 function entity(o) { const e = Object.assign({ x: 0, y: 64, z: 0, yaw: 0, pitch: 0, w: 0.6, h: 1.8, persistentData: new Tag(), fx: {} }, o);
-  Object.assign(e, { getX: () => e.x, getY: () => e.y, getZ: () => e.z, getEyeY: () => e.y + e.h * 0.9, getBbWidth: () => e.w, getBbHeight: () => e.h, getYaw: () => e.yaw, getPitch: () => e.pitch, level, stringUuid: e.name || 'uuid', getEffect: f => e.fx[f.id] || null, isPlayer: () => !!e.player });
+  Object.assign(e, { getX: () => e.x, getY: () => e.y, getZ: () => e.z, getEyeY: () => e.y + e.h * 0.9, getBbWidth: () => e.w, getBbHeight: () => e.h, getYaw: () => e.yaw, getPitch: () => e.pitch, level, stringUuid: e.name || 'uuid', getEffect: f => e.fx[f.id] || null, isPlayer: () => !!e.player, isDamageSourceBlocked: src => !!e.blocking && !(src && src.fromBehind) });
   return e; }
 function player(name, extra) { const p = entity(Object.assign({ name, player: true, painted: {}, told: [] }, extra || {}));
   p.paint = d => { for (const k in d) p.painted[k] = Object.assign(p.painted[k] || {}, d[k]); }; p.tell = t => p.told.push(String(t)); return p; }
-function mobOf(cls, type, extra) { const m = Object.assign(new cls(), entity(Object.assign({ type, maxHp: 20, attrs: { speed: {}, attack: {} }, hand: { mainhand: { id: 'tacz:glock_17', isEmpty: () => false, copy() { return this; } }, offhand: classes['net.minecraft.world.item.ItemStack'].EMPTY }, drops: [], effects: [] }, extra || {})));
+function mobOf(cls, type, extra) { const m = Object.assign(new cls(), entity(Object.assign({ type, maxHp: 20, attrs: { speed: {}, attack: {} }, hand: { mainhand: { id: 'tacz:glock_17', isEmpty: () => false, copy() { return this; } }, offhand: classes['net.minecraft.world.item.ItemStack'].EMPTY }, effects: [] }, extra || {})));
   m.getMaxHealth = () => m.maxHp; m.getAttribute = a => { const s = m.attrs[a]; if (!s) return null; return { removeModifier: id => delete s[String(id)], addPermanentModifier: mod => s[String(mod.id)] = mod.amount }; };
-  m.getItemBySlot = s => m.hand[s]; m.setItemSlot = (s, v) => m.hand[s] = v; m.spawnAtLocation = st => m.drops.push(st.id); m.addEffect = i => m.effects.push(i.e); m.isLeftHanded = () => false;
+  m.getItemBySlot = s => m.hand[s]; m.setItemSlot = (s, v) => m.hand[s] = v; m.spawnAtLocation = () => { throw new Error('The choice of Java method is ambiguous'); }; m.addEffect = i => m.effects.push(i.e); m.isLeftHanded = () => false;
   return m; }
 
 const hudSrc = fs.readFileSync(process.argv[2], 'utf8'), mobSrc = fs.readFileSync(process.argv[3], 'utf8');
@@ -57,7 +59,7 @@ run(hudSrc); run(mobSrc);
 
 const server = { players: [] };
 const tick = n => { for (let i = 0; i < n; i++) { gameT++; fire('tick', { server }); } };
-function source(msg, direct, attacker) { return { getType: () => msg, getImmediate: () => direct, getActual: () => attacker }; }
+function source(msg, direct, attacker, extra) { return Object.assign({ getType: () => msg, getImmediate: () => direct, getActual: () => attacker }, extra); }
 function shoot(target, fromX, fromZ, atY, side) { // bullet flying horizontally toward the target, hitting at height atY, offset sideways
   const dx = target.x - fromX, dz = target.z - fromZ, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
   const px = -uz * side, pz = ux * side; // perpendicular offset
@@ -148,7 +150,7 @@ hurt(looter, source('bullet', shoot(looter, 0, 0, 1.2, -0.28), steve), 8);
 const armHit = looter.persistentData.getDouble('if_mb_right_arm') > 0 ? 'right_arm' : (looter.persistentData.getDouble('if_mb_left_arm') > 0 ? 'left_arm' : 'none');
 ok(armHit != 'none', 'off-centre chest shot hits an arm: ' + armHit);
 ok(Object.values(looter.attrs.attack)[0] < 0, 'hurt arm weakens attacks');
-if (armHit == 'right_arm') ok(looter.drops[0] == 'tacz:glock_17' && looter.hand.mainhand.isEmpty(), 'badly hurt gun arm drops the gun');
+if (armHit == 'right_arm') ok(dropped.length == 1 && dropped[0].stack.id == 'tacz:glock_17' && dropped[0].delay == 10 && looter.hand.mainhand.isEmpty(), 'badly hurt gun arm drops the gun');
 hurt(looter, source('bullet', shoot(looter, 0, 0, 1.65, 0), steve), 2);
 ok(looter.effects.indexOf('slowness') >= 0, 'head hit stuns');
 const steve2 = player('steve2', { x: 0, z: 8.6, yaw: 0, pitch: 32 }); hurt(looter, source('player', steve2, steve2), 1);
@@ -163,6 +165,33 @@ hurt(steve, source('mob', zombie, zombie), 1);
 ok(!steve.persistentData.contains('if_mb_torso'), 'players get no mob body damage');
 const fireHit = mobOf(Monster, 'spore:inf_human'); hurt(fireHit, source('onFire', null, null), 4);
 ok(Object.keys(fireHit.persistentData.m).length == 0, 'fire damage has no body part');
+
+const blockedMob = mobOf(Monster, 'apocalypsenow:looter_1', { x: 0, z: 10, yaw: 180, blocking: true });
+hurt(blockedMob, source('bullet', shoot(blockedMob, 0, 0, 1.2, 0), steve), 5);
+ok(!blockedMob.persistentData.contains('if_mb_torso'), 'blocked hit adds no mob body damage');
+hurt(blockedMob, source('bullet', shoot(blockedMob, 0, 0, 1.2, 0), steve, { fromBehind: true }), 5);
+ok(blockedMob.persistentData.getDouble('if_mb_torso') == 5, 'hit from behind shield adds mob body damage');
+blockedMob.isDamageSourceBlocked = undefined;
+blockedMob.m_21275_ = src => !(src && src.fromBehind);
+hurt(blockedMob, source('bullet', shoot(blockedMob, 0, 0, 1.2, 0), steve), 5);
+ok(blockedMob.persistentData.getDouble('if_mb_torso') == 5, 'SRG isDamageSourceBlocked blocks front hit');
+const immuneMob = mobOf(Monster, 'apocalypsenow:looter_1', { x: 0, z: 10, yaw: 180, invulnerableTime: 11 });
+hurt(immuneMob, source('bullet', shoot(immuneMob, 0, 0, 1.2, 0), steve), 5);
+ok(!immuneMob.persistentData.contains('if_mb_torso'), 'immune hit adds no mob body damage');
+immuneMob.invulnerableTime = 10;
+hurt(immuneMob, source('bullet', shoot(immuneMob, 0, 0, 1.2, 0), steve), 5);
+ok(immuneMob.persistentData.getDouble('if_mb_torso') == 5, 'hit at invulnerableTime 10 adds mob body damage');
+const srgLooter = mobOf(Monster, 'apocalypsenow:looter_1', { x: 0, z: 10, yaw: 180 });
+srgLooter.setItemSlot = undefined;
+srgLooter.m_8061_ = (s, v) => { srgLooter.hand[s] = v; };
+dropped.length = 0;
+hurt(srgLooter, source('bullet', shoot(srgLooter, 0, 0, 1.2, -0.28), steve), 8);
+ok(dropped.length == 1 && dropped[0].stack.id == 'tacz:glock_17' && srgLooter.hand.mainhand.isEmpty(), 'crippled arm drops gun via SRG setItemSlot');
+const keeper = mobOf(Monster, 'apocalypsenow:looter_1', { x: 0, z: 10, yaw: 180 });
+refuse = true;
+hurt(keeper, source('bullet', shoot(keeper, 0, 0, 1.2, -0.28), steve), 8);
+refuse = false;
+ok(keeper.persistentData.getDouble('if_mb_right_arm') == 8 && !keeper.hand.mainhand.isEmpty(), 'the mob keeps the gun if the world refuses the item');
 
 let previous = ['if_hud_hit_part', 'if_hud_hit_at', 'if_hud_bleed_part'];
 steve.persistentData.putString('if_hud_bleed_part', 'left_arm');

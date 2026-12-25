@@ -218,6 +218,30 @@ check('edge nests keep their population when the home chunk unloads', (() => {
 w.loaded = () => true; w.seconds(20);
 check('edge nests wake again after reload', w.zombies() >= 2 && w.waiting() === 0);
 
+// Box crossing a boundary while middle stays in the spot's chunk checks the neighbour once.
+w = newWorld(); room(w, -16, 8);
+let spotData = new Tag();
+spotData.putString('minecraft:overworld|-1|0', '-16,64,8,1,minecraft:zombie');
+w.persistentData.put('if_nests', spotData);
+w.loaded = cx => cx >= -1;
+let origChunkSource = w.level.getChunkSource, origCreate = w.level.createEntity, origColl = w.level.noCollision;
+let chunkLookups = new Map(), inFindPlace = false, boxProbes = 0;
+w.level.getChunkSource = () => {
+  let cs = origChunkSource();
+  return { getChunkNow: (cx, cz) => { if (inFindPlace) { let k = cx + ',' + cz; chunkLookups.set(k, (chunkLookups.get(k) || 0) + 1); } return cs.getChunkNow(cx, cz); } };
+};
+w.level.createEntity = id => { inFindPlace = true; chunkLookups.clear(); return origCreate(id); };
+w.level.noCollision = (e, box) => { if (e.x - 0.5 < -16) boxProbes++; return origColl(e, box); };
+w.player(4.5, 64, 8.5);
+// Force x = -15.7 (in chunk -1, box reaches -16.2 in chunk -2), y = 64, z = 8.5 on every try.
+let savedRandom = Math.random, ri = 0;
+Math.random = () => (ri++ % 5 === 0 ? 0.45 : 0.5);
+w.ticks(16);
+Math.random = savedRandom;
+check('edge nest box crossing boundary skips unloaded neighbour without repeat lookups',
+  boxProbes === 0 && chunkLookups.get('-2,0') === 1 && !chunkLookups.has('-1,0') && w.zombies() === 0,
+  'probes=' + boxProbes + ' neg2=' + chunkLookups.get('-2,0') + ' neg1=' + chunkLookups.get('-1,0') + ' z=' + w.zombies());
+
 // ---- other mods and settings ----
 w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.refuse = true; w.seconds(20); total = w.waiting();
 check('a refused spawn costs nothing', w.zombies() === 0 && total >= 2); w.refuse = false; w.seconds(40);

@@ -120,6 +120,7 @@
 	MC_SRG.isAlive = ['m_6084_', 'm_107276_'];
 	MC_SRG.isRemoved = ['m_213877_'];
 	MC_SRG.getItemBySlot = ['m_6844_'];
+	MC_SRG.setItemSlot = ['m_8061_'];
 	MC_SRG.getX = ['m_20185_', 'm_123341_'];
 	MC_SRG.getY = ['m_20186_', 'm_123342_'];
 	MC_SRG.getZ = ['m_20189_', 'm_123343_'];

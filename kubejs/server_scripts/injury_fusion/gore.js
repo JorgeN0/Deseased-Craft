@@ -129,6 +129,7 @@
 	MC_SRG.getZ = ['m_20189_', 'm_123343_'];
 	MC_SRG.getBbHeight = ['m_20206_'];
 	MC_SRG.getMainHandItem = ['m_21205_'];
+	MC_SRG.isDamageSourceBlocked = ['m_21275_'];
 
 	let ResourceLocation = Java.loadClass('net.minecraft.resources.ResourceLocation');
 	let ForgeRegistries = Java.loadClass('net.minecraftforge.registries.ForgeRegistries');
@@ -424,7 +425,7 @@
 			let player = isPlayer(e);
 			// Forge LivingAttackEvent fires before blocking and hurt immunity are resolved.
 			if (player && (MC(e, 'isCreative') || MC(e, 'isSpectator') || knockedOut(e))) return;
-			if (MC(e, 'isBlocking') || Number(e.invulnerableTime) > 10) return;
+			if (MC(e, 'isDamageSourceBlocked', event.source) || Number(e.invulnerableTime) > 10) return;
 			let body = global.injuryFusionMobBody;
 			if (body == null) { warnOnce('setup', 'mob_body.js did not load'); return; }
 			let src = event.source, direct = null, attacker = null;

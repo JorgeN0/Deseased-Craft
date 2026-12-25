@@ -331,14 +331,25 @@
 	}
 	// Puts the mob somewhere near the spot: room to stand, floor under it, out of everyone's sight
 	function findPlace(level, mob, s, players) {
+		let scx = s.x >> 4, scz = s.z >> 4, ready = {}, source = null;
 		for (let i = 0; i < CFG.TRIES; i++) {
 			let x = s.x + 0.5 + (Math.random() - Math.random()) * CFG.SPREAD;
 			let y = s.y + Math.floor(Math.random() * 3) - 1;
 			let z = s.z + 0.5 + (Math.random() - Math.random()) * CFG.SPREAD;
-			// Spread can cross a chunk boundary. Check before collision or visibility queries.
-			let cx = Math.floor(x) >> 4, cz = Math.floor(z) >> 4;
-			if ((cx != (s.x >> 4) || cz != (s.z >> 4)) &&
-				MC(MC(level, 'getChunkSource'), 'getChunkNow', cx, cz) == null) continue;
+			// Spread and the mob's own box can cross a chunk boundary. Check before collision or visibility queries.
+			let x0 = Math.floor(x - 0.5) >> 4, x1 = Math.floor(x + 0.5) >> 4;
+			let z0 = Math.floor(z - 0.5) >> 4, z1 = Math.floor(z + 0.5) >> 4;
+			let ok = true;
+			for (let cx = x0; ok && cx <= x1; cx++) for (let cz = z0; ok && cz <= z1; cz++) {
+				if (cx == scx && cz == scz) continue;
+				let k = cx + ',' + cz;
+				if (ready[k] === undefined) {
+					if (source == null) source = MC(level, 'getChunkSource');
+					ready[k] = MC(source, 'getChunkNow', cx, cz) != null;
+				}
+				if (!ready[k]) ok = false;
+			}
+			if (!ok) continue;
 			let yaw = Math.random() * 360;
 			MC(mob, 'moveTo', x, y - 0.6, z, yaw, 0);
 			if (MC(level, 'noCollision', mob, MC(mob, 'getBoundingBox'))) continue; // nothing underfoot

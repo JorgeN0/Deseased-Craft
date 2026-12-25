@@ -53,6 +53,7 @@
 		isAlive: ['m_6084_', 'm_107276_'],
 		isBlocking: ['m_21254_'],
 		isCreative: ['m_7500_', 'm_46408_', 'm_257552_', 'm_9295_'],
+		isDamageSourceBlocked: ['m_21275_'],
 		isPlayer: ['m_230897_'],
 		isShiftKeyDown: ['m_6144_', 'm_134360_'],
 		isSpectator: ['m_5833_'],
@@ -780,7 +781,7 @@
 	EntityEvents.hurt(event => {
 		let p = event.entity;
 		if (!MC(p, 'isPlayer') || MC(p, 'isCreative') || MC(p, 'isSpectator') || knockedOut(p)) return;
-		if (MC(p, 'isBlocking') || Number(p.invulnerableTime) > 10) return;
+		if (MC(p, 'isDamageSourceBlocked', event.source) || Number(p.invulnerableTime) > 10) return;
 		let src = event.source;
 		let attacker = MC(src, 'getEntity');
 		let direct = MC(src, 'getDirectEntity');

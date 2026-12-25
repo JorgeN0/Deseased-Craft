@@ -377,7 +377,8 @@
 	});
 
 	// Remember where the player was last hurt (same rules as mob_body.js).
-	function rad(deg) { return Number(deg) * Math.PI / 180; }
+	let PI = 3.141592653589793; // this pack's Rhino has no Math.PI (undefined, so every angle became NaN)
+	function rad(deg) { return Number(deg) * PI / 180; }
 	function enterBox(e, o, d) {
 		let cx = Number(MC(e, 'getX')), cy = Number(MC(e, 'getY')), cz = Number(MC(e, 'getZ'));
 		let hw = Number(MC(e, 'getBbWidth')) / 2 + 0.1, h = Number(MC(e, 'getBbHeight')) + 0.1;

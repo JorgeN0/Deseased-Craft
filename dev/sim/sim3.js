@@ -30,7 +30,7 @@ function makePlayer(name) {
 	const p = {
 		_s: s, getServer: () => server, getGameProfile: () => ({ getName: () => name }), getId: () => s.id, getStringUUID: () => 'uuid-' + name,
 		persistentData: tag(), isPlayer: () => true, isAlive: () => s.health > 0, isSpectator: () => !!s.spectator, isCreative: () => !!s.creative,
-		isBlocking: () => !!s.blocking, get invulnerableTime() { return s.invulnerableTime || 0; },
+		isBlocking: () => !!s.blocking, isDamageSourceBlocked: src => !!s.blocking && !(src && src.fromBehind), get invulnerableTime() { return s.invulnerableTime || 0; },
 		'cripple_player$isLeftArmDisabled': () => s.limbs.left_arm, 'cripple_player$isRightArmDisabled': () => s.limbs.right_arm,
 		'cripple_player$isLeftLegDisabled': () => s.limbs.left_leg, 'cripple_player$isRightLegDisabled': () => s.limbs.right_leg,
 		getActiveEffects: () => {
@@ -208,7 +208,7 @@ check(!!A._s.fx['hordes:immunity'], 'immunity put back');
 // I. Horde zombies
 const horde = { getId: () => 900, isPlayer: () => false, type: 'minecraft:zombie', isInvertedHealAndHarm: () => true, getLootTable: () => 'deceasedcraft:entity/t1_ammunitions' };
 const plain = { getId: () => 901, isPlayer: () => false, type: 'minecraft:zombie', isInvertedHealAndHarm: () => true, getLootTable: () => 'minecraft:entities/zombie' };
-const hit = (p, z) => post(H.hurt, { entity: p, source: { getEntity: () => z, getDirectEntity: () => z } });
+const hit = (p, z, srcExtra) => post(H.hurt, { entity: p, source: Object.assign({ getEntity: () => z, getDirectEntity: () => z }, srcExtra) });
 rnd = 0; hit(B, plain); step('ordinary zombie hits Bob (roll forced)');
 check(!B._s.fx['hordes:infected'], 'no extra infection');
 hit(A, horde); step('horde zombie hits vaccinated Alice');
@@ -220,6 +220,11 @@ for (let [state, value] of Object.entries({ ko: true, creative: true, spectator:
 	delete B._s[state];
 	delete B._s.fx['hordes:infected'];
 }
+B._s.blocking = true;
+hit(B, horde, { fromBehind: true });
+check(!!B._s.fx['hordes:infected'] && B._s.fx['hordes:infected'].amp == 0, 'horde bite from behind shield lands');
+delete B._s.blocking;
+delete B._s.fx['hordes:infected'];
 B._s.invulnerableTime = 10;
 hit(B, horde); rnd = null; step('horde zombie hits Bob');
 check(!!B._s.fx['hordes:infected'] && B._s.fx['hordes:infected'].amp == 0, 'Bob infected, stage I');

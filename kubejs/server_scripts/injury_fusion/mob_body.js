@@ -122,12 +122,17 @@
 	MC_SRG.getItemBySlot = ['m_6844_'];
 	MC_SRG.getMaxHealth = ['m_21233_'];
 	MC_SRG.putDouble = ['m_128347_'];
+	MC_SRG.isDamageSourceBlocked = ['m_21275_'];
+	MC_SRG.setItemSlot = ['m_8061_'];
+	MC_SRG.addFreshEntity = ['m_7967_'];
+	MC_SRG.setDefaultPickUpDelay = ['m_32060_'];
 
 	let Attributes = Java.loadClass('net.minecraft.world.entity.ai.attributes.Attributes');
 	let AttributeModifier = Java.loadClass('net.minecraft.world.entity.ai.attributes.AttributeModifier');
 	let Operation = Java.loadClass('net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation');
 	let EquipmentSlot = Java.loadClass('net.minecraft.world.entity.EquipmentSlot');
 	let ItemStack = Java.loadClass('net.minecraft.world.item.ItemStack');
+	let ItemEntity = Java.loadClass('net.minecraft.world.entity.item.ItemEntity');
 	let MobEffectInstance = Java.loadClass('net.minecraft.world.effect.MobEffectInstance');
 	let MobEffects = Java.loadClass('net.minecraft.world.effect.MobEffects');
 	let UUID = Java.loadClass('java.util.UUID');
@@ -180,7 +185,8 @@
 		return h >= 1.2 && h <= 2.7 && w <= 1.2;
 	}
 
-	function rad(deg) { return Number(deg) * Math.PI / 180; }
+	let PI = 3.141592653589793; // this pack's Rhino has no Math.PI (undefined, so every angle became NaN)
+	function rad(deg) { return Number(deg) * PI / 180; }
 
 	// Where a ray from (ox,oy,oz) along (dx,dy,dz) first enters the mob's box; null if it misses.
 	function enterBox(e, ox, oy, oz, dx, dy, dz) {
@@ -273,7 +279,11 @@
 	function dropHand(e, slot) {
 		let stack = MC(e, 'getItemBySlot', slot);
 		if (stack == null || MC(stack, 'isEmpty')) return;
-		MC(e, 'spawnAtLocation', MC(stack, 'copy'));
+		// Not spawnAtLocation: Rhino cannot choose between its ItemStack and ItemLike versions ("ambiguous").
+		let world = typeof e.level == 'function' ? e.level() : e.level;
+		let item = new ItemEntity(world, Number(MC(e, 'getX')), Number(MC(e, 'getY')) + 0.5, Number(MC(e, 'getZ')), MC(stack, 'copy'));
+		MC(item, 'setDefaultPickUpDelay');
+		if (!MC(world, 'addFreshEntity', item)) return; // refused: the mob keeps it
 		MC(e, 'setItemSlot', slot, ItemStack.EMPTY);
 	}
 
@@ -303,6 +313,7 @@
 		let e = event.entity;
 		try {
 			if (!eligible(e)) return;
+			if (MC(e, 'isDamageSourceBlocked', event.source) || Number(e.invulnerableTime) > 10) return;
 			let part = hitPart(e, event.source);
 			if (part == null) return;
 			let pd = e.persistentData;

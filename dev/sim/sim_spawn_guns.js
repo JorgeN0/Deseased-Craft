@@ -42,6 +42,20 @@ function mob(type, stack) {
   };
 }
 
+function srgMob(type, stack) {
+  return {
+    type,
+    stack,
+    writes: [],
+    m_21205_() { return this.stack; },
+    m_8061_(slot, value) {
+      assert.equal(slot, mainHand);
+      this.writes.push(value);
+      this.stack = value;
+    },
+  };
+}
+
 function spawn(entity, atNormal, selectedGun) {
   return { getEntity: () => entity, atNormal, selectedGun, canceled: false };
 }
@@ -89,9 +103,11 @@ function setup(mods = ['apocalypsenow', 'mobstacz']) {
   // Mobs TACZ's NORMAL listener considers its gun pool only if the hand is empty.
   bus.addListener('NORMAL', false, finalize, event => {
     const entity = event.getEntity();
-    event.atNormal?.(entity.getMainHandItem());
-    if (!event.canceled && event.selectedGun && entity.getMainHandItem().id === 'minecraft:air') {
-      entity.setItemSlot(mainHand, event.selectedGun);
+    const getHand = () => (entity.getMainHandItem ? entity.getMainHandItem() : entity.m_21205_());
+    const setHand = v => (entity.setItemSlot ? entity.setItemSlot(mainHand, v) : entity.m_8061_(mainHand, v));
+    event.atNormal?.(getHand());
+    if (!event.canceled && event.selectedGun && getHand().id === 'minecraft:air') {
+      setHand(event.selectedGun);
     }
   });
   return { bus, scriptPriorities };
@@ -150,5 +166,16 @@ assert.equal(canceled.getMainHandItem(), outerWeapon, 'a canceled spawn restores
 for (const mods of [['apocalypsenow'], ['mobstacz']]) {
   assert.deepEqual(setup(mods).scriptPriorities, [], 'both mods are required');
 }
+
+assert.ok(!/\b(MC_PICK|MC_SAID)\b/.test(src), 'spawn_guns must not use stateful MC helper caches');
+const srgWeapon = item('apocalypsenow:taser');
+const srgArmed = srgMob('apocalypsenow:soldiers', srgWeapon);
+bus.post(spawn(srgArmed, hand => assert.ok(hand.id === 'minecraft:air', 'srg gun roll'), gun));
+assert.equal(srgArmed.m_21205_(), gun, 'srg mob keeps the selected gun');
+assert.deepEqual(srgArmed.writes, [empty, gun]);
+const srgFallback = srgMob('apocalypsenow:soldiers', srgWeapon);
+bus.post(spawn(srgFallback, hand => assert.ok(hand.id === 'minecraft:air', 'srg no gun roll')));
+assert.equal(srgFallback.m_21205_(), srgWeapon, 'srg mob restores the original stack');
+assert.deepEqual(srgFallback.writes, [empty, srgWeapon]);
 
 console.log('Spawn guns: all offline checks passed');

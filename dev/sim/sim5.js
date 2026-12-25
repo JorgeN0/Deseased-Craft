@@ -36,7 +36,7 @@ function makePlayer(name) {
 		},
 		tell: x => log.push(name + ' CHAT ' + x), setStatusMessage: x => log.push(name + ' BAR  ' + x),
 		isShiftKeyDown: () => s.shift, getMainArm: () => ({ name: () => s.mainArm }),
-		isBlocking: () => s.blocking, get invulnerableTime() { return s.inv; },
+		isBlocking: () => s.blocking, isDamageSourceBlocked: src => s.blocking && !(src && src.fromBehind), get invulnerableTime() { return s.inv; },
 		getX: () => s.x, getY: () => s.y, getZ: () => s.z, getBbHeight: () => 1.8, get yBodyRot() { return s.yaw; }, getYRot: () => s.yaw,
 		getItemBySlot: slot => ({ id: s.armor[slot] || '' }),
 		getMainHandItem: () => ({ id: s.main }), getOffhandItem: () => ({ id: s.off }),
@@ -128,6 +128,9 @@ test('4c zombie melee ignored', c => { rnd = 0.1; const z = { getId: () => 900, 
 	hit(A, { getDirectEntity: () => z, getEntity: () => z, getMsgId: () => 'mob' }); c(bs(A) == '' && pd(A).getInt('if_bullet_open') == 0, 'nothing', bs(A)); });
 test('4d tacz.bullet msg, no entities', c => { rnd = 0.1; hit(A, { getDirectEntity: () => null, getEntity: () => null, getMsgId: () => 'tacz.bullet' });
 	c(/[1-9]/.test(bs(A)), 'lodged somewhere', JSON.stringify(bs(A))); });
+test('4e blocked shot ignored, behind shield lands', c => { rnd = 0.1; A._s.blocking = true;
+	hit(A, shot(bullet(0, 65.1, 2))); c(bs(A) == '' && !has(A, 'apocalypsenow:bleeding'), 'blocked shot ignored', bs(A));
+	hit(A, shot(bullet(0, 65.1, 2), { fromBehind: true })); c(bs(A) == '10000' && has(A, 'apocalypsenow:bleeding'), 'behind shield lands', bs(A)); });
 test('5a leg bullet keeps slowness', c => { pd(A).putString('if_bullets', '00010'); pd(A).putLong('if_bullet_reopen_at', T); secs(1); c(has(A, 'minecraft:slowness'), 'slowness'); secs(3); c(has(A, 'minecraft:slowness'), 'slowness after 4s'); });
 test('5b reopen after 1800 ticks', c => { rnd = 0.99; pd(A).putString('if_bullets', '00010'); pd(A).putLong('if_bullet_reopen_at', T);
 	secs(89); c(!has(A, 'apocalypsenow:bleeding'), 'no bleeding at 89s'); log.length = 0; secs(1);

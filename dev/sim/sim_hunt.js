@@ -87,6 +87,11 @@ const swordZ = spawn(new Mob('minecraft:zombie', { x: 100, main: SWORD }));
 check('non-gun items are left alone', swordZ.slots.main === SWORD);
 const soldier = spawn(new Mob('apocalypsenow:soldiers', { x: 200, main: GUN }));
 check('soldiers keep their guns', soldier.slots.main === GUN);
+const srgArmed = new Mob('minecraft:zombie', { x: 100, main: GUN });
+srgArmed.setItemSlot = undefined;
+srgArmed.m_8061_ = function (s, v) { this.slots[s] = v; };
+spawn(srgArmed);
+check('an armed zombie is disarmed via SRG setItemSlot', srgArmed.slots.main === EMPTY);
 
 // ---- zombies hunt living people ----
 entities = []; Object.keys(sandboxGlobal).length;
