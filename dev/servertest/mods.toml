@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All rights reserved"
+[[mods]]
+modId="dcprobe"
+version="1.0"
+displayName="DeceasedCraft server tests"

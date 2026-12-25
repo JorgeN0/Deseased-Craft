@@ -31,7 +31,7 @@ function newWorld(saved) {
     getChunkSource: () => ({ getChunkNow: (cx, cz) => !w.loaded(cx, cz) ? null : ({ getBlockEntitiesPos: () => { w.calls++; return { iterator: () => iter([...w.blocks].filter(([k, b]) => b === 'spawner' || b === 'chest').map(([k]) => k.split(',').map(Number)).filter(p => p[0] >> 4 === cx && p[2] >> 4 === cz).map(p => new Pos(...p))) }; } }) }),
     getBlock: pos => ({ get id() { return 'minecraft:' + (get(...pos.p) || 'air'); }, get entityData() { return w.nbt || '{Delay:20s,SpawnData:{entity:{id:"' + (w.mob || 'minecraft:zombie') + '"}},id:"minecraft:mob_spawner"}'; }, set: id => { if (w.breakSet) throw new Error('set failed'); w.set(...pos.p, null); } }),
     clip: c => ({ getType: () => w.open(c.a, c.b, c.see) ? 'MISS' : 'BLOCK' }),
-    noCollision: e => { for (const dx of [-.3, .3]) for (const dz of [-.3, .3]) for (const dy of [0, 1, 1.9]) if (solid(get(e.x + dx, e.y + dy, e.z + dz))) return false; return true; },
+    noCollision: (e, box) => { if (!box || box !== e.box) throw new Error("ambiguous single-argument collision query"); for (const dx of [-.3, .3]) for (const dz of [-.3, .3]) for (const dy of [0, 1, 1.9]) if (solid(get(e.x + dx, e.y + dy, e.z + dz))) return false; return true; },
     getCurrentDifficultyAt: () => ({}), createEntity: id => new Mob(id, w),
     addFreshEntity: e => { if (w.refuse) { e.removed = false; w.on.spawned.forEach(f => f({ entity: e })); return false; } w.join(e); /* In Control refuses only after KubeJS has been told */ w.joins.push(e); if (w.players.some(p => w.open(p.getEyePosition(), new Vec3(e.x, e.y + 1, e.z), 'VISUAL') || Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z) < 6)) w.saw++; return true; }
   };
@@ -62,6 +62,7 @@ function newWorld(saved) {
 let ids = 0;
 class Mob {
   constructor(type, w) { this.type = type; this.w = w; this.persistentData = new Tag(); this.stringUuid = 'z' + (++ids); this.alive = true; this.removed = true; this.target = null; }
+  getBoundingBox() { return this.box = { x: this.x, y: this.y, z: this.z }; }
   get level() { return this.w.level; } moveTo(x, y, z) { this.x = x; this.y = y; this.z = z; } getX() { return this.x; } getY() { return this.y; } getZ() { return this.z; }
   isAlive() { return this.alive; } isRemoved() { return this.removed; } getTarget() { return this.target; } discard() { this.removed = true; }
   blockPosition() { return new Pos(this.x, this.y, this.z); } setPersistenceRequired() { this.persistent = true; } isSpawnCancelled() { return !!this.cancelled; }
@@ -142,9 +143,9 @@ w = newWorld(); room(w, -16, 8); w.set(-16, 64, 8, 'spawner'); w.player(4.5, 64,
 w.loaded = cx => cx >= -1;
 let unloadedChecks = 0;
 const collision = w.level.noCollision;
-w.level.noCollision = e => {
+w.level.noCollision = (e, box) => {
   if (e.x < -16) unloadedChecks++;
-  return collision(e);
+  return collision(e, box);
 };
 w.level.hasChunk = () => { throw new Error('blocking chunk lookup'); };
 w.seconds(20);

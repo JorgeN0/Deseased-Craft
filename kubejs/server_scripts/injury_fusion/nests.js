@@ -133,7 +133,7 @@
 	MC_SRG.addFreshEntity = ['m_7967_'];
 	MC_SRG.setPersistenceRequired = ['m_21530_'];
 	MC_SRG.getCurrentDifficultyAt = ['m_6436_'];
-	MC_SRG.noCollision = ['m_45786_'];
+	MC_SRG.noCollision = ['m_45756_']; // Entity + AABB avoids Rhino's ambiguous one-argument overload
 	MC_SRG.clip = ['m_45547_'];
 	MC_SRG.getEyePosition = ['m_146892_'];
 	MC_SRG.moveTo = ['m_7678_'];
@@ -338,9 +338,9 @@
 				MC(MC(level, 'getChunkSource'), 'getChunkNow', cx, cz) == null) continue;
 			let yaw = Math.random() * 360;
 			MC(mob, 'moveTo', x, y - 0.6, z, yaw, 0);
-			if (MC(level, 'noCollision', mob)) continue; // nothing underfoot
+			if (MC(level, 'noCollision', mob, MC(mob, 'getBoundingBox'))) continue; // nothing underfoot
 			MC(mob, 'moveTo', x, y, z, yaw, 0);
-			if (MC(level, 'noCollision', mob) && hidden(level, players, x, y, z)) return true;
+			if (MC(level, 'noCollision', mob, MC(mob, 'getBoundingBox')) && hidden(level, players, x, y, z)) return true;
 		}
 		return false;
 	}

@@ -14,10 +14,12 @@ run hud          dev/sim/sim_hud.js "$F/hud.js" "$F/mob_body.js"
 run hunt         dev/sim/sim_hunt.js "$U/injury_fusion_zombie_targets.js" "$F/hunt.js"
 run shotsfired   dev/sim/sim_shotsfired.js "$U/injury_fusion_shotsfired_fix.js"
 run nests        dev/sim/sim_nests.js "$F/nests.js"
+run spawn-guns   dev/sim/sim_spawn_guns.js
 run city-palette dev/sim/test_city_palette.js kubejs/data/deceasedcraft/lostcities/palettes/common.json
 run city-biomes  dev/sim/test_city_biomes.js "$F/city_biomes.js" config/regions_unexplored/ru-common.toml config/biomespawnpoint/spawnbiomes.txt config/biomesize.json
 run plants       dev/sim/test_plants.js kubejs/data/injury_fusion
 run city-styles  dev/sim/test_city_styles.js kubejs/data/injury_fusion/lostcities/citystyles config/lostcities/profiles/deceasedcraft_onlycities.json dev/realcities
+slot; n=$((n + 1)); { out=$(python3 dev/servertest/test_report.py 2>&1) && echo "ok    server-report" || { echo "FAIL  server-report"; tail -n 25 <<<"$out" | sed 's/^/      /'; }; } > "$D/$(printf %03d $n)" &
 n=$((n + 1)); plan="$D/$(printf %03d $n)"
 if command -v javac >/dev/null; then
   mkdir "$D/plan"
