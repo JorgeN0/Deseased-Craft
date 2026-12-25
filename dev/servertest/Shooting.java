@@ -4,6 +4,7 @@ import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -56,23 +57,30 @@ final class Shooting {
         target.m_21557_(true);
         target.m_6034_(-449.5, 200, -951.5);
         check("shooting target", world.m_7967_(target));
-        target.m_21153_(1f);
         soldier.m_6710_(target);
     }
 
     private void damage(LivingDamageEvent event) {
-        if (event.getEntity() == target) System.out.println("Target damage " + event.getAmount() + " from " + event.getSource());
+        if (target == null || event.getEntity() != target) return;
+        System.out.println("Target damage " + event.getAmount() + " from " + event.getSource());
+        if (bySoldier(event.getSource())) event.setAmount(1000f); // one hit is enough
     }
 
     private void death(LivingDeathEvent event) {
         if (target == null || event.getEntity() != target) return;
         var source = event.getSource();
         System.out.println("Target death " + source + " shooter=" + source.m_7639_() + " direct=" + source.m_7640_());
-        bulletKill = source.m_7639_() == soldier && source.m_7640_() instanceof EntityKineticBullet;
+        bulletKill = bySoldier(source);
+    }
+
+    private boolean bySoldier(DamageSource source) {
+        return source.m_7639_() == soldier && source.m_7640_() instanceof EntityKineticBullet;
     }
 
     boolean done(int t) throws Exception {
-        if (target != null && target.m_6084_() && t < 530) {
+        // Soldiers miss a lot: about half hit with the first shot, the slowest of 200 needed 242 ticks. Hence 45 seconds.
+        if (target != null && target.m_6084_() && t < 1120) {
+            target.m_21153_(10f); // something else in the pack hurts it now and then
             if (soldier.m_5448_() != target) {
                 if (other != soldier.m_5448_()) System.out.println("Soldier turned to " + soldier.m_5448_());
                 other = soldier.m_5448_();

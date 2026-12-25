@@ -128,6 +128,7 @@ FOR OTHERS: changes needed in files you do not own
 | Gemini G5 | Done: read-only bug hunt through all scripts |
 | Gemini, second round | Two reviews of the merged work, one per model: 9 findings, 7 accepted. The fixes and their tests are Gemini's, checked and corrected by Claude |
 | Claude | Found that the pack's script engine has no `Math.PI`, so hits never matched arms or heads of mobs. Fixed, with a test that refuses such names. Then: a crippled arm never dropped its weapon, and distant mobs could freeze (Immersive Optimization); both fixed and tested on the server |
+| Gemini (finishing for Claude) | Verified Claude's uncommitted `dev/servertest/Shooting.java` change: `bash dev/run_tests.sh` (all 25 suites ok) and two back-to-back `bash dev/servertest/run.sh` runs (65/65 PASS both times, exit 0) |
 
 ## Starting a team member from a script
 
