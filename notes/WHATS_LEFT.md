@@ -1,4 +1,4 @@
-# What's left (2026-12-23)
+# What's left (2026-12-25)
 
 `main` has everything: the terrain changes (PR #1), the crossing fix (PR #2), and railings and walls of regional stone (see "Checked in
 a generated world"). All of it runs on a test server; **none of it is tested in the user's own game**.
@@ -73,18 +73,15 @@ Generation Improver (SGI)" do it for ordinary structures and have Forge 1.20.1 v
 
 ## 2. To test in the real game (nothing here has been)
 
-`main` first: pull, add Regions Unexplored 0.5.6 by hand, make a new world. Then in this order: the world opens, city layout and
-regions, open city edges, zombies in buildings after day one (`nests:` lines in `logs/kubejs/server.log`), gore, and
+The scripts all ran on a test server on 2026-12-25 (`dev/servertest`), but not with a real client. `main` first: pull, add Regions Unexplored 0.5.6 by hand, make a new world. Then in this order: the world opens, city layout and
+regions, open city edges, zombies in buildings after day one (`nests:` lines in `logs/kubejs/server.log`), soldiers that shoot, gore, and
 `restoreLimbsOnDeath`.
 
 ## 3. Smaller open points
 
-- Shops stand along the main roads (17 lots in the American test city, five of them around -2376 7512), but between other buildings. There is no continuous shopping street.
-- Some pack houses with curved roofs are left in Nordic suburbs.
 - About 2% of fence and wall sides connect to nothing (only looks).
-- Apocalypse Now soldiers and looters fight hand to hand instead of shooting. Not investigated.
 
 ## 4. Not started
 
-Decay over time (moss, vines, wild trees in cities). Look at Nature Reclaims, Nature Is Alive and Immersive Weathering first and
-build only what they lack. Best after the new world has been confirmed to load.
+Decay over time (moss, vines, wild trees in cities). Researched on 2026-12-25, see `notes/NOTES.md`: try Immersive Weathering in a test world
+first. Best after the new world has been confirmed to load.

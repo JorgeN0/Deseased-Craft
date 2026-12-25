@@ -13,22 +13,23 @@ KubeJS 6 scripts and config edits for the DeceasedCraft modpack (Minecraft 1.20.
 
 ## Testing
 - `bash dev/run_tests.sh` runs every offline test. Run it before each commit.
-- The tests use a fake game. Only the user can run the real one, so say "not tested in-game" until they have.
+- The offline tests use a fake game. `bash dev/servertest/run.sh` runs the scripts on a real Forge server with the pack (about 2 minutes); run it after every change to a script. Only the user can run the real game, so say "not tested in-game" until they have.
 - The mod jars, world and logs are on the `full-backup` branch (about 900 MB). To look inside one mod, fetch just that file: `git fetch --depth 1 --filter=blob:none origin full-backup`, then `git show FETCH_HEAD:mods/<name>.jar > /tmp/mod.jar`. The snapshot can be older than what is on the user's PC.
 - The `watch_*` scripts only work on the user's PC while the game runs.
 
 ## Getting changes into the game
 The user's CurseForge instance folder is a clone of this repo. After a change reaches `main`, run `git pull` there with the game closed. Server scripts load when the world is reopened; startup scripts and most configs need a full game restart.
 
-## Status (2026-12-23)
+## Status (2026-12-25)
 Confirmed in-game: body figure, per-part damage, injuries clearing on respawn.
 
-Open:
-1. Gore has never been tested in-game. `gore.js` logs each check to `logs/kubejs/server.log`.
-2. `restoreLimbsOnDeath` was turned on after a spawn with a missing leg; not tested yet.
-3. Apocalypse Now soldiers and looters should shoot (Mobs TACZ) but only fight hand to hand. Not investigated.
-4. City edges: land beside cities now meets street level (Lost Cities profile, see notes). Needs a new world or unexplored land; not tested in-game.
-5. `nests.js` replaces spawner blocks with a fixed number of zombies per room (see notes). Logs `nests:` lines to `logs/kubejs/server.log`; not tested in-game.
-6. More biomes (Regions Unexplored, smaller biome size, city districts in `city_biomes.js`). The user has to add the mod jar first, and it needs a new world; not tested in-game.
-7. Realistic cities by region with farmland (`dev/realcities`, a small add-on mod; see notes). Runs on a test server with the pack; not tested in the user's game. Needs `mods/realcities.jar` (in this repo) and a new world. Open: shops stand between other buildings instead of forming a shopping street, and pack houses with curved roofs are left in Nordic suburbs.
-8. Cities that follow the land: ramps, terraces and soft edges, with railings and walls of regional stone. Checked block by block on a test server, not in the user's game. Needs a new world. See `notes/WHATS_LEFT.md`.
+Confirmed on the test server only, so still to be tried in the user's game:
+1. Gore, bullet wounds, bleeding, `restoreLimbsOnDeath`.
+2. `nests.js` puts a fixed number of zombies in rooms instead of spawner blocks. Before 2026-12-25 it placed none.
+3. Apocalypse Now soldiers and looters get guns and shoot (`injury_fusion_spawn_guns.js`).
+4. Realistic cities by region with farmland that follow the land (`dev/realcities`). Needs `mods/realcities.jar` (in this repo) and a new world. See `notes/WHATS_LEFT.md`.
+
+Not tested anywhere yet:
+5. More biomes (Regions Unexplored). The user has to add the mod jar first, and it needs a new world.
+
+Work is shared between Claude, Codex and Gemini: see `notes/TEAM.md`.

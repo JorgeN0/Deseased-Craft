@@ -48,6 +48,13 @@ When to use a worker:
   `flock /tmp/deceasedcraft-testserver.lock <command>`, with at most `-Xmx5G`, listening on 127.0.0.1 only. Stop only servers you started.
 - The real-server test is `bash dev/servertest/run.sh` (about 2 minutes, takes the lock itself). `dev/servertest/setup.sh` prepares `testserver/`, which git ignores.
 
+## When somebody runs out
+
+- **When Codex runs out of usage, Claude picks up where it left off** (the user's rule, 2026-12-25). Same for Gemini.
+- How: the job is over but the report file is missing, and the end of the log says "usage limit" with the time it comes back. Read the uncommitted
+  changes in its folder and the results in its log, merge what is finished and tested, then do the rest: first with Claude's cheaper workers, the lead only for design and checks.
+- New jobs go back to Codex once its limit has reset. Check first that its folder holds nothing that is not merged yet.
+
 ## Work packages
 
 ### Codex
@@ -92,8 +99,8 @@ FOR OTHERS: changes needed in files you do not own
 | Package | State (2026-12-25) |
 |---|---|
 | Codex C1, C2, C3 | Done and merged. `bash dev/servertest/run.sh`: 32 of 32 checks on a real Forge server, run again by Claude. With the old scripts put back, the right checks fail |
-| Codex C4 | Running: 12 bugs found by Gemini in the scripts, confirmed by Claude (3 more were turned down) |
-| Codex C5 | Next: is the gun script safe while land generates; ramps in a generated city |
+| Codex C4 | Done and merged: 12 bugs found by Gemini, confirmed by Claude (3 more turned down). 24 offline suites and 35 server checks pass |
+| Codex C5 | Codex ran out of usage (back at 15:44). Gun script is safe on the generation threads: done. Ramps in a generated city: taken over by Claude, running |
 | Gemini G1, G2, G3 | Done and merged. Built and tested by Claude, offline only |
 | Gemini G4 | Done. Immersive Weathering 2.0.5 looks best for decay; needs a trial for lag and for city blocks |
 | Gemini G5 | Done: read-only bug hunt through all scripts |

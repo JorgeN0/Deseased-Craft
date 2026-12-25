@@ -100,3 +100,18 @@ Debug pass 2026-12-13 (still no in-game run of any injury_fusion script; last ga
 - What Lost Cities builds must be compared with the plan from the game (`-Drealcities.dump=X,Z,16`), never with the plan that `test/Terrain.java` makes offline: its building sizes differ, and so do the streets.
 - `dev/run_tests.sh` runs tests side by side; `JOBS=1` runs them one by one.
 - Results and what is left: `notes/WHATS_LEFT.md`. Needs a new world.
+
+## 2026-12-25 first run of every script on a real server (test server, NOT in the user's own game)
+- `bash dev/servertest/run.sh` starts the whole pack on Forge with a server-side player and real mobs, about 2 minutes. `setup.sh` prepares `testserver/`. The offline tests cannot see what Rhino does with real Minecraft classes; run this after every change to a script.
+- nests.js had never placed a zombie: `level.noCollision(mob)` has two versions Rhino cannot tell apart ("The choice of Java method ... is ambiguous"). It now passes the mob and its box. Any one-argument call to an overloaded Minecraft method can fail like this.
+- Soldiers and looters fought hand to hand because Apocalypse Now puts a melee weapon in their hand in the constructor, and Mobs TACZ 1.0.0 skips a mob whose hand is full. `startup_scripts/injury_fusion_spawn_guns.js` empties the hand before Mobs TACZ rolls and puts the weapon back if no gun came. Only for newly spawned mobs; `/summon` with NBT and mobs already in the world keep their melee weapon.
+- That listener also runs on the world generation threads. 24,000 events from 6 threads gave no error, so Rhino holds there for this small script. This does not overturn the older note about city planning.
+- `EntityEvents.hurt` is Forge's LivingAttackEvent: it comes before blocking, creative mode and hurt immunity are decided. A handler has to check `isCreative`, `isSpectator`, knocked out, `isBlocking` and `invulnerableTime > 10` itself.
+- Confirmed on the server: gore from a shotgun, bullet wounds, bleeding, hunting, noise, loot, tags, `restoreLimbsOnDeath`, a soldier killing with a bullet.
+- 12 bugs from a review fixed (see the commit "Fix 12 bugs"). Turned down: `spots` in nests.js growing (tiny), `direct != attacker` (no proof that it fails), one tick of tolerance in `if_interact_at` (the two packets of one click can arrive in different ticks).
+
+## 2026-12-25 cities
+- Shops: main road lots are chosen in strips of 8 chunks for both sides of the road (`shopStreet`), so the longest unbroken row is 5 to 7 lots. Before, each lot decided for itself.
+- Nordic suburbs use only our own houses.
+- A closed end of a street tile (`road_city_<region>_end`) has a band of grass across the road, and `Slopes.street` raises soil in full blocks. On a ramp that made a step across the road. Soil on the carriageway of a city ramp is now replaced by the nearest road block.
+- Decay over time, research only: Immersive Weathering 2.0.5 (Forge 1.20.1, needs Moonlight, which the pack has) covers the most. Reports of lag, and nobody says whether it touches Lost Cities' blocks. Nature Reclaims says it leaves generated buildings alone. Try Immersive Weathering in a test world before adding it.
