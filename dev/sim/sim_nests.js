@@ -137,6 +137,27 @@ check('and searched once they are ready', w.waiting() >= 2);
 w = newWorld(); w.set(100, 64, 0, 'spawner'); w.level.dimension = 'minecraft:the_nether'; w.mob = 'minecraft:blaze'; w.player(80.5, 64, 0.5); w.seconds(20);
 check('spawners in the Nether are left alone', [...w.blocks.values()].includes('spawner'));
 
+// A nest on a chunk boundary can roll positions across it, including at negative coordinates.
+w = newWorld(); room(w, -16, 8); w.set(-16, 64, 8, 'spawner'); w.player(4.5, 64, 8.5);
+w.loaded = cx => cx >= -1;
+let unloadedChecks = 0;
+const collision = w.level.noCollision;
+w.level.noCollision = e => {
+  if (e.x < -16) unloadedChecks++;
+  return collision(e);
+};
+w.level.hasChunk = () => { throw new Error('blocking chunk lookup'); };
+w.seconds(20);
+check('edge nests spawn on the loaded side without probing unloaded ground', w.zombies() >= 2 && unloadedChecks === 0, unloadedChecks);
+check('edge nests keep their population when the home chunk unloads', (() => {
+  const count = w.zombies();
+  w.players[0].x = 100; w.seconds(10);
+  w.loaded = cx => cx >= 0; w.players[0].x = 4.5; w.seconds(10);
+  return count >= 2 && w.waiting() === count && w.zombies() === 0;
+})());
+w.loaded = () => true; w.seconds(20);
+check('edge nests wake again after reload', w.zombies() >= 2 && w.waiting() === 0);
+
 // ---- other mods and settings ----
 w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.refuse = true; w.seconds(20); total = w.waiting();
 check('a refused spawn costs nothing', w.zombies() === 0 && total >= 2); w.refuse = false; w.seconds(40);
