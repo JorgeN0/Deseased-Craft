@@ -9,7 +9,7 @@ KubeJS 6 scripts and config edits for the DeceasedCraft modpack (Minecraft 1.20.
 - Before building a feature, check whether a mod in `dev/modlist.txt`, or one on CurseForge or Modrinth, already does it. Report that first, then build only the gap.
 - Do not update TaCZ: five add-ons depend on 1.1.6.
 - `.gitignore` ignores everything by default. When you edit another pack file, add it there.
-- Keep saves, logs and mod jars off `main`, so it stays small. They live on the `full-backup` branch, a snapshot of the whole instance. The one exception is `mods/realcities.jar`, our own small add-on, so that `git pull` delivers it: rebuild it with `dev/realcities/build.sh` and commit it after every change in `dev/realcities/src` or `resources`.
+- Keep saves, logs and mod jars off `main`, so it stays small. They live on the `full-backup` branch, a snapshot of the whole instance. The one exception is `mods/realcities.jar`, our own small add-on (cities, and a fix for distant mobs that froze), so that `git pull` delivers it: rebuild it with `dev/realcities/build.sh` and commit it after every change in `dev/realcities/src` or `resources`.
 
 ## Testing
 - `bash dev/run_tests.sh` runs every offline test. Run it before each commit.
@@ -28,8 +28,10 @@ Confirmed on the test server only, so still to be tried in the user's game:
 2. `nests.js` puts a fixed number of zombies in rooms instead of spawner blocks. Before 2026-12-25 it placed none.
 3. Apocalypse Now soldiers and looters get guns and shoot (`injury_fusion_spawn_guns.js`).
 4. Realistic cities by region with farmland that follow the land (`dev/realcities`). Needs `mods/realcities.jar` (in this repo) and a new world. See `notes/WHATS_LEFT.md`.
+5. Hits on mobs land on the arm, leg or head that was aimed at, and a crippled arm drops its weapon. Before 2026-12-25 arm shots and all melee hits counted as the torso.
+6. Mobs at a distance react again (`MobMixin` in `dev/realcities`).
 
 Not tested anywhere yet:
-5. More biomes (Regions Unexplored). The user has to add the mod jar first, and it needs a new world.
+7. More biomes (Regions Unexplored). The user has to add the mod jar first, and it needs a new world.
 
 Work is shared between Claude, Codex and Gemini: see `notes/TEAM.md`.

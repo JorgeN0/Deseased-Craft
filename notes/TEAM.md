@@ -57,6 +57,25 @@ When to use a worker:
   builds, servers or tests; the lead itself, for design, checks and whatever failed.
 - When a job comes back wrong: say exactly what failed (command, output, file and line) and give it back once. Fails again: Claude does it.
 - New jobs go back to Codex once its limit has reset. Check first that its folder holds nothing that is not merged yet.
+- **When Claude runs out, Gemini finishes the test** (the user's rule, 2026-12-25), see below.
+
+### Gemini finishes for Claude
+
+Gemini can only run commands in its own tab, where the user approves them, so the user starts it: open Gemini (`agy`) **in Claude's folder** (`…-claude`, which has
+the server and the newest commits; nobody else works there once Claude has stopped) and paste:
+
+> Read `notes/TEAM.md`, section "Gemini finishes for Claude", and do it.
+
+Steps for Gemini, model `gemini-helium-high`:
+
+1. `git status --short` and `git log --oneline -5`. Changes that are not committed are Claude's last work: test them, do not throw them away.
+2. `bash dev/run_tests.sh`. It must end with exit 0 and an `ok` for every suite.
+3. `bash dev/servertest/run.sh`, twice, one after the other (about 3 minutes each, it waits for the lock by itself). Expected: only PASS lines, 65 on 2026-12-25, and exit 0.
+4. If the server stops before the first PASS line, look at the end of `testserver/latest/console.log`. A crash in Animal Pen or Create (`create:super_glue`) is not ours: start it again.
+5. If a line says FAIL, it also says what the mob saw, wanted and did. Fix the cause in the script or in `dev/realcities`, never the check, and run step 2 and 3 again.
+   After a change in `dev/realcities`, rebuild the jar: `bash dev/realcities/build.sh testserver/srv testserver/srv/mods/lostcities-1.20-7.4.11.jar mods/realcities.jar`.
+   If the second attempt fails as well, stop and write down what you saw.
+6. Add the result to "Status" below, commit in this folder, never push. End with the hand-off lines from "Hand-off".
 
 ## Work packages
 
@@ -103,10 +122,12 @@ FOR OTHERS: changes needed in files you do not own
 |---|---|
 | Codex C1, C2, C3 | Done and merged. `bash dev/servertest/run.sh`: 32 of 32 checks on a real Forge server, run again by Claude. With the old scripts put back, the right checks fail |
 | Codex C4 | Done and merged: 12 bugs found by Gemini, confirmed by Claude (3 more turned down). 24 offline suites and 35 server checks pass |
-| Codex C5 | Codex ran out of usage (back at 15:44). Gun script is safe on the generation threads: done. Ramps in a generated city: taken over by Claude, running |
+| Codex C5 | Codex ran out of usage (back at 15:44 on 2026-12-25), so Claude finished it: the gun script is safe on the generation threads (24,000 events, 6 threads, 0 errors), and `dev/servertest/city.sh` finds no bad ramp in three generated places |
 | Gemini G1, G2, G3 | Done and merged. Built and tested by Claude, offline only |
 | Gemini G4 | Done. Immersive Weathering 2.0.5 looks best for decay; needs a trial for lag and for city blocks |
 | Gemini G5 | Done: read-only bug hunt through all scripts |
+| Gemini, second round | Two reviews of the merged work, one per model: 9 findings, 7 accepted. The fixes and their tests are Gemini's, checked and corrected by Claude |
+| Claude | Found that the pack's script engine has no `Math.PI`, so hits never matched arms or heads of mobs. Fixed, with a test that refuses such names. Then: a crippled arm never dropped its weapon, and distant mobs could freeze (Immersive Optimization); both fixed and tested on the server |
 
 ## Starting a team member from a script
 

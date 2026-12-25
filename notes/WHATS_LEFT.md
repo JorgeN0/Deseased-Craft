@@ -50,6 +50,7 @@ A script walked through the blocks of five cities and four farm areas and compar
 (`-Drealcities.dump=X,Z,16` writes it; the offline plan picks other building sizes, so it does not match the world).
 
 - All 54 ramps in the cities and all 7 in the farm areas can be climbed. On 6 of them one strip of grass crosses the road, a step of one block.
+  Fixed on 2026-12-25 and measured again in three places with `dev/servertest/city.sh`: 19 ramps, none bad.
 - Every small house beside a ramp that has a door at street height can be entered. The first version of this check, against the offline plan, was wrong.
 - City streets meet the wild land within one block on 97 to 99% of the edge.
 - At the top of ramps 307 of 324 places have a railing (23 before the railings were added). Walls under a higher neighbourhood are made of the
@@ -75,7 +76,9 @@ Generation Improver (SGI)" do it for ordinary structures and have Forge 1.20.1 v
 
 The scripts all ran on a test server on 2026-12-25 (`dev/servertest`), but not with a real client. `main` first: pull, add Regions Unexplored 0.5.6 by hand, make a new world. Then in this order: the world opens, city layout and
 regions, open city edges, zombies in buildings after day one (`nests:` lines in `logs/kubejs/server.log`), soldiers that shoot, gore, and
-`restoreLimbsOnDeath`.
+`restoreLimbsOnDeath`. Also feel out the fights: since 2026-12-25 hits really land on the arms, legs and heads of mobs (before, arm shots and every melee hit counted as the torso),
+so they may be easier or harder than you are used to. A mob whose arm is crippled now drops what it holds, so guns may turn up more often.
+And distant zombies and soldiers react now where some stood frozen before (`notes/NOTES.md`, "distant mobs froze"), so expect more of them to come.
 
 ## 3. Smaller open points
 
