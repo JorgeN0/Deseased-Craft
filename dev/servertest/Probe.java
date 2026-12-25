@@ -19,7 +19,11 @@ public class Probe {
     private Zombie zombie;
     private final Scenarios tests = new Scenarios();
     private final Shooting shooting = new Shooting();
+    private final SpawnStress stress = new SpawnStress();
     private int tick;
+    public static int scriptTicks;
+    private int lastScriptTick;
+    private boolean stressing;
     private boolean finished;
 
     public Probe() {
@@ -87,7 +91,17 @@ public class Probe {
                 zombie.m_146870_();
                 shooting.start(world);
             }
-            return t > 220 && shooting.done(t);
+            if (t <= 220) return false;
+            if (!stressing) {
+                if (!shooting.done(t)) return false;
+                lastScriptTick = scriptTicks;
+                stress.start(world);
+                stressing = true;
+                return false;
+            }
+            boolean ran = scriptTicks > lastScriptTick;
+            lastScriptTick = scriptTicks;
+            return stress.finished(ran);
         }
         check("listed player ticks", list.m_11314_().contains(player) && player.m_19880_().contains("dc_tick"));
         System.out.println("Zombie alive=" + zombie.m_6084_() + " ticks=" + zombie.f_19797_);

@@ -77,6 +77,7 @@ function setup(mods = ['apocalypsenow', 'mobstacz']) {
     'net.minecraft.world.entity.EquipmentSlot': { MAINHAND: mainHand },
     'net.minecraft.world.item.ItemStack': { EMPTY: empty },
     'java.util.WeakHashMap': JavaWeakHashMap,
+    'java.util.Collections': { synchronizedMap: map => map },
   };
   const Java = { loadClass(name) {
     assert.ok(Object.hasOwn(classes, name), `Unexpected Java class ${name}`);

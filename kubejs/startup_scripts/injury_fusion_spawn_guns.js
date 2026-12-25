@@ -116,7 +116,8 @@
 	let hand = Java.loadClass('net.minecraft.world.entity.EquipmentSlot').MAINHAND;
 	let empty = Java.loadClass('net.minecraft.world.item.ItemStack').EMPTY;
 	let WeakHashMap = Java.loadClass('java.util.WeakHashMap');
-	let saved = new WeakHashMap();
+	// Mobs also spawn on the world generation threads, several at once
+	let saved = Java.loadClass('java.util.Collections').synchronizedMap(new WeakHashMap());
 	let starter = {
 		'apocalypsenow:soldiers': 'taser',
 		'apocalypsenow:soldiers_02': 'electric_baton',

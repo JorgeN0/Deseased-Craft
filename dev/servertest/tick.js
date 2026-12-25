@@ -18,3 +18,8 @@
     }
 })
 })()
+
+;(() => {
+  let probe = Java.loadClass('dcprobe.Probe')
+  ServerEvents.tick(() => { probe.scriptTicks++ })
+})()
