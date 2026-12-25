@@ -153,8 +153,8 @@ const crack = () => Object.values(W.cracks)[0];
 check(crack() >= 5, 'cracked to stage ' + crack());
 const item = (id, tags) => { const it = { id, used: 0, hasTag: t => (tags || []).includes(t), shrink: n => { it.used += n; } }; return it; };
 let planks = item('minecraft:oak_planks', ['minecraft:planks']);
-let ev = W.post(W.H.right, { hand: 'MAIN_HAND', level: W.level, block: W.blockAt(3, 64, 0), item: planks, player: A });
-check(ev.cancelled && planks.used == 1 && crack() < 5, 'one plank patches half the damage (stage now ' + crack() + ')');
+let ev = W.post(W.H.right, { hand: 'MAIN_HAND', level: W.level, block: W.blockAt(3, 65, 0), item: planks, player: A });
+check(ev.cancelled && planks.used == 1 && crack() < 5, 'upper door: one plank patches half the damage (stage now ' + crack() + ')');
 ev = W.post(W.H.right, { hand: 'MAIN_HAND', level: W.level, block: W.blockAt(3, 64, 0), item: planks, player: A });
 check(planks.used == 2 && crack() == -1, 'second plank: fully repaired');
 ev = W.post(W.H.right, { hand: 'MAIN_HAND', level: W.level, block: W.blockAt(3, 64, 0), item: planks, player: A });
@@ -163,6 +163,11 @@ z = W.zombie(4.5, 64, 0.5, { target: A }); W.run(10); z.alive = false;
 const dirt = item('minecraft:dirt');
 ev = W.post(W.H.right, { hand: 'MAIN_HAND', level: W.level, block: W.blockAt(3, 64, 0), item: dirt, player: A });
 check(!ev.cancelled && dirt.used == 0, 'wrong item does nothing');
+z = W.zombie(4.5, 64, 0.5, { target: A }); W.run(2);
+W.post(W.H.broken, { level: W.level, block: W.blockAt(3, 65, 0) });
+check(crack() == -1, 'breaking upper door clears lower cracks');
+W.run(4); z.alive = false;
+check(crack() >= 0, 'replacement door takes fresh damage');
 W.run(70); check(crack() == -1, 'left alone for a minute, the damage mends');
 noWarnings(W);
 
@@ -184,6 +189,19 @@ be(20, 64, 5, 'immersiveengineering:diesel_generator', { saveWithoutMetadata: ()
 W.run(6);
 check(farish.moves.length >= 1 && W.za.length == 2 && W.za.every(z => z.s == 60), 'diesel engine and IE generator are loud (64 blocks)');
 noWarnings(W);
+
+head('gunfire cooldown');
+let advance;
+global.ServerEvents = { tick: f => { advance = f; } };
+W = world(); advance();
+let listener = W.zombie(12, 64, 0);
+global.injuryFusionNoise(W.level, 0, 64, 0, false);
+global.injuryFusionNoise(W.level, 0, 64, 0, false);
+check(listener.moves.length == 1, 'automatic fire throttled in the same dimension');
+W.level.dimension = 'minecraft:the_nether';
+global.injuryFusionNoise(W.level, 0, 64, 0, false);
+check(listener.moves.length == 2, 'same coordinates in another dimension still heard');
+delete global.ServerEvents;
 
 head('gunfire');
 W = world(); A = W.player('Alice', 0, 64, 0); let g1 = W.zombie(50, 64, 0), g2 = W.zombie(12, 64, 0);

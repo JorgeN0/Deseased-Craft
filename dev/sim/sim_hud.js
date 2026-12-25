@@ -164,6 +164,15 @@ ok(!steve.persistentData.contains('if_mb_torso'), 'players get no mob body damag
 const fireHit = mobOf(Monster, 'spore:inf_human'); hurt(fireHit, source('onFire', null, null), 4);
 ok(Object.keys(fireHit.persistentData.m).length == 0, 'fire damage has no body part');
 
+let previous = ['if_hud_hit_part', 'if_hud_hit_at', 'if_hud_bleed_part'];
+steve.persistentData.putString('if_hud_bleed_part', 'left_arm');
+ok(previous.every(k => steve.persistentData.contains(k)), 'HUD remembers hit and bleed before death');
+fire('resp', { player: steve });
+ok(previous.every(k => !steve.persistentData.contains(k)), 'respawn forgets hit and bleed locations and time');
+
+let fits = h => global.injuryFusionMobBody.eligible(mobOf(Monster, 'example:survivor', { h }));
+ok(!fits(0.8) && fits(1.8) && !fits(0.8), 'same mob type checked at each size');
+
 const warns = logs.filter(l => /^[WE]/.test(l));
 ok(warns.length == 0, 'no warnings: ' + warns.join(' || '));
 console.log(bad ? bad + ' of ' + checks + ' checks FAILED' : 'hud + mob body: all ' + checks + ' checks passed');

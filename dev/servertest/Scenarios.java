@@ -12,6 +12,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
@@ -57,6 +59,15 @@ final class Scenarios {
         check("city biome tag", command(s, "fillbiome -462 194 -958 -450 206 -946 minecraft:cherry_grove") > 0
             && command(s, "execute if biome -456 200 -952 #deceasedcraft:highrise_residential") > 0);
         MinecraftForge.EVENT_BUS.addListener(this::observeShot);
+        MinecraftForge.EVENT_BUS.addListener(this::equipNest);
+    }
+
+    private void equipNest(MobSpawnEvent.FinalizeSpawn event) {
+        if (event.getSpawnType() != MobSpawnType.SPAWNER || !(event.getEntity() instanceof Zombie z)) return;
+        var sword = new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft:iron_sword")));
+        sword.m_41784_().m_128359_("probe", "nest_sword");
+        sword.m_41784_().m_128405_("Damage", 7);
+        z.m_8061_(EquipmentSlot.OFFHAND, sword);
     }
 
     private void observeShot(GunFireEvent e) {
@@ -65,12 +76,12 @@ final class Scenarios {
 
     // Use TaCZ's projectile as the direct entity. Deliver controlled impacts
     // through LivingEntity.hurt, independent of aiming, spread and gun AI.
-    private static void hit(LivingEntity victim, LivingEntity shooter, double height) {
+    private static boolean hit(LivingEntity victim, LivingEntity shooter, int immunity) {
         var world = victim.m_9236_();
         var bullet = new EntityKineticBullet(EntityKineticBullet.TYPE, world);
-        bullet.m_6034_(victim.m_20185_(), victim.m_20186_()+height, victim.m_20189_());
-        victim.f_19802_ = 0;
-        victim.m_6469_(victim.m_269291_().m_269299_(bullet, shooter), 2f);
+        bullet.m_6034_(victim.m_20185_(), victim.m_20186_()+1, victim.m_20189_());
+        victim.f_19802_ = immunity;
+        return victim.m_6469_(victim.m_269291_().m_269299_(bullet, shooter), 2f);
     }
 
     ServerPlayer step(MinecraftServer s, ServerPlayer p, Zombie z, int t) throws Exception {
@@ -103,12 +114,14 @@ final class Scenarios {
             MinecraftForge.EVENT_BUS.post(new GunFireEvent(survivor, gun, LogicalSide.SERVER));
             check("gunfire noise handler", p.m_19880_().contains("dc_noise"));
             check("Shots Fired hides and restores mob gun", hidden && "tacz:m870".equals(gun.m_41784_().m_128461_("GunId")));
-            hit(survivor, p, 1);
+            hit(survivor, p, 0);
             check("mob torso damage", data(survivor).m_128459_("if_mb_torso") > 0);
-            hit(p, survivor, 1);
+            hit(p, survivor, 0);
             check("bullet wound", pd.m_128451_("if_bullet_open") > 0 || pd.m_128461_("if_bullets").startsWith("1"));
+            check("immune pellet rejected without shotgun gore",
+                !hit(p, survivor, 20) && !pd.m_128441_("if_gutted"));
             check("HUD hit location", "torso".equals(pd.m_128461_("if_hud_hit_part")));
-            hit(p, survivor, 1);
+            hit(p, survivor, 0);
             check("bleeding effect", p.m_21023_(ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation("apocalypsenow:severebleeding"))));
             check("shotgun gore", pd.m_128441_("if_gutted") &&
                 command(s, "execute if entity @e[type=item,nbt={Item:{id:\"injury_fusion:intestines\"}}]") > 0);
@@ -136,11 +149,17 @@ final class Scenarios {
         }
         if (t == 175) {
             check("nest removed spawner", world.m_8055_(new BlockPos(-440, 200, -952)).m_60795_());
-            boolean placed = false;
+            boolean placed = false, gear = false;
             for (Entity e : world.m_8583_()) {
-                if (e instanceof Zombie && data(e).m_128461_("if_nest").contains(",-440,200,-952,")) placed = true;
+                if (e instanceof Zombie nestZombie && data(e).m_128461_("if_nest").contains(",-440,200,-952,")) {
+                    placed = true;
+                    String saved = data(e).m_128461_("if_nest_gear");
+                    gear |= saved.contains("nest_sword") && !saved.contains("Damage:7")
+                        && nestZombie.m_21206_().m_41784_().m_128451_("Damage") == 7;
+                }
             }
             check("nest placed hidden zombies", placed);
+            check("nest remembers sword data without copying wear or changing the item", gear);
         }
         return p;
     }

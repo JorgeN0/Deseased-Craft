@@ -173,14 +173,11 @@
 		if (!(e instanceof MobClass)) return false;
 		let id = String(e.type);
 		if (eligibleCache[id] === undefined) {
-			let ok = id.indexOf('minecraft:') != 0 && !NOT_HUMANOID.test(id) && !ppsHandled(e);
-			if (ok) {
-				let h = Number(MC(e, 'getBbHeight')), w = Number(MC(e, 'getBbWidth'));
-				ok = h >= 1.2 && h <= 2.7 && w <= 1.2; // roughly human-shaped and human-sized
-			}
-			eligibleCache[id] = ok;
+			eligibleCache[id] = id.indexOf('minecraft:') != 0 && !NOT_HUMANOID.test(id) && !ppsHandled(e);
 		}
-		return eligibleCache[id];
+		if (!eligibleCache[id]) return false;
+		let h = Number(MC(e, 'getBbHeight')), w = Number(MC(e, 'getBbWidth'));
+		return h >= 1.2 && h <= 2.7 && w <= 1.2;
 	}
 
 	function rad(deg) { return Number(deg) * Math.PI / 180; }

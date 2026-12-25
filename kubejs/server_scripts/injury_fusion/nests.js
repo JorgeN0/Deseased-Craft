@@ -150,6 +150,9 @@
 	MC_SRG.putString = ['m_128359_'];
 	MC_SRG.getCompound = ['m_128469_'];
 	MC_SRG.remove = ['m_128473_'];
+	MC_SRG.getTag = ['m_41783_'];                 // ItemStack
+	MC_SRG.copy = ['m_6426_'];                   // CompoundTag
+	MC_SRG.isEmpty = ['m_128456_'];              // CompoundTag
 	MC_SRG.getChunkSource = ['m_7726_'];
 	MC_SRG.getChunkNow = ['m_7131_'];
 	MC_SRG.getAllSlots = ['m_20158_'];
@@ -345,9 +348,19 @@
 		return false;
 	}
 	function gearOf(e) {
-		let it = MC(e, 'getAllSlots').iterator(), ids = [];
-		while (it.hasNext()) ids.push(String(MC(it, 'next').id));
-		return ids.join(',');
+		let it = MC(e, 'getAllSlots').iterator(), gear = [];
+		while (it.hasNext()) {
+			let stack = MC(it, 'next'), id = String(stack.id);
+			// Rhino treats empty stacks as null inside MC().
+			let tag = id == 'minecraft:air' ? null : MC(stack, 'getTag');
+			if (tag != null) {
+				tag = MC(tag, 'copy');
+				MC(tag, 'remove', 'Damage');
+				if (!MC(tag, 'isEmpty')) id += String(tag);
+			}
+			gear.push(id);
+		}
+		return gear.join(',');
 	}
 	// 'placed', 'nowhere' (no hidden place right now) or 'refused' (another mod said no, e.g. In Control on day one)
 	// spare: mobs that found no place, by type. Never added to the world, so the next spot can try with the same one.
@@ -448,10 +461,12 @@
 		let p = event.player;
 		try {
 			if (MC(p, 'isSpectator')) return;
-			let level = levelOf(p), dim = dimOf(level);
+			let level = levelOf(p), dim = dimOf(level), uuid = uuidOf(p);
 			// Everyone is noted first and served half a second later, so nobody's view is forgotten
-			if (now == 6) { online[uuidOf(p)] = { p: p, dim: dim, at: ticks }; return; }
+			if (now == 6) { online[uuid] = { p: p, dim: dim, at: ticks }; return; }
 			if (dim != CFG.DIMENSION) return;
+			let seen = online[uuid];
+			if (!seen || seen.at != ticks - 10 || seen.dim != dim || seen.p !== p) return;
 			let server = MC(p, 'getServer');
 			scanAround(p, level, server, dim);
 			wake(p, level, server, dim);

@@ -8,7 +8,22 @@ let fails = 0, passes = 0;
 function check(name, ok, extra) { if (ok) passes++; else { fails++; console.log('FAIL ' + name + (extra !== undefined ? '  -> ' + extra : '')); } }
 
 class Tag { constructor() { this.m = new Map(); } contains(k) { return this.m.has(k); } getString(k) { return this.m.get(k) || ''; } putString(k, v) { this.m.set(k, String(v)); } remove(k) { this.m.delete(k); }
-  put(k, v) { if (!(v instanceof Tag)) throw new Error('not a tag'); this.m.set(k, v); } getCompound(k) { return this.m.get(k) || new Tag(); } }
+  put(k, v) { if (!(v instanceof Tag)) throw new Error('not a tag'); this.m.set(k, v); } getCompound(k) { return this.m.get(k) || new Tag(); }
+  putInt(k, v) { this.m.set(k, v); }
+  isEmpty() { return this.m.size === 0; }
+  copy() {
+    let tag = new Tag();
+    for (let [k, v] of this.m) tag.m.set(k, v instanceof Tag ? v.copy() : v);
+    return tag;
+  }
+  toString() {
+    let fields = [...this.m.keys()].sort().map(k => {
+      let value = this.m.get(k);
+      return JSON.stringify(k) + ':' + (value instanceof Tag ? String(value) : JSON.stringify(value));
+    });
+    return '{' + fields.join(',') + '}';
+  }
+}
 class Vec3 { constructor(x, y, z) { this.x = x; this.y = y; this.z = z; } }
 class Clip { constructor(a, b, see) { Object.assign(this, { a, b, see }); } }
 class Pos { constructor(x, y, z) { this.p = [x, y, z]; } getX() { return this.p[0]; } getY() { return this.p[1]; } getZ() { return this.p[2]; } }
@@ -52,7 +67,8 @@ function newWorld(saved) {
       { loadClass: n => { if (!classes[n]) throw new Error('no class ' + n); return classes[n]; } },
       { spawned: f => w.on.spawned.push(f) }, { tick: f => w.on.tick.push(f) }, { tick: f => w.on.ptick.push(f) }, con);
   };
-  w.seconds = n => { for (let i = 0; i < n * 20; i++) { w.on.tick.forEach(f => f({ server: w })); w.players.forEach(p => w.on.ptick.forEach(f => f({ player: p }))); } };
+  w.ticks = n => { for (let i = 0; i < n; i++) { w.on.tick.forEach(f => f({ server: w })); w.players.forEach(p => w.on.ptick.forEach(f => f({ player: p }))); } };
+  w.seconds = n => w.ticks(n * 20);
   w.waiting = () => [...(w.persistentData.m.get('if_nests') || new Tag()).m.values()].join(';').split(';').filter(Boolean).reduce((a, s) => a + Number(s.split(',')[3]), 0);
   w.zombies = () => w.ents.filter(e => !e.removed && e.alive).length;
   w.player = (x, y, z) => { const p = { x, y, z, getX() { return this.x; }, getY() { return this.y; }, getZ() { return this.z; }, isSpectator: () => !!p.spec, getEyePosition: () => new Vec3(p.x, p.y + 1.6, p.z), getServer: () => w, level: level, stringUuid: 'p' + w.players.length }; w.players.push(p); return p; };
@@ -66,12 +82,19 @@ class Mob {
   get level() { return this.w.level; } moveTo(x, y, z) { this.x = x; this.y = y; this.z = z; } getX() { return this.x; } getY() { return this.y; } getZ() { return this.z; }
   isAlive() { return this.alive; } isRemoved() { return this.removed; } getTarget() { return this.target; } discard() { this.removed = true; }
   blockPosition() { return new Pos(this.x, this.y, this.z); } setPersistenceRequired() { this.persistent = true; } isSpawnCancelled() { return !!this.cancelled; }
-  getAllSlots() { return { iterator: () => iter([{ id: this.hand || 'minecraft:air' }, { id: 'minecraft:air' }]) }; } hasCustomName() { return !!this.named; }
+  getAllSlots() { return { iterator: () => iter([{ id: this.hand || 'minecraft:air', getNbt: () => this.handTag || null }, { id: 'minecraft:air' }]) }; } hasCustomName() { return !!this.named; }
 }
 // A closed room of 11x11 around x,z, three high, with a ceiling. wall: block on the west side
 function room(w, x, z, wall) {
   for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) for (let y = 64; y <= 67; y++)
     if (y === 67 || Math.abs(a) === 6 || Math.abs(b) === 6) w.set(x + a, y, z + b, a === -6 && y < 67 ? wall || 'stone' : 'stone');
+}
+
+function waitingWorld(count) {
+  let w = newWorld(), spots = new Tag();
+  spots.putString('minecraft:overworld|6|0', '100,64,0,' + count + ',minecraft:zombie');
+  w.persistentData.put('if_nests', spots);
+  return w;
 }
 
 // ---- taking spawners out ----
@@ -109,6 +132,21 @@ check('a second player\'s view counts too', w.zombies() === 0 && w.saw === 0);
 w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 90, 0.5); w.seconds(10);
 check('spots far above or below stay asleep', w.zombies() === 0);
 
+// The player is in plain sight of the nest at phase 16 but was absent from its phase-6 snapshot.
+w = waitingWorld(2); w.ticks(6); w.player(80.5, 64, 0.5); w.ticks(10);
+check('a player joining after phase 6 waits for the next cycle', w.zombies() === 0 && w.waiting() === 2);
+room(w, 100, 0); w.ticks(20);
+check('a newly noted player can wake a hidden nest', w.zombies() === 2 && w.saw === 0);
+w = waitingWorld(2); room(w, 100, 0); w.player(80.5, 64, 0.5); w.ticks(6);
+w.players.pop(); w.player(80.5, 64, 0.5); w.ticks(10);
+check('a player rejoining with the same UUID waits for the next cycle', w.zombies() === 0 && w.waiting() === 2);
+w = waitingWorld(2); room(w, 100, 0); p = w.player(-200, 64, 0.5); w.ticks(20);
+p.spec = true; w.ticks(6); p.spec = false; p.x = 80.5; w.ticks(10);
+check('a player leaving spectator after phase 6 cannot wake the nest', w.zombies() === 0 && w.waiting() === 2);
+w = waitingWorld(2); p = w.player(80.5, 64, 0.5);
+p.level = { dimension: 'minecraft:the_nether' }; w.ticks(6); p.level = w.level; w.ticks(10);
+check('a player switching dimension after phase 6 cannot wake the nest', w.zombies() === 0 && w.waiting() === 2);
+
 // ---- limits ----
 w = newWorld(); for (let x = 0; x < 4; x++) for (let z = 0; z < 4; z++) { room(w, 100 + x * 12, z * 12); for (const d of [-2, 2]) w.set(100 + x * 12 + d, 64, z * 12, 'spawner'); }
 p = w.player(60.5, 64, 18.5); w.seconds(6); total = w.waiting(); p.x = 118.5; p.y = 68; w.seconds(1);
@@ -132,6 +170,27 @@ check('a zombie chasing someone is not put away', w.zombies() === 1);
 w = newWorld(); room(w, 100, 0); w.set(100, 64, 0, 'spawner'); p = w.player(80.5, 64, 0.5); w.seconds(20); total = w.zombies();
 w.ents[0].hand = 'tacz:modern_kinetic_gun'; w.ents[1].named = true; p.x = -200; w.seconds(10);
 check('a zombie that picked something up or was named stays with it', w.zombies() === 2 && w.waiting() === total - 2, w.zombies() + '+' + w.waiting());
+w = waitingWorld(3); room(w, 100, 0); p = w.player(80.5, 64, 0.5);
+w.level.createEntity = id => {
+  let mob = new Mob(id, w), stats = new Tag();
+  mob.hand = 'minecraft:iron_sword';
+  mob.handTag = new Tag();
+  mob.handTag.putInt('Damage', 2);
+  stats.putInt('Damage', 9);
+  mob.handTag.put('stats', stats);
+  return mob;
+};
+w.seconds(20);
+let [worn, namedGear, changedStats] = w.ents;
+check('remembering equipment leaves the original wear value intact', worn.handTag.contains('Damage'));
+worn.handTag.putInt('Damage', 4);
+let display = new Tag(); display.putString('Name', 'My sword'); namedGear.handTag.put('display', display);
+changedStats.handTag.getCompound('stats').putInt('Damage', 8);
+p.x = -200; w.seconds(10);
+check('an item wearing out still allows its zombie to go back to waiting', worn.removed && w.waiting() >= 1);
+check('a same-id item with a custom name keeps its zombie in the world', !namedGear.removed);
+check('a change to nested Damage NBT also keeps its zombie in the world', !changedStats.removed);
+check('checking equipment leaves the changed wear value intact', worn.handTag.m.get('Damage') === 4);
 w = newWorld(); w.set(100, 64, 0, 'spawner'); w.loaded = () => false; w.player(80.5, 64, 0.5); w.seconds(20);
 check('chunks still being generated are left for later', w.calls === 0); w.loaded = () => true; w.seconds(20);
 check('and searched once they are ready', w.waiting() >= 2);

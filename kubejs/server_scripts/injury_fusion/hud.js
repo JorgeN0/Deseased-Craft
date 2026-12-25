@@ -368,7 +368,13 @@
 	});
 	PlayerEvents.loggedIn(function (event) { delete sent[String(event.player.stringUuid)]; });
 	PlayerEvents.loggedOut(function (event) { delete sent[String(event.player.stringUuid)]; });
-	PlayerEvents.respawned(function (event) { delete sent[String(event.player.stringUuid)]; });
+	PlayerEvents.respawned(function (event) {
+		delete sent[String(event.player.stringUuid)];
+		let pd = event.player.persistentData;
+		forget(pd, 'if_hud_hit_part');
+		forget(pd, 'if_hud_hit_at');
+		forget(pd, 'if_hud_bleed_part');
+	});
 
 	// Remember where the player was last hurt (same rules as mob_body.js).
 	function rad(deg) { return Number(deg) * Math.PI / 180; }

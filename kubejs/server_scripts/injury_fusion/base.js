@@ -220,6 +220,7 @@
 	// KubeJS replaces level.dimension with its own property (a ResourceLocation), so handle both.
 	function dimRL(level) { let d = level.dimension; return (typeof d == "function") ? MC(MC(level, 'dimension'), 'location') : d; }
 	function dimOf(level) { return String(dimRL(level)); }
+	function damageBlock(b) { return String(MC(b.properties, 'get', 'half')) == 'upper' ? b.down : b; }
 	function posKey(level, pos) { return dimOf(level) + '|' + MC(pos, 'getX') + '|' + MC(pos, 'getY') + '|' + MC(pos, 'getZ'); }
 
 	function isZombie(e) {
@@ -274,8 +275,7 @@
 				let b = MC(level, 'getBlock', cols[c][0], by + dy, cols[c][1]);
 				let tier = tierOf(b, horde);
 				if (!tier) continue;
-				if (String(b.properties.get('half')) == 'upper') b = b.down; // a door: always damage the bottom half
-				return { block: b, tier: tier };
+				return { block: damageBlock(b), tier: tier };
 			}
 		}
 		return null;
@@ -343,7 +343,7 @@
 
 	// Breaking or replacing a block clears its damage
 	BlockEvents.broken(event => {
-		let key = posKey(event.level, event.block.pos);
+		let key = posKey(event.level, damageBlock(event.block).pos);
 		let d = damage[key];
 		if (!d) return;
 		try { MC(d.level, 'destroyBlockProgress', d.crack, d.pos, -1); } catch (e) { /* ignore */ }
@@ -353,11 +353,12 @@
 	// Patch up a damaged block: planks for wood, an iron ingot for iron doors, bars and logs
 	BlockEvents.rightClicked(event => {
 		if (String(event.hand) != 'MAIN_HAND') return;
-		let key = posKey(event.level, event.block.pos);
+		let block = damageBlock(event.block);
+		let key = posKey(event.level, block.pos);
 		let d = damage[key];
 		if (!d) return;
 		let tier = null;
-		for (let i = 0; i < TIERS.length; i++) if (MC(event.block, 'hasTag', TIERS[i].tag)) tier = TIERS[i];
+		for (let i = 0; i < TIERS.length; i++) if (MC(block, 'hasTag', TIERS[i].tag)) tier = TIERS[i];
 		if (!tier || !tier.repair) return;
 		let item = event.item;
 		let ok = tier.repair.indexOf('minecraft:planks') == 0 ? MC(item, 'hasTag', tier.repair) : String(item.id) == tier.repair;
@@ -403,7 +404,7 @@
 		// Automatic fire and mobs shooting send many shots from one spot; the first one in 1.5 s already
 		// wakes every zombie in range, so the rest skip the (large) search for zombies.
 		if (serverTicks >= 0) {
-			let key = Math.floor(x / 8) + ',' + Math.floor(y / 8) + ',' + Math.floor(z / 8) + (quiet ? 'q' : '');
+			let key = dimOf(level) + '|' + Math.floor(x / 8) + ',' + Math.floor(y / 8) + ',' + Math.floor(z / 8) + (quiet ? 'q' : '');
 			if (recentNoise[key] !== undefined && serverTicks - recentNoise[key] < 30) return 0;
 			recentNoise[key] = serverTicks;
 			if (++recentNoiseCount > 256) {

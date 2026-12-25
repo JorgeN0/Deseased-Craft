@@ -40,9 +40,13 @@
 		getString: ['m_128461_', 'm_130668_', 'm_128778_', 'm_97040_', 'm_119968_'],
 		getStringUUID: ['m_20149_'],
 		hurt: ['m_220157_', 'm_6469_', 'm_31141_', 'm_31120_'],
+		isAlive: ['m_6084_', 'm_107276_'],
+		isBlocking: ['m_21254_'],
+		isCreative: ['m_7500_', 'm_46408_', 'm_257552_', 'm_9295_'],
 		isInvertedHealAndHarm: ['m_21222_'],
 		isPlayer: ['m_230897_'],
 		isShiftKeyDown: ['m_6144_', 'm_134360_'],
+		isSpectator: ['m_5833_'],
 		name: ['m_7326_', 'm_246162_', 'm_183497_', 'm_246038_', 'm_137474_', 'm_214655_', 'm_267684_'],
 		next: ['m_64707_', 'm_213766_', 'm_261203_', 'm_13972_'],
 		overworld: ['m_129783_', 'm_255226_', 'm_246737_', 'm_226420_', 'm_255262_', 'm_194807_'],
@@ -134,6 +138,13 @@
 	let AxeItem = Java.loadClass('net.minecraft.world.item.AxeItem');
 	let TimelessAPI = null;
 	try { TimelessAPI = Java.loadClass('com.tacz.guns.api.TimelessAPI'); } catch (x) { console.warn('[injury_fusion] gore: TaCZ API not found, shotguns are recognised by name only'); }
+	let HR = (function () {
+		try { return Java.loadClass('net.blay09.mods.hardcorerevival.api.HardcoreRevivalAPI'); } catch (e) { return null; }
+	})();
+	function knockedOut(p) {
+		if (HR == null) return false;
+		try { return !!HR.isKnockedOut(p); } catch (e) { return false; }
+	}
 
 	let CFG = {
 		BLAST_RANGE: 6,            // blocks: no limb comes off from further than this
@@ -187,7 +198,7 @@
 		if (a == b) return true;
 		try { return Number(MC(a, 'getId')) == Number(MC(b, 'getId')); } catch (x) { return false; }
 	}
-	function isPlayer(e) { try { return !!e.isPlayer(); } catch (x) { return false; } }
+	function isPlayer(e) { try { return !!MC(e, 'isPlayer'); } catch (x) { return false; } }
 
 	let fxCache = {};
 	function fx(id) {
@@ -410,13 +421,16 @@
 	EntityEvents.hurt(function (event) {
 		let e = event.entity;
 		try {
+			let player = isPlayer(e);
+			// Forge LivingAttackEvent fires before blocking and hurt immunity are resolved.
+			if (player && (MC(e, 'isCreative') || MC(e, 'isSpectator') || knockedOut(e))) return;
+			if (MC(e, 'isBlocking') || Number(e.invulnerableTime) > 10) return;
 			let body = global.injuryFusionMobBody;
 			if (body == null) { warnOnce('setup', 'mob_body.js did not load'); return; }
 			let src = event.source, direct = null, attacker = null;
 			try { direct = MC(src, 'getDirectEntity'); } catch (x) { }
 			try { attacker = MC(src, 'getEntity'); } catch (x) { }
 			if (direct == null || attacker == null) return;
-			let player = isPlayer(e);
 			if (!player && !gutsOK(e, body)) { logOnce('nogore ' + typeOf(e), typeOf(e) + ' has no gore of ours (no guts, or not a body we track)'); return; }
 			if (same(direct, attacker)) onBlade(e, player, attacker, src, body, Number(event.damage));
 			else if (isBullet(direct)) onPellet(e, player, attacker, src, body);
@@ -435,6 +449,7 @@
 		let p = event.player;
 		if (!secondTick(p, 17)) return;
 		try {
+			if (!MC(p, 'isAlive') || MC(p, 'isSpectator') || knockedOut(p)) return;
 			let pd = p.persistentData;
 			if (!MC(pd, 'contains', K.gutted)) return;
 			if (!hasFx(p, 'apocalypsenow:severebleeding')) addFx(p, 'apocalypsenow:severebleeding', 600, 0);

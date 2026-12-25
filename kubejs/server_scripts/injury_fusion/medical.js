@@ -51,6 +51,7 @@
 		getServer: ['m_7654_', 'm_20194_', 'm_81377_', 'm_183377_', 'm_7873_', 'm_9722_'],
 		getString: ['m_128461_', 'm_130668_', 'm_128778_', 'm_97040_', 'm_119968_'],
 		isAlive: ['m_6084_', 'm_107276_'],
+		isBlocking: ['m_21254_'],
 		isCreative: ['m_7500_', 'm_46408_', 'm_257552_', 'm_9295_'],
 		isPlayer: ['m_230897_'],
 		isShiftKeyDown: ['m_6144_', 'm_134360_'],
@@ -173,7 +174,8 @@
 		'apocalypsenow:soldier_helmet', 'apocalypsenow:hazmat_suit_helmet'
 	];
 	let ANTIBIOTICS = ['apocalypsenow:antibiotics', 'apocalypsenow:homemadeantibiotics'];
-	let CLEANERS = ['apocalypsenow:cleanrags', 'apocalypsenow:bandage', 'apocalypsenow:suturekit', 'apocalypsenow:medicalkit'];
+	let DRESSINGS = ['apocalypsenow:cleanrags', 'apocalypsenow:bandage', 'apocalypsenow:rags'];
+	let STITCH_KITS = ['apocalypsenow:suturekit', 'apocalypsenow:medicalkit'];
 
 	// Per-player saved data keys. abxUntil, numbUntil and interactAt are shared with limbs.js.
 	let K = {
@@ -541,6 +543,13 @@
 		status(p, pd, t, bleeding || severe);
 	});
 
+	function refusesDressing(m, p, id) {
+		let guts = global.injuryFusionGuts;
+		if (!guts || DRESSINGS.indexOf(id) < 0 || !guts.isGutted(p)) return false;
+		guts.treat(p, id, m);
+		return true;
+	}
+
 	// Using items on yourself
 	ItemEvents.rightClicked(event => {
 		let p = event.player;
@@ -575,9 +584,14 @@
 			return;
 		}
 
-		if (CLEANERS.indexOf(id) >= 0) {
-			if (global.injuryFusionGuts) global.injuryFusionGuts.treat(p, id, p); // gore.js: guts out need stitching
-			if (anyFx(p, BLEEDING) || anyFx(p, SEVERE) || id == 'apocalypsenow:suturekit' || id == 'apocalypsenow:medicalkit') cleanWound(p, false);
+		if (refusesDressing(p, p, id)) return MC(event, 'cancel');
+		if (STITCH_KITS.indexOf(id) >= 0) {
+			if (global.injuryFusionGuts) global.injuryFusionGuts.treat(p, id, p);
+			cleanWound(p, false);
+			return;
+		}
+		if (id == 'apocalypsenow:bandage' || id == 'apocalypsenow:cleanrags') {
+			if (anyFx(p, BLEEDING) || anyFx(p, SEVERE)) cleanWound(p, false);
 			return;
 		}
 		if (id == 'apocalypsenow:rags') {
@@ -646,7 +660,7 @@
 			if (global.injuryFusionGuts) global.injuryFusionGuts.treat(p, 'apocalypsenow:medicalkit', m);
 			heal(p, 8);
 			giveFx(p, 'minecraft:regeneration', 15, 1);
-			['apocalypsenow:bleeding', 'apocalypsenow:scratch'].forEach(id => clearFx(p, id));
+			['apocalypsenow:bleeding', 'apocalypsenow:severebleeding', 'apocalypsenow:scratch'].forEach(id => clearFx(p, id));
 			giveFx(p, 'apocalypsenow:bandaged', 15, 1);
 			cleanWound(p, true);
 			told(m, p, '§aYou patched up ' + nameOf(p) + ' with a medical kit.', '§a' + nameOf(m) + ' patched you up with a medical kit.');
@@ -746,9 +760,10 @@
 		let m = event.player;
 		let p = event.target;
 		if (p == null || !MC(p, 'isPlayer') || MC(p, 'getId') == MC(m, 'getId')) return;
-		let handler = ON_OTHERS[String(event.item.id)];
+		let id = String(event.item.id);
+		let handler = ON_OTHERS[id];
 		if (!handler) return;
-		let used = handler(m, p);
+		let used = !refusesDressing(m, p, id) && handler(m, p);
 		MC(m.persistentData, 'putLong', K.interactAt, now(m)); // stops the same click also using it on yourself
 		if (used && !MC(m, 'isCreative')) MC(event.item, 'shrink', 1);
 		MC(event, 'cancel'); // must be last
@@ -764,7 +779,8 @@
 
 	EntityEvents.hurt(event => {
 		let p = event.entity;
-		if (!MC(p, 'isPlayer')) return;
+		if (!MC(p, 'isPlayer') || MC(p, 'isCreative') || MC(p, 'isSpectator') || knockedOut(p)) return;
+		if (MC(p, 'isBlocking') || Number(p.invulnerableTime) > 10) return;
 		let src = event.source;
 		let attacker = MC(src, 'getEntity');
 		let direct = MC(src, 'getDirectEntity');

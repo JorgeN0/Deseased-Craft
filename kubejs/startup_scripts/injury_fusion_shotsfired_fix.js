@@ -17,40 +17,43 @@
 	}
 	let HIDDEN_ID = 'injury_fusion:no_casing';
 	// Readable Minecraft method name if KubeJS translated it, otherwise Minecraft's internal name.
-	let call = (o, names, a, b) => {
+	let MC = (o, names, a, b) => {
 		for (let i = 0; i < names.length; i++) {
 			if (typeof o[names[i]] == 'function') return b === undefined ? (a === undefined ? o[names[i]]() : o[names[i]](a)) : o[names[i]](a, b);
 		}
 		throw new TypeError('no method ' + names[0]);
 	};
-	let isPlayer = (e) => typeof e.isPlayer == 'function' ? e.isPlayer() : String(e.getClass().getName()).indexOf('Player') >= 0;
-	let hidden = null; // { tag, id } while a mob's shot is being announced
+	let isPlayer = (e) => typeof e.isPlayer == 'function' || typeof e.m_230897_ == 'function'
+		? MC(e, ['isPlayer', 'm_230897_']) : String(e.getClass().getName()).indexOf('Player') >= 0;
+	let hidden = []; // One entry per server event, even if the shot changes no gun id.
 
 	MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, GunFireEvent, event => {
-		hidden = null;
+		if (!event.getLogicalSide().isServer()) return;
+		let shot = { tag: null, id: null };
+		hidden.push(shot);
 		try {
-			if (!event.getLogicalSide().isServer()) return;
 			let shooter = event.getShooter();
 			if (shooter == null || isPlayer(shooter)) return;
-			let tag = call(event.getGunItemStack(), ['getNbt', 'getTag', 'm_41783_']); // KubeJS calls it getNbt
-			if (tag == null || !call(tag, ['contains', 'm_128441_'], 'GunId')) return;
-			hidden = { tag: tag, id: String(call(tag, ['getString', 'm_128461_'], 'GunId')) };
-			call(tag, ['putString', 'm_128359_'], 'GunId', HIDDEN_ID);
+			let tag = MC(event.getGunItemStack(), ['getNbt', 'getTag', 'm_41783_']); // KubeJS calls it getNbt
+			if (tag == null || !MC(tag, ['contains', 'm_128441_'], 'GunId')) return;
+			shot.id = String(MC(tag, ['getString', 'm_128461_'], 'GunId'));
+			shot.tag = tag;
+			MC(tag, ['putString', 'm_128359_'], 'GunId', HIDDEN_ID);
 		} catch (e) {
-			hidden = null;
 			console.warn('[injury_fusion] Shots Fired fix: could not hide the gun id: ' + e);
 		}
 	});
 
 	// Runs last, even if something cancelled the shot, so the gun always gets its id back.
 	MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, GunFireEvent, event => {
-		if (hidden == null) return;
+		if (!event.getLogicalSide().isServer()) return;
+		let shot = hidden.pop();
+		if (shot == null || shot.tag == null) return;
 		try {
-			call(hidden.tag, ['putString', 'm_128359_'], 'GunId', hidden.id);
+			MC(shot.tag, ['putString', 'm_128359_'], 'GunId', shot.id);
 		} catch (e) {
-			console.error('[injury_fusion] Shots Fired fix: could not restore the gun id ' + hidden.id + ': ' + e);
+			console.error('[injury_fusion] Shots Fired fix: could not restore the gun id ' + shot.id + ': ' + e);
 		}
-		hidden = null;
 	});
 	console.info('[injury_fusion] Shots Fired fix active: mobs firing guns no longer drop casings');
 })();

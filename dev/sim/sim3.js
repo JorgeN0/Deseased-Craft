@@ -29,7 +29,8 @@ function makePlayer(name) {
 	const s = { name, id: nextId++, health: 20, max: 20, food: 20, shift: false, head: '', biome: 'minecraft:plains', fx: {}, limbs: { left_arm: false, right_arm: false, left_leg: false, right_leg: false }, wear: 0, given: [] };
 	const p = {
 		_s: s, getServer: () => server, getGameProfile: () => ({ getName: () => name }), getId: () => s.id, getStringUUID: () => 'uuid-' + name,
-		persistentData: tag(), isPlayer: () => true, isAlive: () => s.health > 0, isSpectator: () => false, isCreative: () => false,
+		persistentData: tag(), isPlayer: () => true, isAlive: () => s.health > 0, isSpectator: () => !!s.spectator, isCreative: () => !!s.creative,
+		isBlocking: () => !!s.blocking, get invulnerableTime() { return s.invulnerableTime || 0; },
 		'cripple_player$isLeftArmDisabled': () => s.limbs.left_arm, 'cripple_player$isRightArmDisabled': () => s.limbs.right_arm,
 		'cripple_player$isLeftLegDisabled': () => s.limbs.left_leg, 'cripple_player$isRightLegDisabled': () => s.limbs.right_leg,
 		getActiveEffects: () => {
@@ -79,11 +80,13 @@ function second() {
 const secs = n => { for (let i = 0; i < n; i++) second(); };
 function item(id) { const it = { id, used: 0, shrink: n => { it.used += n; } }; return it; }
 function click(p, id, hand) { const it = item(id); const ev = post(H.click, { player: p, item: it, hand: { name: () => hand || 'MAIN_HAND' } }); return { used: it.used, cancelled: ev.cancelled }; }
-function useOn(m, p, id) { // client sends interact, then use-item in the same tick
+function useOn(m, p, id, delay = 0) { // client sends interact, then use-item in the same tick or the next
 	const it = item(id);
 	const e1 = post(H.interact, { player: m, target: p, item: it, hand: { name: () => 'MAIN_HAND' } });
 	const it2 = item(id);
+	T += delay;
 	const e2 = post(H.click, { player: m, item: it2, hand: { name: () => 'MAIN_HAND' } });
+	T -= delay;
 	return { used: it.used + it2.used, interactCancelled: e1.cancelled, selfUseCancelled: e2.cancelled };
 }
 const pdOf = p => p.persistentData;
@@ -148,6 +151,46 @@ B._s.fx['apocalypsenow:brokenleg'] = { amp: 0, dur: 6000 };
 r = useOn(A, B, 'apocalypsenow:splint'); step('splint on Bob\'s broken leg');
 check(!B._s.fx['apocalypsenow:brokenleg'] && !!B._s.fx['apocalypsenow:splintedleg'] && r.used == 1, 'leg set');
 
+// Medical kit stops severe bleeding on another player, including while the patient is knocked out.
+B._s.fx['apocalypsenow:severebleeding'] = { amp: 0, dur: 600 };
+B._s.ko = true;
+r = useOn(A, B, 'apocalypsenow:medicalkit', 1); step('medical kit on Bob while knocked out and bleeding severely');
+check(!B._s.fx['apocalypsenow:severebleeding'] && r.used == 1 && r.selfUseCancelled, 'severe bleeding stopped; only Bob was treated');
+B._s.ko = false;
+
+// Stand-in for the gore treatment hook, which sim_gore tests separately.
+let dressingWarnings = [];
+global.injuryFusionGuts = {
+	isGutted: p => pdOf(p).contains('if_gutted'),
+	treat(p, id, medic) {
+		if (!this.isGutted(p)) return false;
+		dressingWarnings.push({ p, id, medic });
+		return false;
+	}
+};
+console.log('\n# Dressings on gutted players');
+let bleeding = { amp: 0, dur: 600 };
+pdOf(A).putLong('if_gutted', T);
+A._s.fx['apocalypsenow:severebleeding'] = bleeding;
+pdOf(A).putString('if_wound', 'dirty');
+let bobHealth = B._s.health;
+pdOf(B).putLong('if_gutted', T);
+B._s.fx['apocalypsenow:severebleeding'] = bleeding;
+for (let id of ['apocalypsenow:bandage', 'apocalypsenow:cleanrags', 'apocalypsenow:rags']) {
+	r = click(A, id);
+	let selfWarning = dressingWarnings.pop();
+	check(r.used == 0 && r.cancelled && pdOf(A).getString('if_wound') == 'dirty' && selfWarning?.p === A && selfWarning.id == id && selfWarning.medic === A, id + ' refused on self with stitching warning');
+	r = useOn(A, B, id, 1);
+	let medicWarning = dressingWarnings.pop();
+	check(r.used == 0 && r.interactCancelled && r.selfUseCancelled && B._s.health == bobHealth && B._s.fx['apocalypsenow:severebleeding'] === bleeding && medicWarning?.p === B && medicWarning.id == id && medicWarning.medic === A, id + ' refused on teammate with stitching warning to medic');
+}
+delete global.injuryFusionGuts;
+for (let p of [A, B]) {
+	pdOf(p).remove('if_gutted');
+	delete p._s.fx['apocalypsenow:severebleeding'];
+}
+pdOf(A).remove('if_wound');
+
 // K. Antibiotics on someone with the zombie infection
 B._s.fx['hordes:infected'] = { amp: 2, dur: 8000 };
 r = useOn(A, B, 'apocalypsenow:antibiotics'); step('antibiotics for Bob at zombie-infection stage III');
@@ -170,8 +213,17 @@ rnd = 0; hit(B, plain); step('ordinary zombie hits Bob (roll forced)');
 check(!B._s.fx['hordes:infected'], 'no extra infection');
 hit(A, horde); step('horde zombie hits vaccinated Alice');
 check(!A._s.fx['hordes:infected'], 'vaccine protects');
+for (let [state, value] of Object.entries({ ko: true, creative: true, spectator: true, blocking: true, invulnerableTime: 11 })) {
+	B._s[state] = value;
+	hit(B, horde);
+	check(!B._s.fx['hordes:infected'], 'horde bite skipped with ' + state);
+	delete B._s[state];
+	delete B._s.fx['hordes:infected'];
+}
+B._s.invulnerableTime = 10;
 hit(B, horde); rnd = null; step('horde zombie hits Bob');
 check(!!B._s.fx['hordes:infected'] && B._s.fx['hordes:infected'].amp == 0, 'Bob infected, stage I');
+B._s.invulnerableTime = 0;
 delete B._s.fx['hordes:infected']; second(); log.splice(0);
 
 // H. Radiation

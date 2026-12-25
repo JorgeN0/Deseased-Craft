@@ -44,6 +44,7 @@ function gun(id) { const t = new Tag(); t.putLong('x', 0); t.m.GunId = id; retur
 
 let nextId = 1, drops = [];
 class Entity {
+  isBlocking() { return !!this.blocking; }
   constructor(o) {
     Object.assign(this, { x: 0, y: 64, z: 0, yaw: 0, pitch: 0, h: 1.95, w: 0.6, maxHp: 20 }, o);
     this.id = nextId++; this.uuid = 'uuid-' + this.id;
@@ -66,6 +67,8 @@ class AbstractSkeleton extends Mob { }
 class Player extends Entity {
   constructor(o) { super(o); this.limbs = {}; this.msgs = []; this.status = []; players[o.name] = this; }
   isPlayer() { return true; } getScoreboardName() { return this.name; }
+  isAlive() { return !this.dead; } isCreative() { return !!this.creative; }
+  isSpectator() { return !!this.spectator; }
   tell(m) { this.msgs.push(String(m)); } setStatusMessage(m) { this.status.push(String(m)); }
   'cripple_player$isLeftArmDisabled'() { return !!this.limbs.left_arm; }
   'cripple_player$isRightArmDisabled'() { return !!this.limbs.right_arm; }
@@ -99,6 +102,7 @@ const classes = {
   'net.minecraft.world.entity.EquipmentSlot': { MAINHAND: 'main', OFFHAND: 'off' },
   'net.minecraft.world.item.ItemStack': { EMPTY },
   'java.util.UUID': { fromString: s => s },
+  'net.blay09.mods.hardcorerevival.api.HardcoreRevivalAPI': { isKnockedOut: p => !!p.ko },
   'net.minecraft.world.entity.Mob': Mob,
   'net.minecraft.world.entity.monster.Zombie': Zombie,
   'net.minecraft.world.entity.monster.AbstractSkeleton': AbstractSkeleton
@@ -178,6 +182,15 @@ for (let i = 0; i < 18; i++) handlers.serverTick.forEach(h => h());   // server 
 handlers.tick.forEach(h => h({ player: v }));
 check('bleeding comes back while the guts are out', !!v.effects['apocalypsenow:severebleeding']);
 check('reminder shown', v.status.some(m => /guts are hanging out/.test(m)));
+for (let state of ['ko', 'dead', 'spectator']) {
+  let paused = new Player({ name: 'Gutted-' + state, [state]: true });
+  paused.persistentData.putLong('if_gutted', gameTime);
+  handlers.tick.forEach(h => h({ player: paused }));
+  check('guts tick pauses with ' + state, Object.keys(paused.effects).length == 0 && !paused.persistentData.contains('if_gutted_nag') && paused.status.length == 0);
+  paused[state] = false;
+  handlers.tick.forEach(h => h({ player: paused }));
+  check('guts tick resumes after ' + state, !!paused.effects['apocalypsenow:severebleeding'] && paused.persistentData.getInt('if_gutted_nag') == 1);
+}
 for (let i = 0; i < 5; i++) handlers.serverTick.forEach(h => h());
 const before = v.effects['apocalypsenow:severebleeding']; delete v.effects['apocalypsenow:severebleeding'];
 handlers.tick.forEach(h => h({ player: v }));
@@ -188,6 +201,7 @@ const G = sandboxGlobal.injuryFusionGuts;
 check('treat() is shared with medical.js', G && typeof G.treat == 'function');
 check('a bandage does not fix it', G.treat(v, 'apocalypsenow:bandage', v) === false && v.persistentData.contains('if_gutted') && v.msgs.some(m => /won't hold the guts in/.test(m)));
 const medic = new Player({ name: 'Medic' });
+check('rags on someone else warn the medic', G.treat(v, 'apocalypsenow:rags', medic) === false && medic.msgs.some(m => /won't hold the guts in/.test(m)));
 check('a medic\'s suture kit stitches it', G.treat(v, 'apocalypsenow:suturekit', medic) === true && !v.persistentData.contains('if_gutted'));
 check('both are told', v.msgs.some(m => /Medic pushed your guts/.test(m)) && medic.msgs.some(m => /You pushed V8's guts/.test(m)));
 check('treat() on someone not gutted does nothing', G.treat(v, 'apocalypsenow:suturekit', v) === false);
@@ -197,6 +211,13 @@ reset(); gameTime += 10; const looter = new Mob({ type: 'apocalypsenow:looter', 
 rq = [0.3, 0.1];   // mob blow lands on the torso; chance roll 0.1 < 0.14
 hurt(v, source(looter, looter, 'mob'), 7);
 check('a machete to the stomach can gut a player', v.persistentData.contains('if_gutted'));
+for (let [state, value] of Object.entries({ ko: true, creative: true, spectator: true, blocking: true, invulnerableTime: 11 })) {
+  reset(); v = new Player({ name: 'Protected-' + state, [state]: value }); rq = [0.3, 0.1];
+  hurt(v, source(looter, looter, 'mob'), 7);
+  hurt(v, source(pellet(v, 0.2, 0.15), shooter), 4);
+  check('blade gore skipped with ' + state, !v.persistentData.contains('if_gutted'));
+  check('shotgun gore skipped with ' + state, !v.limbs.left_leg && !has(/severed_leg/));
+}
 reset(); v = new Player({ name: 'V10' }); rq = [0.3, 0.2];
 hurt(v, source(looter, looter, 'mob'), 7);
 check('...but not every time (roll 0.2 > 14%)', !v.persistentData.contains('if_gutted'));
@@ -215,6 +236,12 @@ handlers.respawned.forEach(h => h({ player: v }));
 check('respawning clears it', !v.persistentData.contains('if_gutted'));
 
 // ---------- mobs ----------
+for (let [state, value] of Object.entries({ blocking: true, invulnerableTime: 11 })) {
+  reset(); shooter.z = 1;
+  let guarded = new Mob({ type: 'apocalypsenow:looter', [state]: value });
+  hurt(guarded, source(pellet(guarded, 0.2, 0.15), shooter), 4);
+  check('mob keeps its leg with ' + state, !guarded.persistentData.getBoolean('if_mb_gone_left_leg'));
+}
 reset(); gameTime += 10; shooter.z = 1; let m = new Mob({ type: 'apocalypsenow:looter' });
 hurt(m, source(pellet(m, 0.2, 0.15), shooter), 4);
 check('a looter loses its left leg', m.persistentData.getBoolean('if_mb_gone_left_leg') && has(/severed_leg/));
