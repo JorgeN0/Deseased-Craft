@@ -332,6 +332,10 @@
 			let x = s.x + 0.5 + (Math.random() - Math.random()) * CFG.SPREAD;
 			let y = s.y + Math.floor(Math.random() * 3) - 1;
 			let z = s.z + 0.5 + (Math.random() - Math.random()) * CFG.SPREAD;
+			// Spread can cross a chunk boundary. Check before collision or visibility queries.
+			let cx = Math.floor(x) >> 4, cz = Math.floor(z) >> 4;
+			if ((cx != (s.x >> 4) || cz != (s.z >> 4)) &&
+				MC(MC(level, 'getChunkSource'), 'getChunkNow', cx, cz) == null) continue;
 			let yaw = Math.random() * 360;
 			MC(mob, 'moveTo', x, y - 0.6, z, yaw, 0);
 			if (MC(level, 'noCollision', mob)) continue; // nothing underfoot
@@ -378,7 +382,7 @@
 			// Only loaded chunks: placing into an unloaded one would lose the zombie
 			if (near >= CFG.MAX_ALIVE || left <= 0) return;
 			let list = spotsIn(server, key);
-			if (!list.length || !MC(level, 'hasChunk', cx, cz)) continue;
+			if (!list.length || MC(MC(level, 'getChunkSource'), 'getChunkNow', cx, cz) == null) continue;
 			for (let i = 0; i < list.length; i++) {
 				let s = list[i], dx = s.x - x, dz = s.z - z;
 				if (s.n <= 0 || s.rest > ticks || dx * dx + dz * dz > CFG.REACH * CFG.REACH || Math.abs(s.y - y) > CFG.REACH_UP) continue;
