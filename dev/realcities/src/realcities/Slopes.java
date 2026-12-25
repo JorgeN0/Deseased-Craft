@@ -143,13 +143,20 @@ public final class Slopes {
 		if (street.kind() != Planner.FIELD) rails(sections, ground, street); // fields have fences
 		if (street.climb() < 0) return true;
 		BlockState side = SIDES[street.region()].m_49966_();
-		for (int k = 0; k < 16; k++) {
-			for (int t = 0; t < 16; t++) {
-				if (!street.country() && (t < 3 || t > 12)) continue; // the pavement stays, there are front doors
+		for (int t = 0; t < 16; t++) {
+			if (!street.country() && (t < 3 || t > 12)) continue; // the pavement stays, there are front doors
+			BlockState[] lane = new BlockState[16];
+			for (int k = 0; k < 16; k++) {
+				int[] p = at(street.climb(), k, t);
+				lane[k] = Materials.get(sections, p[0], ground, p[1]);
+			}
+			for (int k = 0; k < 16; k++) {
 				int[] at = at(street.climb(), k, t);
 				int x = at[0], z = at[1], h = height(k);
-				BlockState surface = Materials.get(sections, x, ground, z);
+				BlockState surface = lane[k];
 				if (surface.m_60795_()) continue;
+				// A soil strip crossing a city carriageway (e.g. a dead-end verge) would be rounded up to a full-block step
+				if (!street.country() && t > 3 && t < 12 && SOIL.contains(surface.m_60734_())) surface = roadSurface(lane, k, side);
 				if (street.country()) h = Math.round(h * Math.min(1, (Math.min(t, 15 - t) + 1) / 4f));
 				boolean soil = SOIL.contains(surface.m_60734_()), wall = !street.country() && (t == 3 || t == 12) && h > 2;
 				if (soil || wall) h = (h + 1) / 2 * 2 + (wall ? 2 : 0);
@@ -157,11 +164,23 @@ public final class Slopes {
 				if (h == 0) continue;
 				BlockState below = soil || street.country() ? Blocks.f_50493_.m_49966_() : side;
 				if (h > 1) Materials.set(sections, x, ground, z, below);
+				else if (surface != lane[k]) Materials.set(sections, x, ground, z, surface);
 				for (int y = 1; y <= h / 2; y++) Materials.set(sections, x, ground + y, z, wall ? side : y == h / 2 ? surface : below);
 				if (h % 2 == 1) Materials.set(sections, x, ground + h / 2 + 1, z, half(surface));
 			}
 		}
 		return true;
+	}
+
+	/** Nearest non-soil block along the same lane of a ramp, preferring the middle of the chunk */
+	private static BlockState roadSurface(BlockState[] lane, int k, BlockState fallback) {
+		int dir = k < 8 ? 1 : -1;
+		for (int d = 1; d < 16; d++) {
+			int a = k + dir * d, b = k - dir * d;
+			if (a >= 0 && a < 16 && !lane[a].m_60795_() && !SOIL.contains(lane[a].m_60734_())) return lane[a];
+			if (b >= 0 && b < 16 && !lane[b].m_60795_() && !SOIL.contains(lane[b].m_60734_())) return lane[b];
+		}
+		return fallback;
 	}
 
 	/** Below such an edge the ground shows. Cover the soil, the rock and the foundations there with the stone of the region. */

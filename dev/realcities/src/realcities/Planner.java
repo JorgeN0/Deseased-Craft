@@ -556,14 +556,20 @@ public final class Planner {
 			return roll < how.shop[zone];
 		}
 
+		/** The main road side that lot() picks for this chunk, or -1 if none borders it */
+		int mainSide(int cx, int cz) {
+			int main = -1;
+			for (int s = 0; s < 4; s++) {
+				if ((s == N ? cz == 0 : s == S ? cz == d - 1 : s == W ? cx == 0 : cx == w - 1) && streetAt(cx, cz, s)) main = s;
+			}
+			return main;
+		}
+
 		void lot(int cx, int cz, int zone) {
 			int[] sides = new int[4];
-			int n = 0, main = -1;
-			for (int s = 0; s < 4; s++) {
-				if (!streetAt(cx, cz, s)) continue;
-				sides[n++] = s;
-				if (s == N ? cz == 0 : s == S ? cz == d - 1 : s == W ? cx == 0 : cx == w - 1) main = s;
-			}
+			int n = 0;
+			for (int s = 0; s < 4; s++) if (streetAt(cx, cz, s)) sides[n++] = s;
+			int main = mainSide(cx, cz);
 			Lot b = null;
 			int style = zone, face = -1;
 			if (n > 0 && !world.reserved(ax + cx, az + cz) && r.nextFloat() < how.built[zone]) {
@@ -617,7 +623,7 @@ public final class Planner {
 				int cx = i % w, cz = i / w;
 				if (!free(cx, cz)) continue;
 				boolean border = cx == 0 || cz == 0 || cx == w - 1 || cz == d - 1;
-				int main = cz == 0 ? N : cz == d - 1 ? S : cx == 0 ? W : cx == w - 1 ? E : -1;
+				int main = border ? mainSide(cx, cz) : -1;
 				float chance = main >= 0 && shopStreet(cx, cz, main, INNER) ? 0.85f : 0.3f;
 				if (border && r.nextFloat() < chance) lot(cx, cz, INNER);
 				else set(cx, cz, simple(OPEN, INNER));
