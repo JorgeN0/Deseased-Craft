@@ -93,5 +93,14 @@ FOR OTHERS: changes needed in files you do not own
 | Package | State (2026-12-25) |
 |---|---|
 | Test server files | Installed by Claude; not started yet |
-| Codex | One fix committed before this plan (`acea06f`, zombie rooms at chunk borders); C1 next |
-| Gemini | G1 in progress |
+| Codex | One fix committed before this plan (`acea06f`, zombie rooms at chunk borders). C1 to C3 handed out |
+| Gemini G1 | Done and merged (`d917920`). Claude checked it: tests pass, the jar matches the source |
+| Gemini G2 | Mostly done and merged. Shops with another shop next door: American 40 to 73%, Middle Eastern 52 to 78%, Nordic 23 to 63% (offline plan). Still to do: longest row per city |
+| Gemini G3, G4 | Handed out |
+
+## Starting a team member from a script
+
+- Codex: `codex exec --approve-for-me -C <its folder> -m gpt-6.3-astra -c model_reasoning_effort=medium -o <report file> - < prompt.txt`.
+  With the prompt as an argument, add `< /dev/null`; otherwise it waits for input forever.
+- Gemini: `agy --print "<prompt>" --model gemini-helium-high --mode accept-edits`, started in its folder.
+- Only when its tab is idle and `git status` in its folder is clean, so that two sessions never edit the same files.
