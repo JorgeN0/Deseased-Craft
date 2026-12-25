@@ -11,6 +11,9 @@
 !/.gitattributes
 !/README.md
 !/CLAUDE.md
+!/AGENTS.md
+!/.codex/agents/**
+!/.agents/agents/**
 !/notes/**
 !/dev/**
 # ours
