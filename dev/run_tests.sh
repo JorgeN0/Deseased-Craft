@@ -26,7 +26,7 @@ if command -v javac >/dev/null; then
     for ((i = 0; i < parts; i++)); do slot; { java -cp "$D/plan" PlannerTest $i > "$D/plan/$i.out" 2>&1 && touch "$D/plan/$i.ok"; } & done
   else echo "$out" > "$D/plan/0.out"; parts=1; fi
 fi
-for f in base bullets limbs medical; do run "mc-helper $f" dev/tools/test_mc.js "$F/$f.js"; done
+for f in base bullets gore hud hunt limbs medical mob_body nests; do run "mc-helper $f" dev/tools/test_mc.js "$F/$f.js"; done
 wait
 if [ ! -d "$D/plan" ]; then echo "skip  city-plan (no JDK)" > "$plan"
 elif [ "${parts:-0}" -gt 0 ] && [ "$(ls "$D"/plan/*.ok 2>/dev/null | wc -l)" = "$parts" ]; then echo "ok    city-plan  ($parts parts)" > "$plan"

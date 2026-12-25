@@ -34,7 +34,7 @@
   }
  },
  "parkblocks": {
-  "parkchance": 0.0,
+  "parkchance": 0,
   "parkstreetthreshold": 8,
   "elevation": "G"
  },
@@ -52,70 +52,6 @@
  },
  "selectors": {
   "buildings": [
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentiala/building_residentiala"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentiala/building_residentiala_90"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentiala/building_residentiala_180"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentiala/building_residentiala_270"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentialb/building_residentialb"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentialb/building_residentialb_90"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentialb/building_residentialb_180"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentialb/building_residentialb_270"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentialc/building_residentialc"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentialc/building_residentialc_90"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentialc/building_residentialc_180"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentialc/building_residentialc_270"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentiald/building_residentiald"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentiald/building_residentiald_90"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentiald/building_residentiald_180"
-   },
-   {
-    "factor": 0.75,
-    "value": "deceasedcraft:building_residentiald/building_residentiald_270"
-   },
    {
     "factor": 3.5,
     "value": "injury_fusion:house_nordic_red"
@@ -149,111 +85,111 @@
     "value": "injury_fusion:house_nordic_yellow_270"
    },
    {
-    "factor": 2.0,
+    "factor": 2,
     "value": "injury_fusion:house_nordic_white"
    },
    {
-    "factor": 2.0,
+    "factor": 2,
     "value": "injury_fusion:house_nordic_white_90"
    },
    {
-    "factor": 2.0,
+    "factor": 2,
     "value": "injury_fusion:house_nordic_white_180"
    },
    {
-    "factor": 2.0,
+    "factor": 2,
     "value": "injury_fusion:house_nordic_white_270"
    }
   ],
   "multibuildings": [
    {
-    "factor": 12.0,
+    "factor": 12,
     "value": "deceasedcraft:multi_flatlarge"
    },
    {
-    "factor": 12.0,
+    "factor": 12,
     "value": "deceasedcraft:multi_flatmedium"
    },
    {
-    "factor": 6.0,
+    "factor": 6,
     "value": "deceasedcraft:multi_residentiale"
    },
    {
-    "factor": 6.0,
+    "factor": 6,
     "value": "deceasedcraft:multi_residentialf"
    },
    {
-    "factor": 8.0,
+    "factor": 8,
     "value": "deceasedcraft:multi_policestation"
    },
    {
-    "factor": 8.0,
+    "factor": 8,
     "value": "deceasedcraft:multi_polyclinic"
    },
    {
-    "factor": 8.0,
+    "factor": 8,
     "value": "deceasedcraft:multi_communitycenter"
    }
   ],
   "bridges": [
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:bridge_1"
    }
   ],
   "fronts": [
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:fronts/front_suburb_residential_1"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:fronts/front_suburb_residential_2"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:fronts/front_suburb_residential_3"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:fronts/front_suburb_residential_4"
    }
   ],
   "stairs": [
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:stairs/stair_1"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:stairs/stair_2"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:stairs/stair_3"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:stairs/stair_4"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:stairs/stair_5"
    }
   ],
   "fountains": [
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:fountains/fountain_6"
    }
   ],
   "parks": [
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_1"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_2"
    },
    {
@@ -261,7 +197,7 @@
     "value": "deceasedcraft:parks/park_3"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_4"
    },
    {
@@ -269,33 +205,33 @@
     "value": "deceasedcraft:parks/park_5"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_6"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_8"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_9"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_10"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_11"
    },
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "deceasedcraft:parks/park_12"
    }
   ],
   "raildungeons": [
    {
-    "factor": 1.0,
+    "factor": 1,
     "value": "rail_dungeon1"
    }
   ]

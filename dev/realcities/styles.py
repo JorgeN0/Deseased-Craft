@@ -61,9 +61,9 @@ REGIONS = {
         'old': ('suburb_residential', each(HOUSES, 1), {'injury_fusion:medina_khan': 6, 'injury_fusion:medina_bathhouse': 4}),
     },
     'nordic': {
-        'suburb': ('suburb_residential', {**each(HOUSES, 3), OWNED + 'house_nordic_red': 14, OWNED + 'house_nordic_yellow': 10, OWNED + 'house_nordic_white': 8},
+        'suburb': ('suburb_residential', {OWNED + 'house_nordic_red': 14, OWNED + 'house_nordic_yellow': 10, OWNED + 'house_nordic_white': 8},
                    {'flatlarge': 12, 'flatmedium': 12, 'residentiale': 6, 'residentialf': 6, 'policestation': 8, 'polyclinic': 8, 'communitycenter': 8}),
-        'edge': ('suburb_residential', {**each(HOUSES, 3), OWNED + 'house_nordic_red': 14, OWNED + 'house_nordic_yellow': 10, OWNED + 'house_nordic_white': 8, 'gasstation': 3},
+        'edge': ('suburb_residential', {OWNED + 'house_nordic_red': 14, OWNED + 'house_nordic_yellow': 10, OWNED + 'house_nordic_white': 8, 'gasstation': 3},
                  {'workshop': 30, 'gasstation': 8, 'residentiale': 5, 'residentialf': 5, 'residentialsurvivor': 6}),
         'rural': ('suburb_residential', {OWNED + 'farm_nordic_farmhouse': 12, OWNED + 'farm_nordic_log_barn': 10, OWNED + 'farm_soviet_collective_shed': 8}, {'gasstation': 8, OWNED + 'rural_cabin1': 5, OWNED + 'rural_cabin2': 5, OWNED + 'rural_stable': 3}),
         'core': ('highrise_office',

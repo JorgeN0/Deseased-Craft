@@ -546,6 +546,16 @@ public final class Planner {
 			}
 		}
 
+		boolean shopStreet(int cx, int cz, int main, int zone) {
+			// Group main-road lots into shared 8-chunk strips across both sides of the road,
+			// so shops form continuous shopping streets instead of appearing isolated between houses.
+			boolean alongX = main == N || main == S;
+			int roadPos = alongX ? (az + cz + (main == N ? -1 : 1)) : (ax + cx + (main == W ? -1 : 1));
+			int seg = Math.floorDiv(alongX ? ax + cx : az + cz, 8);
+			float roll = (mix(alongX ? 101 : 102, roadPos, seg) >>> 40) / (float) (1 << 24);
+			return roll < how.shop[zone];
+		}
+
 		void lot(int cx, int cz, int zone) {
 			int[] sides = new int[4];
 			int n = 0, main = -1;
@@ -557,7 +567,10 @@ public final class Planner {
 			Lot b = null;
 			int style = zone, face = -1;
 			if (n > 0 && !world.reserved(ax + cx, az + cz) && r.nextFloat() < how.built[zone]) {
-				if (main >= 0 && r.nextFloat() < how.shop[zone]) style = SHOPS;
+				if (main >= 0) {
+					r.nextFloat(); // keep the layout's random stream unchanged
+					if (shopStreet(cx, cz, main, zone)) style = SHOPS;
+				}
 				b = world.single(region, style, r, face = main >= 0 ? main : sides[r.nextInt(n)]);
 			}
 			set(cx, cz, b == null ? simple(OPEN, zone) : new Cell(BUILDING, style, false, b.id, 0, 0, 1, 1, region, face));
@@ -604,7 +617,9 @@ public final class Planner {
 				int cx = i % w, cz = i / w;
 				if (!free(cx, cz)) continue;
 				boolean border = cx == 0 || cz == 0 || cx == w - 1 || cz == d - 1;
-				if (border && r.nextFloat() < 0.3f) lot(cx, cz, INNER);
+				int main = cz == 0 ? N : cz == d - 1 ? S : cx == 0 ? W : cx == w - 1 ? E : -1;
+				float chance = main >= 0 && shopStreet(cx, cz, main, INNER) ? 0.85f : 0.3f;
+				if (border && r.nextFloat() < chance) lot(cx, cz, INNER);
 				else set(cx, cz, simple(OPEN, INNER));
 			}
 		}
