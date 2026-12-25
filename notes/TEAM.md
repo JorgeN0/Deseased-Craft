@@ -20,10 +20,11 @@ Use the strongest model for deciding, and a cheap one for reading and typing. Mo
 | | Lead (design, debugging, review) | Builder (clear, finished instructions) | Lookup (find, list, summarize) |
 |---|---|---|---|
 | **Claude** (Claude Code) | Opus 5.6 | `frugal:builder`, `frugal:mechanic` (Sonnet) | `frugal:scout`, `frugal:extractor` (Haiku) |
-| **Codex** (codex-cli 0.166.0) | `gpt-6.3-astra`, effort medium; high only for a bug that survived one attempt | `worker`: `gpt-6.2-sol`, effort medium | `explorer`: `gpt-6-luna`, effort low |
+| **Codex** (codex-cli 0.166.0) | `gpt-6.3-astra`, effort medium; high only for a bug that survived one attempt | `worker`: `gpt-6.2-sol`, effort medium | `explorer`: `gpt-6.2-sol`, effort low |
 | **Gemini** (`agy` 1.6.4) | `gemini-helium-high` | `builder`: `flash` | `lookup`: `flash`, read-only |
 
 - The workers are defined in `.codex/agents/*.toml` and `.agents/agents/*.md`. If your tool does not load them, name the model yourself when you start a worker.
+- Codex reported that `gpt-6-luna` could not be started as a worker on 2026-12-25; it then did the lookups itself. Use `gpt-6.2-sol` at effort low instead.
 - `agy` lists only two model families, Helium and Hydrogen, with the thinking level as part of the name. Published token prices are the same for both, so the thinking
   level decides the cost: medium for routine work, high for design. Use `agy models` to see the list and `agy usage` to see what is left.
 - Gemini on this computer is `agy`. The old `gemini` command is installed too but is not what the Gemini tab uses.
@@ -45,9 +46,7 @@ When to use a worker:
 - Three kinds of proof, never mixed up: "offline test", "test server", "in the user's game". Only the user can do the last one.
 - **One test server at a time on this computer.** It has 15 GB of memory and the pack needs about 5. Start servers only through
   `flock /tmp/deceasedcraft-testserver.lock <command>`, with at most `-Xmx5G`, listening on 127.0.0.1 only. Stop only servers you started.
-- A ready test server (Forge 47.4.0, Java 17, the pack from `full-backup`) is in Claude's folder under `testserver/`. Do not run it there; copy it:
-  `cp -a --reflink=auto ../Deseased-Craft-testing-on-deceased-craft-claude/testserver .` Git ignores it. It holds the pack's old scripts, so copy
-  this repo's `kubejs`, `config`, `defaultconfigs` and `mods` over it. Client-only mods still have to be taken out.
+- The real-server test is `bash dev/servertest/run.sh` (about 2 minutes, takes the lock itself). `dev/servertest/setup.sh` prepares `testserver/`, which git ignores.
 
 ## Work packages
 
@@ -92,11 +91,12 @@ FOR OTHERS: changes needed in files you do not own
 
 | Package | State (2026-12-25) |
 |---|---|
-| Test server files | Installed by Claude; not started yet |
-| Codex | One fix committed before this plan (`acea06f`, zombie rooms at chunk borders). C1 to C3 running |
-| Gemini G1 | Done and merged (`d917920`). Claude checked it: tests pass, the jar matches the source |
-| Gemini G2 | Mostly done and merged. Shops with another shop next door: American 40 to 73%, Middle Eastern 52 to 78%, Nordic 23 to 63% (offline plan). Still to do: longest row per city |
-| Gemini G3, G4 | Running |
+| Codex C1, C2, C3 | Done and merged. `bash dev/servertest/run.sh`: 32 of 32 checks on a real Forge server, run again by Claude. With the old scripts put back, the right checks fail |
+| Codex C4 | Running: 12 bugs found by Gemini in the scripts, confirmed by Claude (3 more were turned down) |
+| Codex C5 | Next: is the gun script safe while land generates; ramps in a generated city |
+| Gemini G1, G2, G3 | Done and merged. Built and tested by Claude, offline only |
+| Gemini G4 | Done. Immersive Weathering 2.0.5 looks best for decay; needs a trial for lag and for city blocks |
+| Gemini G5 | Done: read-only bug hunt through all scripts |
 
 ## Starting a team member from a script
 
