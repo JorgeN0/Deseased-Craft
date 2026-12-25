@@ -52,7 +52,10 @@ When to use a worker:
 
 - **When Codex runs out of usage, Claude picks up where it left off** (the user's rule, 2026-12-25). Same for Gemini.
 - How: the job is over but the report file is missing, and the end of the log says "usage limit" with the time it comes back. Read the uncommitted
-  changes in its folder and the results in its log, merge what is finished and tested, then do the rest: first with Claude's cheaper workers, the lead only for design and checks.
+  changes in its folder and the results in its log, and merge what is finished and tested.
+- The rest goes, in this order, to: **Gemini**, when the job needs no commands (code, reviews, research); Claude's cheaper workers, when it needs
+  builds, servers or tests; the lead itself, for design, checks and whatever failed.
+- When a job comes back wrong: say exactly what failed (command, output, file and line) and give it back once. Fails again: Claude does it.
 - New jobs go back to Codex once its limit has reset. Check first that its folder holds nothing that is not merged yet.
 
 ## Work packages
@@ -114,4 +117,8 @@ Tried on 2026-12-25. Claude starts them; the permission limits below are kept on
 | Codex | `codex exec --approve-for-me -C <folder> -m gpt-6.3-astra -c model_reasoning_effort=medium -o report.md - < prompt.txt` | Its sandbox cannot write git data, because that lies in the main repo folder. It leaves its changes uncommitted; Claude reads the diff, tests it and commits it. With the prompt as an argument, add `< /dev/null` or it waits for input forever. |
 | Gemini | `agy --print "<prompt>" --model gemini-helium-high --mode accept-edits < /dev/null` | Cannot run any command: the first attempt ends the run without a result, also with `--sandbox`. Give it code and research jobs that need only file and web tools, and say so in the prompt. Claude builds and tests. In its own tab, where the user can approve commands, it can do everything. |
 
-Only start one when its tab is idle and `git status` in its folder is clean, so that two sessions never edit the same files.
+Better for Gemini: `bash dev/tools/gemini_job.sh <name> <model> <read|edit> <prompt file>`. It works on a fresh copy of the last commit under `testserver/gemini/`
+and leaves a report and a patch, so its folder does not have to be up to date and nothing can collide. Use `gemini-helium-high` for code and hard reviews;
+`gemini-4-hydrogen-high` as a second, independent reviewer, since another model finds other mistakes; the `medium` versions for research.
+
+Only start one in its own folder when its tab is idle and `git status` in its folder is clean, so that two sessions never edit the same files.
